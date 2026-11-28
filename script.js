@@ -7998,7 +7998,7 @@ function getKeyPoolStats() {
   };
 }
 
-function getNextAvailableKey() {
+function getNextAvailableKey({ reserve = true } = {}) {
   refreshExpiredCooldowns();
   const now = Date.now();
   const len = state.apiKeys.length;
@@ -8013,9 +8013,11 @@ function getNextAvailableKey() {
     const candidate = state.apiKeys[idx];
     const notCooling = !Number.isFinite(candidate.resetAt) || now >= candidate.resetAt;
     if (candidate.status === 'ready' && notCooling) {
-      state.activeKeyIndex = idx;
-      state.nextKeyIndex = (idx + 1) % len;
-      saveKeyPool();
+      if (reserve) {
+        state.activeKeyIndex = idx;
+        state.nextKeyIndex = (idx + 1) % len;
+        saveKeyPool();
+      }
       return { keyObj: candidate, index: idx };
     }
   }
@@ -8108,7 +8110,7 @@ function parseCsvApiKeys(csvText) {
 
 function wakeFreezeIfReady() {
   if (state.isFrozen && typeof state.freezeWakeResolver === 'function') {
-    const next = getNextAvailableKey();
+    const next = getNextAvailableKey({ reserve: false });
     if (next) {
       const resolve = state.freezeWakeResolver;
       state.freezeWakeResolver = null;
@@ -8340,9 +8342,12 @@ function extractRateLimitInfo(response, errJson, errDetail, keyObj) {
   let waitMs;
   if (Number.isFinite(explicitMs) && explicitMs > 0) {
     waitMs = Math.max(explicitMs, minFloorMs);
+  } else if (isDailyQuota) {
+    waitMs = 24 * 60 * 60 * 1000;
+    reason = 'Daily quota; reset time unavailable (24h safety wait)';
   } else {
-    const baseSec = isDailyQuota ? Math.max(state.defaultCooldownSec, 900) : Math.max(15, state.defaultCooldownSec);
-    const capSec = Math.max(state.retryCapSec, isDailyQuota ? 3600 : 300);
+    const baseSec = Math.max(15, state.defaultCooldownSec);
+    const capSec = Math.max(state.retryCapSec, 300);
     const backoffSec = Math.min(capSec, Math.round(baseSec * Math.pow(1.45, Math.min(consecutive, 8))));
     waitMs = Math.max(backoffSec * 1000, minFloorMs);
   }
@@ -9800,7 +9805,7 @@ async function callPrimaryModelRespectful(systemPrompt, userPrompt, stepObj, opt
 
       if (isQuotaOrRateLimitError(response.status, errJson, errDetail)) {
         const { waitMs, reason } = markKeyRateLimited(keyObj, response, errJson, errDetail);
-        const nextReady = getNextAvailableKey();
+        const nextReady = getNextAvailableKey({ reserve: false });
         if (nextReady) {
           showToast(`${keyObj.label} hit limit (${reason}, back in ${formatDurationCompact(waitMs)}). Rotated to ${nextReady.keyObj.label}.`, 'warn');
         }

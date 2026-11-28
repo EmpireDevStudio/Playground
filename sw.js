@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wbs-studio-v9';
+const CACHE_NAME = 'Dev-Studio V1.0.0';
 const PROGRESS_NOTIF_TAG = 'wbs-pipeline-progress';
 const BATTERY_NOTIF_TAG = 'wbs-battery-warning';
 
