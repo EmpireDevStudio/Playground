@@ -4439,10 +4439,7 @@ function renderNotesFromIR(ir) {
   return lines.join('\n');
 }
 
-const state = {
-  apiKeys: [],
-  activeKeyIndex: 0,
-  nextKeyIndex: 0,
+const DEFAULT_APP_SETTINGS = Object.freeze({
   model: 'gemini-4-hydrogen',
   thinkingLevel: 'xhigh',
   maxOutputTokens: 65536,
@@ -4453,6 +4450,17 @@ const state = {
   bgKeepAliveEnabled: true,
   osNotifEnabled: true,
   autoResumeOnReload: true,
+  githubRepo: '',
+  autoCheckUpdates: true,
+  tpmLimit: 45000,
+  tpmSafetyMargin: 0.85
+});
+
+const state = {
+  ...DEFAULT_APP_SETTINGS,
+  apiKeys: [],
+  activeKeyIndex: 0,
+  nextKeyIndex: 0,
   storagePersisted: false,
   studioConfig: createDefaultStudioConfig('app'),
   activeBpTab: 'essentials',
@@ -4470,16 +4478,12 @@ const state = {
     enhance: { level: 'standard', tone: 'keep', loading: false, result: '' }
   },
   // GitHub update checker state (for this app itself)
-  githubRepo: '',
-  autoCheckUpdates: true,
   updateStatus: null,
   lastUpdateCheck: null,
   userPrompt: '',
   notesText: '',
   appIR: createEmptyAppIR(),
   evoIR: createEmptyAppIR(),
-  tpmLimit: 45000,
-  tpmSafetyMargin: 0.85,
   tpmWindow: [],
   htmlCode: '',
   cssCode: '',
@@ -4580,6 +4584,7 @@ const el = {
   settingsModal: document.getElementById('settingsModal'),
   closeSettingsBtn: document.getElementById('closeSettingsBtn'),
   saveSettingsBtn: document.getElementById('saveSettingsBtn'),
+  resetSettingsBtn: document.getElementById('resetSettingsBtn'),
   modelInput: document.getElementById('modelInput'),
   thinkingLevelSelect: document.getElementById('thinkingLevelSelect'),
   maxTokensInput: document.getElementById('maxTokensInput'),
@@ -14213,7 +14218,7 @@ el.notifResumeBtn.addEventListener('click', () => {
   }
 });
 
-el.settingsBtn.addEventListener('click', () => {
+function syncSettingsFormFromState() {
   el.modelInput.value = state.model;
   el.thinkingLevelSelect.value = state.thinkingLevel;
   el.maxTokensInput.value = state.maxOutputTokens;
@@ -14226,11 +14231,35 @@ el.settingsBtn.addEventListener('click', () => {
   el.bgKeepAliveToggle.checked = state.bgKeepAliveEnabled;
   el.osNotifToggle.checked = state.osNotifEnabled;
   if (el.autoResumeOnReloadToggle) el.autoResumeOnReloadToggle.checked = state.autoResumeOnReload;
-  el.settingsModal.classList.remove('hidden');
   renderUpdateSection();
+}
+
+el.settingsBtn.addEventListener('click', () => {
+  syncSettingsFormFromState();
+  el.settingsModal.classList.remove('hidden');
 });
 
 el.closeSettingsBtn.addEventListener('click', () => el.settingsModal.classList.add('hidden'));
+
+function resetAppSettingsToDefaults() {
+  if (state.isRunning) {
+    showToast('Pause the current run before resetting app settings.', 'warn');
+    return;
+  }
+
+  Object.assign(state, DEFAULT_APP_SETTINGS);
+  state.updateStatus = null;
+  safeSet('wbs_github_repo', state.githubRepo);
+  safeSet('wbs_auto_check_updates', state.autoCheckUpdates ? '1' : '0');
+  safeSet('wbs_last_update_result', 'null');
+  saveSettingsSnapshot();
+  syncSettingsFormFromState();
+  el.modelBadge.textContent = `${state.model} • ${state.thinkingLevel}`;
+  updateKeepAliveBadges();
+  showToast('App settings restored to defaults. API keys, prompts, and project data were kept.', 'success');
+}
+
+el.resetSettingsBtn.addEventListener('click', resetAppSettingsToDefaults);
 
 el.saveSettingsBtn.addEventListener('click', () => {
   state.model = el.modelInput.value.trim() || 'gemini-4-hydrogen';
