@@ -15,8 +15,8 @@
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
 
-  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
-  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <link rel="stylesheet" href="./tailwind.css" />
+  <script src="./vendor/lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -1003,6 +1003,9 @@
       </div>
 
       <div class="p-4 sm:p-5 space-y-4 overflow-y-auto text-xs">
+        <div class="rounded-lg border border-amber-500/30 bg-amber-950/20 p-3 text-amber-100 leading-relaxed">
+          <strong>Credential safety:</strong> API keys are saved in this browser for convenience. Use this app only on trusted devices, and clear the key pool when keys should no longer remain available.
+        </div>
         <div>
           <div class="flex items-center justify-between gap-2 mb-1.5">
             <label for="bulkKeysInput" class="block font-medium text-slate-300">Add API Keys (paste or upload CSV)</label>

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'Dev-Studio V1.0.0';
+const CACHE_NAME = 'Dev-Studio V8.1.3';
 const PROGRESS_NOTIF_TAG = 'wbs-pipeline-progress';
 const BATTERY_NOTIF_TAG = 'wbs-battery-warning';
 
@@ -6,7 +6,9 @@ const APP_SHELL_ASSETS = [
   './',
   './index.html',
   './style.css',
+  './tailwind.css',
   './script.js',
+  './vendor/lucide.min.js',
   './manifest.json',
   './icon-192.png',
   './icon-512.png',

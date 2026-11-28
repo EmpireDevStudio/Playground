@@ -4388,10 +4388,10 @@ function createEmptyAppIR() {
   return {
     meta: { prompt: '', projectType: '', platform: '', complexity: '', navStyle: '', starterExp: '', persistence: '', sensory: '', a11y: '' },
     product: { thesis: '', signatureMoment: '', personas: [], coreLoop: '', microcopy: {}, antiGoals: [] },
-    architecture: { fsmStates: {}, stateSchema: {}, storageKeys: [], actions: [], edgeCaseGuards: [] },
-    contracts: { domIds: [], dataActions: [], templates: [], cssClasses: [], functionSignatures: [], bootOrder: [] },
+    architecture: { fsmStates: {}, stateSchema: {}, storageKeys: [], actions: [], edgeCaseGuards: [], dependencies: [] },
+    contracts: { domIds: [], dataActions: [], templates: [], cssClasses: [], functionSignatures: [], bootOrder: [], acceptanceCriteria: [] },
     visualTokens: { rootVars: {}, palette: {}, typography: {}, spacing: {}, radii: {}, elevation: {}, surfaceRecipes: {} },
-    audit: { parityIssues: [], bugPreventionRules: [] }
+    audit: { parityIssues: [], bugPreventionRules: [], verificationStatus: 'not-run', verificationFindings: [], visualBreakpoints: [320, 390, 768, 1280, 1440, 1920] }
   };
 }
 
@@ -4522,6 +4522,15 @@ const state = {
   abortController: null,
   fileHandle: null,
   previewErrors: [],
+  buildMetadata: {
+    studioVersion: '8.1.3',
+    createdAt: null,
+    model: null,
+    projectType: null,
+    verifiedAt: null,
+    verificationStatus: 'not-run'
+  },
+  verificationFindings: [],
   swRegistration: null,
   deferredInstallPrompt: null,
   wakeLock: null,
@@ -9608,8 +9617,48 @@ function updatePreviewConsoleUI() {
     .join('');
 }
 
+function runDeterministicVerification() {
+  const html = state.htmlCode || '';
+  const css = state.cssCode || '';
+  const js = state.jsCode || '';
+  const findings = [
+    ...scanHtmlForBugs(html),
+    ...scanCssForBugs(css, html, js),
+    ...scanJsForBugs(js, html, css)
+  ];
+  if (!html.trim() || !css.trim() || !js.trim()) {
+    findings.push({
+      file: 'workspace',
+      line: null,
+      severity: 'info',
+      title: 'Build is incomplete',
+      detail: 'One or more generated files are still empty. Run the pipeline or add the missing file before release.',
+      snippet: ''
+    });
+  }
+  const errors = findings.filter((item) => item.severity === 'error');
+  state.verificationFindings = findings;
+  state.buildMetadata = {
+    ...state.buildMetadata,
+    studioVersion: '8.1.3',
+    model: state.model,
+    projectType: state.studioConfig.projectType,
+    verifiedAt: new Date().toISOString(),
+    verificationStatus: errors.length ? 'failed' : (findings.length ? 'passed-with-warnings' : 'passed')
+  };
+  state.appIR.audit.verificationStatus = state.buildMetadata.verificationStatus;
+  state.appIR.audit.verificationFindings = findings.slice(0, 100);
+  syncActiveVersionFromEditors();
+  return findings;
+}
+
 function renderLivePreview() {
   state.previewErrors = [];
+  const verification = runDeterministicVerification();
+  verification
+    .filter((finding) => finding.severity === 'error')
+    .slice(0, 20)
+    .forEach((finding) => state.previewErrors.push(`${finding.file}: ${finding.title}`));
   const cleanJs = stripMarkdownCodeFences(state.jsCode || '');
   if (cleanJs && !isEsModuleScript(cleanJs, state.htmlCode || '')) {
     try {
@@ -10261,6 +10310,9 @@ async function runPipeline(startFresh = true) {
     state.sessionRetries = 0;
     state.stepDurations = [];
     state.runStartedAt = Date.now();
+    state.buildMetadata.createdAt = new Date(state.runStartedAt).toISOString();
+    state.buildMetadata.model = state.model;
+    state.buildMetadata.projectType = state.studioConfig.projectType;
 
     const ts = new Date().toISOString();
     const bpSummary = compileFullBlueprintSummaryText();
@@ -10277,7 +10329,12 @@ async function runPipeline(startFresh = true) {
     updateEditorsAndBadges();
   } else {
     state.userPrompt = promptText;
-    if (!state.runStartedAt) state.runStartedAt = Date.now();
+    if (!state.runStartedAt) {
+      state.runStartedAt = Date.now();
+      state.buildMetadata.createdAt = new Date(state.runStartedAt).toISOString();
+      state.buildMetadata.model = state.model;
+      state.buildMetadata.projectType = state.studioConfig.projectType;
+    }
   }
 
   setPipelineMode('build');
@@ -10965,7 +11022,8 @@ function ensureVersionSystem() {
       notes: state.notesText || '',
       html: state.htmlCode || '',
       css: state.cssCode || '',
-      js: state.jsCode || ''
+      js: state.jsCode || '',
+      metadata: { ...state.buildMetadata }
     });
   }
   if (!state.versions.find((v) => v.id === state.activeVersionId)) {
@@ -10986,6 +11044,7 @@ function syncActiveVersionFromEditors() {
   cur.html = state.htmlCode || '';
   cur.css = state.cssCode || '';
   cur.js = state.jsCode || '';
+  cur.metadata = { ...state.buildMetadata };
   cur.editedAt = new Date().toISOString();
 }
 
@@ -14040,6 +14099,7 @@ el.saveSettingsBtn.addEventListener('click', () => {
   }
   el.modelBadge.textContent = `${state.model} • ${state.thinkingLevel}`;
   saveSettingsSnapshot();
+  saveKeyPool();
   updateKeepAliveBadges();
   el.settingsModal.classList.add('hidden');
   showToast('Settings saved.', 'success');
@@ -14552,6 +14612,9 @@ if (el.backToBuildBtn) el.backToBuildBtn.addEventListener('click', () => {
   loadVersions();
   renderVersionStrip();
   applyPipelineModeLabels();
+  state.buildMetadata.createdAt = state.runStartedAt ? new Date(state.runStartedAt).toISOString() : new Date().toISOString();
+  state.buildMetadata.model = state.model;
+  state.buildMetadata.projectType = state.studioConfig.projectType;
 
   // Restore a paused update / polish run so the user can resume after a reload
   try {
