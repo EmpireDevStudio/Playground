@@ -863,7 +863,7 @@ const STUDIO_CATALOG = {
       ]
     },    updateChecker: {
       title: 'GitHub Update Checker Tuning (Unlocked by Update Checker)',
-      subtitle: 'Generated apps can check your GitHub repo for a newer version and update themselves in place — perfect for GitHub Pages installs.',
+      subtitle: 'Adds the same GitHub Pages update flow used by this studio. Your selected check timing, update experience, and version source are included as detailed implementation requirements in the build prompt.',
       fields: [
         {
           key: 'ghCheckTiming', label: 'When to Check for Updates',
@@ -6555,6 +6555,50 @@ function weaveChoicesIntoPromptBox() {
   showToast('Wove your guided choices into the prompt!', 'success');
 }
 
+function compileGitHubUpdateCheckerSpec(sub = {}) {
+  const fields = STUDIO_CATALOG.subMenus.updateChecker.fields;
+  const selectedLabel = (key, fallback) => {
+    const field = fields.find((item) => item.key === key);
+    const option = field && field.options.find((item) => item.id === sub[key]);
+    return option ? option.label : fallback;
+  };
+  const timing = sub.ghCheckTiming || 'launch-daily';
+  const experience = sub.ghUpdateUx || 'dialog-changelog';
+  const versionSource = sub.ghVersionSource || 'manifest-json';
+  const timingLabel = selectedLabel('ghCheckTiming', 'Launch + Daily Silent Check');
+  const experienceLabel = selectedLabel('ghUpdateUx', 'Dialog with Changelog & Update');
+  const sourceLabel = selectedLabel('ghVersionSource', 'manifest.json version field');
+
+  const timingDetails = {
+    'launch-silent': 'Check in the background on every app launch; do not interrupt the user, and show an update badge only when a newer version is found.',
+    'manual-only': 'Do not make automatic network checks; check only when the user presses the visible Check for Updates control.',
+    'launch-daily': 'When enabled, check silently 2.5 seconds after launch only if no successful/attempted check has been recorded in the last 24 hours; allow the user to disable this behavior.'
+  };
+  const experienceDetails = {
+    'badge-prompt': 'Show a compact update badge when an update is available, with a one-tap Update action; keep a manual check and clear current/latest version status available in Settings.',
+    'dialog-changelog': 'Show an accessible dialog with the available version, release notes when present, and explicit Update and Not Now actions; also expose current/latest status in Settings.',
+    'full-screen': 'Show a dedicated accessible update screen with the available version and release notes when present, plus explicit Update and Not Now actions; do not install without the user choosing Update.'
+  };
+  const sourceDetails = {
+    'manifest-json': 'Read version (or version_name) from the repository manifest.json on the configured branch. When no branch is configured, try main and then master. Include a timestamp query parameter and bypass caches.',
+    'version-json': 'Read version and optional notes from version.json on the configured branch. When no branch is configured, try main and then master. Include a timestamp query parameter and bypass caches.',
+    'release-tag': 'Read tag_name and release notes (body, falling back to name) from the public GitHub latest-release API endpoint (branch selection does not apply); normalize a leading v from the tag and handle missing releases as a clear no-version result.'
+  };
+
+  return [
+    'GITHUB UPDATE CHECKER — REQUIRED IMPLEMENTATION CONTRACT:',
+    '- Scope and setup: Build a real updater for an app hosted on HTTPS GitHub Pages, not a mock button. Add a Settings area where users can enter and save their repository as owner/repo or a GitHub URL, optionally specify a branch, enable/disable automatic checks, and manually select Check for Updates. Do not hard-code the generated app repository.',
+    '- Version identity: Show the installed app version in a visible version chip. Read it from the app’s local manifest.json version or version_name field, and show a useful error if it cannot be read.',
+    `- Selected remote version source (${sourceLabel}): ${sourceDetails[versionSource] || sourceDetails['manifest-json']}`,
+    '- Network and comparison: Use bounded-timeout fetches with cache: no-store; timestamp cache-busters are required for raw GitHub files. Parse and validate responses, compare dotted numeric versions consistently (accept an optional leading v), and treat equal/older versions as up to date. Never let the service worker cache/intercept GitHub version-check requests.',
+    `- Selected check timing (${timingLabel}): ${timingDetails[timing] || timingDetails['launch-daily']}`,
+    `- Selected update experience (${experienceLabel}): ${experienceDetails[experience] || experienceDetails['dialog-changelog']}`,
+    '- State and feedback: Persist the repository, branch, automatic-check preference, last-check timestamp, and latest result. Render checking, update-available, up-to-date, invalid-repository, missing-version, and network-error states explicitly; retain a manual check even when automatic checks are enabled.',
+    '- Safe in-place install: Only install after the user chooses Update. Save app data/settings first, require HTTPS and a registered service worker, call registration.update(), wait for the installing/waiting worker to activate, then reload the current URL with a cache-busting update query. For manifest-based GitHub Pages updates, poll the deployed manifest for the target version for up to 90 seconds before activation so the client does not race the Pages deployment. Keep the existing app usable and show actionable errors if install prerequisites or activation fail.',
+    '- Deliver the required manifest and service-worker registration/cache lifecycle for this feature; make the service worker fetch the app shell freshly and activate the new worker before reloading. Do not claim that an ordinary page reload alone guarantees an installed PWA was updated.'
+  ].join('\n');
+}
+
 // =========================================================================
 // FULL BLUEPRINT SUMMARY (written into notes.txt at run start)
 // =========================================================================
@@ -6610,7 +6654,7 @@ function compileFullBlueprintSummaryText() {
 
   const ghActive = (cfg.jsArch && cfg.jsArch.includes('app-update-checker')) || (cfg.essentials && cfg.essentials.includes('app-updater'));
   if (ghActive) {
-    lines.push(`GITHUB UPDATE CHECKER: Timing=${sub.ghCheckTiming} | Experience=${sub.ghUpdateUx} | Version Source=${sub.ghVersionSource} (checks the project's GitHub repo for a newer published version and refreshes the installed app in place — include a visible version chip and cache-busted fetches)`);
+    lines.push(compileGitHubUpdateCheckerSpec(sub));
   }
 
   const combo = buildComboInsights(cfg);
@@ -6705,7 +6749,7 @@ function compileDynamicStepBlueprint(stepObj) {
     lines.push(`- JS Architecture: ${jsArchItems.map((j) => `${j.label} [${j.tech}]`).join(', ') || 'Modular Vanilla ES6+'}`);
     const ghActive = (cfg.jsArch && cfg.jsArch.includes('app-update-checker')) || (cfg.essentials && cfg.essentials.includes('app-updater'));
     if (ghActive) {
-      lines.push(`- GitHub Update Checker Sub-Config: Check Timing=${sub.ghCheckTiming} | Update Experience=${sub.ghUpdateUx} | Version Source=${sub.ghVersionSource} — implement a real in-app version check against the project's GitHub repo (raw.githubusercontent fetch with cache-busting), compare semver, and offer a one-tap refresh of the installed app.`);
+      lines.push(compileGitHubUpdateCheckerSpec(sub));
     }
     if (jsLibsSelected.length > 0) {
       lines.push(`- Selected CDN Libraries (must integrate cleanly): ${jsLibsSelected.map((l) => `${l.label} => ${l.cdn}`).join(' | ')}`);
