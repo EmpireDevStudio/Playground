@@ -4447,7 +4447,7 @@ const state = {
   thinkingLevel: 'xhigh',
   maxOutputTokens: 65536,
   delayMs: 4000,
-  defaultCooldownSec: 60,
+  defaultCooldownSec: 3600,
   retryBaseSec: 20,
   retryCapSec: 3600,
   bgKeepAliveEnabled: true,
@@ -4919,6 +4919,134 @@ function showToast(message, type = 'info') {
 function showErrorBanner(msg) {
   el.errorBannerText.textContent = msg;
   el.errorBanner.classList.remove('hidden');
+}
+
+function getGeminiErrorGuidance(httpStatus, apiStatus, message, details) {
+  const context = `${apiStatus || ''} ${message || ''} ${JSON.stringify(details || [])}`.toLowerCase();
+  if (httpStatus === 429 || /resource_exhausted|rate.?limit|quota/.test(context)) {
+    const daily = /per.?day|daily|requestsperday|tokensperday|\brpd\b|\btpd\b/.test(context);
+    return {
+      problem: daily
+        ? 'Google says this project has used its daily Gemini quota.'
+        : 'Google says this project has exceeded a Gemini request or input-token quota.',
+      solution: daily
+        ? 'Wait for the project quota to reset (Google resets daily quotas at midnight Pacific), or check the project’s active limits in Google AI Studio. API keys from the same project share its quota.'
+        : 'The app will wait at least 1 hour before retrying this key. Check the project’s active limits in Google AI Studio; adding another key from the same project will not increase its quota.'
+    };
+  }
+  if (httpStatus === 401 || /unauthenticated|api.?key.*(invalid|not valid|missing)|invalid.*api.?key/.test(context)) {
+    return {
+      problem: 'Google could not authenticate this API key.',
+      solution: 'In Google AI Studio, create or copy a valid Gemini API key, then replace this key in the app’s API Key Pool. Check that the key has not been deleted or restricted.'
+    };
+  }
+  if (httpStatus === 403) {
+    return {
+      problem: 'Google understood the request but this key or project is not allowed to perform it.',
+      solution: 'Check the exact Google error below. In Google AI Studio, confirm the Gemini API is enabled for the key’s project and that the selected model is available to that project. If Google identifies a policy restriction, revise the request to comply with it.'
+    };
+  }
+  if (httpStatus === 404) {
+    return {
+      problem: 'Google could not find the requested model or API resource.',
+      solution: `Check that “${state.model}” is an exact, currently available Gemini model ID and that the model supports the generateContent API.`
+    };
+  }
+  if (httpStatus === 400) {
+    return {
+      problem: 'Google rejected the request because one or more request settings or fields are invalid for this model.',
+      solution: 'Use the Google error details below to identify the rejected field. Check the model ID, reasoning setting, and request contents; if the request uses unsupported content, remove or revise that content.'
+    };
+  }
+  if (httpStatus === 413) {
+    return {
+      problem: 'The request is larger than Google accepts.',
+      solution: 'Reduce the prompt or included project context, then resume the run.'
+    };
+  }
+  if (httpStatus === 408 || httpStatus === 500 || httpStatus === 502 || httpStatus === 503 || httpStatus === 504) {
+    return {
+      problem: 'Google’s service timed out or returned a temporary server error.',
+      solution: 'The app retries temporary server errors automatically. If it stops again, wait briefly and resume the run.'
+    };
+  }
+  if (httpStatus === 0 || httpStatus === 502) {
+    return {
+      problem: 'The app could not complete its connection to Google Gemini.',
+      solution: 'Check your internet connection, then check whether a firewall, VPN, or browser extension is blocking generativelanguage.googleapis.com.'
+    };
+  }
+  return {
+    problem: 'Google Gemini could not complete this request.',
+    solution: 'Use Google’s exact error details below to correct the request or project settings, then resume the run.'
+  };
+}
+
+function formatGeminiApiError(httpStatus, errJson, errDetail) {
+  const apiError = errJson?.error || {};
+  const apiStatus = apiError.status || '';
+  const apiCode = Number.isFinite(apiError.code) ? apiError.code : null;
+  const details = Array.isArray(apiError.details) ? apiError.details : [];
+  const guidance = getGeminiErrorGuidance(httpStatus, apiStatus, errDetail, details);
+  const diagnosticDetails = details.flatMap((detail) => {
+    const messages = [];
+    if (detail?.reason) messages.push(`reason: ${detail.reason}`);
+    if (detail?.domain) messages.push(`domain: ${detail.domain}`);
+    if (Array.isArray(detail?.violations)) {
+      detail.violations.forEach((violation) => {
+        const quota = [violation.quotaMetric, violation.quotaId, violation.description].filter(Boolean).join(' — ');
+        if (quota) messages.push(`quota: ${quota}`);
+      });
+    }
+    if (Array.isArray(detail?.fieldViolations)) {
+      detail.fieldViolations.forEach((violation) => {
+        const field = [violation.field, violation.description].filter(Boolean).join(' — ');
+        if (field) messages.push(`field: ${field}`);
+      });
+    }
+    if (detail?.metadata && typeof detail.metadata === 'object') {
+      messages.push(`metadata: ${JSON.stringify(detail.metadata)}`);
+    }
+    return messages.map((message) => `Google detail: ${message}`);
+  });
+  const lines = [
+    `Problem: ${guidance.problem}`,
+    `What to do: ${guidance.solution}`,
+    `Technical details: HTTP ${httpStatus}${apiStatus ? ` (${apiStatus})` : ''}${apiCode !== null ? `; Google code ${apiCode}` : ''}; model ${state.model}.`,
+    `Google’s message: ${errDetail || 'No explanatory message was returned.'}`
+  ];
+  return lines.concat(diagnosticDetails).join('\n');
+}
+
+function getInvalidApiKeyPoolError() {
+  const failedKey = state.apiKeys.find((key) => key.status === 'invalid' && key.lastError);
+  return [
+    `Problem: Google rejected all ${state.apiKeys.length} saved API key${state.apiKeys.length === 1 ? '' : 's'} as invalid or unauthorized.`,
+    'What to do: Add a valid Gemini API key from Google AI Studio. If Google’s error below names an API or model permission, fix that project setting and then replace or reset the affected key.',
+    failedKey ? `Most recent Google error:\n${failedKey.lastError}` : ''
+  ].filter(Boolean).join('\n');
+}
+
+function formatGenerationBlock(reason, stepObj, safetyRatings = []) {
+  const blockedRatings = safetyRatings
+    .filter((rating) => rating.blocked)
+    .map((rating) => `${rating.category || 'safety category'} (${rating.probability || 'blocked'})`);
+  const ratingText = blockedRatings.length ? ` Google flagged: ${blockedRatings.join(', ')}.` : '';
+  const descriptions = {
+    SAFETY: 'Google’s safety filters blocked the prompt or generated response.',
+    PROHIBITED_CONTENT: 'Google classified the request or response as prohibited content.',
+    RECITATION: 'Google stopped the response because it may reproduce existing protected text.',
+    BLOCKLIST: 'Google blocked a term or phrase in the prompt or response.',
+    SPII: 'Google detected sensitive personal information and stopped the response.'
+  };
+  const solutions = {
+    SAFETY: 'Revise the request to remove the content that triggered the safety filter, then run this step again.',
+    PROHIBITED_CONTENT: 'Change the request so it asks for allowed, non-harmful content, then run this step again.',
+    RECITATION: 'Ask for an original summary or analysis instead of reproducing source text.',
+    BLOCKLIST: 'Rephrase the request and remove the blocked term or phrase.',
+    SPII: 'Remove personal or identifying information from the prompt, then run this step again.'
+  };
+  return `Google blocked Step ${stepObj.num} (${stepObj.role}).\nProblem: ${descriptions[reason] || `Google blocked the request (reason: ${reason || 'not provided'}).`}${ratingText}\nWhat to do: ${solutions[reason] || 'Revise the prompt to address Google’s block reason, then run this step again.'}`;
 }
 
 function hideErrorBanner() {
@@ -8076,28 +8204,32 @@ function getTimingMetrics() {
   };
 }
 
+function getCooldownFallbackReason(waitMs, resetWasShorter = false) {
+  const reason = `Minimum wait ${formatDurationCompact(waitMs)}`;
+  return resetWasShorter
+    ? `${reason} (Google’s reset time was sooner)`
+    : `${reason} (Google did not provide a reset time)`;
+}
+
 function refreshExpiredCooldowns() {
   const now = Date.now();
+  const minimumCooldownMs = Math.max(RATE_LIMIT_FALLBACK_MS, state.defaultCooldownSec * 1000);
   let changed = false;
   state.apiKeys.forEach((k) => {
     if (k.status === 'rate_limited') {
       if (!Number.isFinite(k.resetAt)) {
-        k.resetAt = now + RATE_LIMIT_FALLBACK_MS;
-        if (!k.cooldownReason) k.cooldownReason = 'Reset time unavailable (12h safety wait)';
+        k.resetAt = now + minimumCooldownMs;
+        if (!k.cooldownReason) k.cooldownReason = getCooldownFallbackReason(minimumCooldownMs);
         changed = true;
-      } else if (now >= k.resetAt) {
+      } else if (Number.isFinite(k.last429At) && k.resetAt < k.last429At + minimumCooldownMs) {
+        k.resetAt = k.last429At + minimumCooldownMs;
+        k.cooldownReason = getCooldownFallbackReason(minimumCooldownMs, true);
+        changed = true;
+      }
+      if (Number.isFinite(k.resetAt) && now >= k.resetAt) {
         k.status = 'ready';
         k.resetAt = null;
         k.cooldownReason = '';
-        changed = true;
-      } else if (
-        k.cooldownReason !== 'Retry-After' &&
-        k.cooldownReason !== 'Rate-Limit Reset Header' &&
-        Number.isFinite(k.last429At) &&
-        k.resetAt < k.last429At + RATE_LIMIT_FALLBACK_MS
-      ) {
-        k.resetAt = k.last429At + RATE_LIMIT_FALLBACK_MS;
-        k.cooldownReason = 'Reset time unavailable (12h safety wait)';
         changed = true;
       }
     }
@@ -8447,11 +8579,14 @@ function extractRateLimitInfo(response, errJson, errDetail, keyObj) {
     }
   }
 
+  const minimumWaitMs = Math.max(RATE_LIMIT_FALLBACK_MS, state.defaultCooldownSec * 1000);
   const waitMs = Number.isFinite(explicitMs) && explicitMs > 0
-    ? explicitMs
-    : RATE_LIMIT_FALLBACK_MS;
+    ? Math.max(minimumWaitMs, explicitMs)
+    : minimumWaitMs;
   if (!Number.isFinite(explicitMs) || explicitMs <= 0) {
-    reason = 'Reset time unavailable (12h safety wait)';
+    reason = getCooldownFallbackReason(minimumWaitMs);
+  } else if (explicitMs < minimumWaitMs) {
+    reason = getCooldownFallbackReason(minimumWaitMs, true);
   }
 
   return { waitMs, reason, isDailyQuota };
@@ -8466,7 +8601,7 @@ function markKeyRateLimited(keyObj, response, errJson, errDetail) {
   keyObj.hits429 = (keyObj.hits429 || 0) + 1;
   keyObj.consecutive429 = (keyObj.consecutive429 || 0) + 1;
   keyObj.last429At = rateLimitedAt;
-  keyObj.lastError = errDetail;
+  keyObj.lastError = formatGeminiApiError(response.status, errJson, errDetail);
   state.sessionRetries += 1;
   saveKeyPool();
   updateKeyPoolUI();
@@ -9898,18 +10033,25 @@ async function countRequestTokens(keyObj, payload) {
 }
 
 async function paceTpmRequest(nextTokens, keyObj, quiet, stepObj) {
-  const now = Date.now();
-  state.tpmWindow = (state.tpmWindow || []).filter((entry) => now - entry.ts < 60000);
   const hardLimit = state.tpmLimit * state.tpmSafetyMargin;
-  let used = state.tpmWindow.reduce((sum, entry) => sum + entry.tokens, 0);
-  if (used + nextTokens > hardLimit) {
+  if (nextTokens > hardLimit) {
+    throw new Error(`This request needs about ${Math.ceil(nextTokens).toLocaleString()} input tokens, above the app’s current per-minute budget of ${Math.floor(hardLimit).toLocaleString()}. It was not sent. What to do: Shorten the prompt or reduce earlier project context, or raise TPM Limit in Settings only if Google AI Studio shows that your project’s active Gemini TPM quota is higher.`);
+  }
+
+  while (true) {
+    const now = Date.now();
+    state.tpmWindow = (state.tpmWindow || []).filter((entry) => now - entry.ts < 60000);
+    const used = state.tpmWindow.reduce((sum, entry) => sum + entry.tokens, 0);
+    if (used + nextTokens <= hardLimit) break;
+
     const oldest = state.tpmWindow.reduce((min, entry) => Math.min(min, entry.ts), now);
     const waitMs = Math.max(1000, oldest + 60500 - Date.now());
-    const msg = `TPM Governor: waiting ${(waitMs / 1000).toFixed(1)}s to stay under the free-tier limit...`;
+    const msg = `TPM Governor: waiting ${(waitMs / 1000).toFixed(1)}s to stay under the app’s input-token budget...`;
     el.pipelineStatusText.textContent = msg;
     if (!quiet) updateLiveNotificationBar({ mode: 'running', title: 'TPM Governor', detail: msg, stepNum: stepObj?.num || 0 });
     await sleepWithAbort(waitMs, state.abortController?.signal);
   }
+
   state.tpmWindow.push({ ts: Date.now(), tokens: nextTokens, keyId: keyObj.id });
 }
 
@@ -9963,7 +10105,7 @@ async function callPrimaryModelRespectful(systemPrompt, userPrompt, stepObj, opt
         throw new Error('No API keys configured. Add at least one Google AI Studio API key.');
       }
       if (stats.limitedCount === 0 || !Number.isFinite(stats.earliestResetAt)) {
-        throw new Error('All configured API keys are marked invalid. Please add a valid API key.');
+        throw new Error(getInvalidApiKeyPoolError());
       }
 
       state.isFrozen = true;
@@ -10066,7 +10208,11 @@ async function callPrimaryModelRespectful(systemPrompt, userPrompt, stepObj, opt
         const data = await response.json();
 
         if (data?.promptFeedback?.blockReason) {
-          throw new Error(`Prompt blocked by API (${data.promptFeedback.blockReason}) on Step ${stepObj.num}.`);
+          throw new Error(formatGenerationBlock(
+            data.promptFeedback.blockReason,
+            stepObj,
+            data.promptFeedback.safetyRatings || []
+          ));
         }
 
         const candidate = data?.candidates?.[0];
@@ -10078,12 +10224,15 @@ async function callPrimaryModelRespectful(systemPrompt, userPrompt, stepObj, opt
           .join('')
           .trim();
 
+        if (['SAFETY', 'RECITATION', 'PROHIBITED_CONTENT', 'BLOCKLIST', 'SPII'].includes(finishReason)) {
+          throw new Error(formatGenerationBlock(finishReason, stepObj, candidate?.safetyRatings || []));
+        }
+        if (finishReason === 'MAX_TOKENS') {
+          throw new Error(`Google cut off Step ${stepObj.num} (${stepObj.role}) at the ${state.maxOutputTokens.toLocaleString()}-token output limit, so the result may be incomplete. What to do: Increase Max Output Tokens in Settings if it is below the model’s 65,536-token synchronous maximum, or split this step’s work into smaller parts.`);
+        }
         if (!text) {
-          if (finishReason === 'SAFETY' || finishReason === 'RECITATION' || finishReason === 'PROHIBITED_CONTENT' || finishReason === 'BLOCKLIST') {
-            throw new Error(`Generation blocked (${finishReason}) on Step ${stepObj.num} (${stepObj.role}).`);
-          }
           throw Object.assign(
-            new Error(`Empty output on Step ${stepObj.num} (${stepObj.role})${finishReason ? ` [finishReason: ${finishReason}]` : ''}`),
+            new Error(`Google returned no text for Step ${stepObj.num} (${stepObj.role}).${finishReason ? ` Finish reason: ${finishReason}.` : ''} What to do: Check the prompt and model settings, then resume this step. If this keeps happening, try a simpler prompt.`),
             { retryable: true }
           );
         }
@@ -10107,22 +10256,22 @@ async function callPrimaryModelRespectful(systemPrompt, userPrompt, stepObj, opt
         const { waitMs, reason } = markKeyRateLimited(keyObj, response, errJson, errDetail);
         const nextReady = getNextAvailableKey({ reserve: false });
         if (nextReady) {
-          showToast(`${keyObj.label} hit limit (${reason}, back in ${formatDurationCompact(waitMs)}). Rotated to ${nextReady.keyObj.label}.`, 'warn');
+          showToast(`Google’s project quota was reached (${reason}). ${keyObj.label} will retry in ${formatDurationCompact(waitMs)}; trying ${nextReady.keyObj.label} now. Keys in the same project share the quota.`, 'warn');
         }
         continue;
       }
 
-      if (response.status === 401 || response.status === 403) {
+      if (response.status === 401 || /unauthenticated|api.?key.*(invalid|not valid|missing)|invalid.*api.?key/i.test(`${errJson?.error?.status || ''} ${errDetail}`)) {
         keyObj.status = 'invalid';
-        keyObj.lastError = errDetail;
+        keyObj.lastError = formatGeminiApiError(response.status, errJson, errDetail);
         saveKeyPool();
         updateKeyPoolUI();
-        showToast(`${keyObj.label} rejected (${response.status}). Rotating to next key.`, 'error');
+        showToast(`${keyObj.label} was rejected as an invalid API key. The app is trying another saved key.`, 'error');
         continue;
       }
 
       if (!isTransientStatus(response.status)) {
-        throw new Error(`API error (${response.status}) on ${state.model}: ${errDetail}`);
+        throw new Error(formatGeminiApiError(response.status, errJson, errDetail));
       }
 
       transientAttempt += 1;
@@ -10180,7 +10329,7 @@ async function callPrimaryModelRespectful(systemPrompt, userPrompt, stepObj, opt
           backoffSec * 1000,
           state.abortController?.signal,
           (rem) => {
-            const msg = `Network issue on Step ${stepObj.num}/50 — retry #${transientAttempt} in ${formatDurationCompact(rem)}...`;
+            const msg = `Could not connect to Google Gemini on Step ${stepObj.num}/50. Check your internet connection, VPN, firewall, or browser extensions — retry #${transientAttempt} in ${formatDurationCompact(rem)}...`;
             el.pipelineStatusText.textContent = msg;
             if (!quiet) {
               updateLiveNotificationBar({
@@ -10269,7 +10418,9 @@ async function runPipeline(startFresh = true) {
     return;
   }
   if (stats.readyCount === 0 && stats.limitedCount === 0) {
-    showToast('All saved API keys are invalid. Please add a valid key.', 'error');
+    const message = getInvalidApiKeyPoolError();
+    showErrorBanner(message);
+    showToast('Google rejected all saved API keys. Read the error details and update the key pool.', 'error');
     el.manageKeysBtn.click();
     return;
   }
@@ -14088,7 +14239,7 @@ el.saveSettingsBtn.addEventListener('click', () => {
   state.delayMs = Math.max(1000, Number(el.delayInput.value) || 4000);
   if (el.tpmLimitInput) state.tpmLimit = Math.max(1000, Number(el.tpmLimitInput.value) || 45000);
   if (el.tpmSafetyMarginInput) state.tpmSafetyMargin = Math.max(0.5, Math.min(1, Number(el.tpmSafetyMarginInput.value) || 0.85));
-  state.defaultCooldownSec = Math.max(10, Number(el.defaultCooldownInput.value) || 60);
+  state.defaultCooldownSec = Math.max(3600, Number(el.defaultCooldownInput.value) || 3600);
   state.retryBaseSec = Math.max(5, Number(el.retryBaseInput.value) || 20);
   state.retryCapSec = Math.max(state.retryBaseSec, Number(el.retryCapInput.value) || 3600);
   state.bgKeepAliveEnabled = Boolean(el.bgKeepAliveToggle.checked);
@@ -14544,7 +14695,7 @@ if (el.backToBuildBtn) el.backToBuildBtn.addEventListener('click', () => {
       state.delayMs = savedSettings.delayMs || state.delayMs;
       if (Number.isFinite(savedSettings.tpmLimit)) state.tpmLimit = savedSettings.tpmLimit;
       if (Number.isFinite(savedSettings.tpmSafetyMargin)) state.tpmSafetyMargin = savedSettings.tpmSafetyMargin;
-      state.defaultCooldownSec = savedSettings.defaultCooldownSec || state.defaultCooldownSec;
+      state.defaultCooldownSec = Math.max(3600, Number(savedSettings.defaultCooldownSec) || state.defaultCooldownSec);
       state.retryBaseSec = savedSettings.retryBaseSec || state.retryBaseSec;
       state.retryCapSec = savedSettings.retryCapSec || state.retryCapSec;
       if (typeof savedSettings.bgKeepAliveEnabled === 'boolean') state.bgKeepAliveEnabled = savedSettings.bgKeepAliveEnabled;
