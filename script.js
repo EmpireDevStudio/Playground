@@ -4253,6 +4253,25 @@ const POLISH_PIPELINE_STEPS = [
 ];
 
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
+let geminiRequestQueue = Promise.resolve();
+
+async function fetchGeminiSequentially(endpoint, options) {
+  let release;
+  const previousRequest = geminiRequestQueue;
+  geminiRequestQueue = new Promise((resolve) => {
+    release = resolve;
+  });
+
+  await previousRequest;
+  try {
+    if (options.signal?.aborted) {
+      throw new DOMException('Aborted', 'AbortError');
+    }
+    return await fetch(endpoint, options);
+  } finally {
+    release();
+  }
+}
 
 function createDefaultStudioConfig(type = 'app') {
   const mode = STUDIO_CATALOG.projectTypes[type] || STUDIO_CATALOG.projectTypes.app;
@@ -4367,6 +4386,7 @@ function createDefaultStudioConfig(type = 'app') {
 const state = {
   apiKeys: [],
   activeKeyIndex: 0,
+  nextKeyIndex: 0,
   model: 'gemini-4-hydrogen',
   thinkingLevel: 'xhigh',
   maxOutputTokens: 65536,
@@ -4771,6 +4791,7 @@ function saveKeyPool() {
   }));
   safeSet('gemini_api_keys_pool', JSON.stringify(serializable));
   safeSet('gemini_active_key_idx', String(state.activeKeyIndex));
+  safeSet('gemini_next_key_idx', String(state.nextKeyIndex));
 }
 
 function saveSettingsSnapshot() {
@@ -7983,16 +8004,18 @@ function getNextAvailableKey() {
   const len = state.apiKeys.length;
   if (len === 0) return null;
 
-  if (state.activeKeyIndex < 0 || state.activeKeyIndex >= len) {
-    state.activeKeyIndex = 0;
+  if (state.nextKeyIndex < 0 || state.nextKeyIndex >= len) {
+    state.nextKeyIndex = 0;
   }
 
   for (let offset = 0; offset < len; offset++) {
-    const idx = (state.activeKeyIndex + offset) % len;
+    const idx = (state.nextKeyIndex + offset) % len;
     const candidate = state.apiKeys[idx];
     const notCooling = !Number.isFinite(candidate.resetAt) || now >= candidate.resetAt;
     if (candidate.status === 'ready' && notCooling) {
       state.activeKeyIndex = idx;
+      state.nextKeyIndex = (idx + 1) % len;
+      saveKeyPool();
       return { keyObj: candidate, index: idx };
     }
   }
@@ -8331,7 +8354,7 @@ function extractRateLimitInfo(response, errJson, errDetail, keyObj) {
   return { waitMs, reason, isDailyQuota };
 }
 
-function markKeyRateLimited(keyObj, keyIdx, response, errJson, errDetail) {
+function markKeyRateLimited(keyObj, response, errJson, errDetail) {
   const { waitMs, reason } = extractRateLimitInfo(response, errJson, errDetail, keyObj);
   keyObj.status = 'rate_limited';
   keyObj.resetAt = Date.now() + waitMs;
@@ -8341,9 +8364,6 @@ function markKeyRateLimited(keyObj, keyIdx, response, errJson, errDetail) {
   keyObj.last429At = Date.now();
   keyObj.lastError = errDetail;
   state.sessionRetries += 1;
-  if (state.apiKeys.length > 0) {
-    state.activeKeyIndex = (keyIdx + 1) % state.apiKeys.length;
-  }
   saveKeyPool();
   updateKeyPoolUI();
   return { waitMs, reason };
@@ -9005,7 +9025,7 @@ function renderReadinessChecklist() {
 async function registerServiceWorkerAndPwa() {
   if ('serviceWorker' in navigator) {
     try {
-      const reg = await navigator.serviceWorker.register('./sw.js');
+      const reg = await navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' });
       state.swRegistration = reg;
 
       navigator.serviceWorker.addEventListener('message', (event) => {
@@ -9691,7 +9711,7 @@ async function callPrimaryModelRespectful(systemPrompt, userPrompt, stepObj, opt
       continue;
     }
 
-    const { keyObj, index: keyIdx } = picked;
+    const { keyObj } = picked;
     state.sessionCalls += 1;
     keyObj.calls = (keyObj.calls || 0) + 1;
     if (!quiet) updateProgressUI(stepObj.num, false);
@@ -9716,7 +9736,7 @@ async function callPrimaryModelRespectful(systemPrompt, userPrompt, stepObj, opt
     if (thinkingCfg) generationConfig.thinkingConfig = thinkingCfg;
 
     try {
-      const response = await fetch(endpoint, {
+      const response = await fetchGeminiSequentially(endpoint, {
         method: 'POST',
         signal: state.abortController?.signal,
         headers: {
@@ -9735,9 +9755,6 @@ async function callPrimaryModelRespectful(systemPrompt, userPrompt, stepObj, opt
         keyObj.consecutive429 = 0;
         keyObj.cooldownReason = '';
         keyObj.lastSuccessAt = Date.now();
-        if (state.apiKeys.length > 1) {
-          state.activeKeyIndex = (keyIdx + 1) % state.apiKeys.length;
-        }
         saveKeyPool();
         updateKeyPoolUI();
 
@@ -9782,7 +9799,7 @@ async function callPrimaryModelRespectful(systemPrompt, userPrompt, stepObj, opt
       }
 
       if (isQuotaOrRateLimitError(response.status, errJson, errDetail)) {
-        const { waitMs, reason } = markKeyRateLimited(keyObj, keyIdx, response, errJson, errDetail);
+        const { waitMs, reason } = markKeyRateLimited(keyObj, response, errJson, errDetail);
         const nextReady = getNextAvailableKey();
         if (nextReady) {
           showToast(`${keyObj.label} hit limit (${reason}, back in ${formatDurationCompact(waitMs)}). Rotated to ${nextReady.keyObj.label}.`, 'warn');
@@ -9793,7 +9810,6 @@ async function callPrimaryModelRespectful(systemPrompt, userPrompt, stepObj, opt
       if (response.status === 401 || response.status === 403) {
         keyObj.status = 'invalid';
         keyObj.lastError = errDetail;
-        if (state.apiKeys.length > 0) state.activeKeyIndex = (keyIdx + 1) % state.apiKeys.length;
         saveKeyPool();
         updateKeyPoolUI();
         showToast(`${keyObj.label} rejected (${response.status}). Rotating to next key.`, 'error');
@@ -9806,10 +9822,7 @@ async function callPrimaryModelRespectful(systemPrompt, userPrompt, stepObj, opt
 
       transientAttempt += 1;
       state.sessionRetries += 1;
-      if (state.apiKeys.length > 1) {
-        state.activeKeyIndex = (keyIdx + 1) % state.apiKeys.length;
-        saveKeyPool();
-      }
+      saveKeyPool();
       const backoffSec = Math.min(state.retryCapSec, Math.round(state.retryBaseSec * Math.pow(1.35, Math.min(transientAttempt - 1, 8))));
       if (!quiet) {
         updateProgressUI(stepObj.num, true);
@@ -9847,10 +9860,7 @@ async function callPrimaryModelRespectful(systemPrompt, userPrompt, stepObj, opt
 
       transientAttempt += 1;
       state.sessionRetries += 1;
-      if (state.apiKeys.length > 1) {
-        state.activeKeyIndex = (keyIdx + 1) % state.apiKeys.length;
-        saveKeyPool();
-      }
+      saveKeyPool();
       const backoffSec = Math.min(state.retryCapSec, Math.round(state.retryBaseSec * Math.pow(1.35, Math.min(transientAttempt - 1, 8))));
       if (!quiet) {
         updateProgressUI(stepObj.num, true);
@@ -10355,7 +10365,7 @@ function getActiveNotepadData() {
 // installed PWA in place. Set the repo in Settings.
 // =========================================================================
 
-const APP_VERSION = '7.0.0';
+let APP_VERSION = '8.0.0';
 
 function parseGithubRepoInput(raw, branchHint) {
   let s = String(raw || '').trim();
@@ -10373,6 +10383,22 @@ function parseGithubRepoInput(raw, branchHint) {
   if (m) return { owner: m[1], repo: m[2], branch: m[3] || branchHint || null };
 
   return null;
+}
+
+async function loadInstalledAppVersion() {
+  try {
+    const manifestUrl = new URL('./manifest.json', window.location.href);
+    manifestUrl.searchParams.set('_app_version', String(Date.now()));
+    const response = await fetchWithTimeout(manifestUrl.href, 10000);
+    if (!response.ok) throw new Error(`HTTP ${response.status}`);
+    const manifest = await response.json();
+    const version = manifest.version || manifest.version_name;
+    if (!version) throw new Error('manifest.json has no version field');
+    APP_VERSION = String(version).replace(/^v/i, '');
+  } catch (err) {
+    console.warn('Could not read the installed app version from manifest.json.', err);
+  }
+  return APP_VERSION;
 }
 
 function compareVersions(a, b) {
@@ -10450,6 +10476,8 @@ async function fetchLatestAppVersion(repoInfo, signal) {
 }
 
 async function checkForAppUpdates({ silent = false } = {}) {
+  await loadInstalledAppVersion();
+
   if (!state.githubRepo) {
     state.updateStatus = { status: 'no-repo', current: APP_VERSION, checkedAt: new Date().toISOString() };
     renderUpdateSection();
@@ -10508,28 +10536,104 @@ async function checkForAppUpdates({ silent = false } = {}) {
   return state.updateStatus;
 }
 
+async function waitForPublishedAppVersion(targetVersion, timeoutMs = 90000) {
+  const deadline = Date.now() + timeoutMs;
+  let lastError = null;
+
+  while (Date.now() < deadline) {
+    try {
+      const manifestUrl = new URL('./manifest.json', window.location.href);
+      manifestUrl.searchParams.set('_app_version', String(Date.now()));
+      const response = await fetchWithTimeout(manifestUrl.href, 10000);
+      if (!response.ok) throw new Error(`HTTP ${response.status}`);
+      const manifest = await response.json();
+      const version = manifest.version || manifest.version_name;
+      if (version && compareVersions(version, targetVersion) >= 0) return String(version);
+      lastError = null;
+    } catch (err) {
+      lastError = err;
+    }
+
+    await new Promise((resolve) => setTimeout(resolve, 2000));
+  }
+
+  const detail = lastError ? ` Last check failed: ${lastError.message || 'network error'}.` : '';
+  throw new Error(`GitHub Pages has not published v${targetVersion} yet.${detail}`);
+}
+
+function waitForServiceWorkerActivation(worker, timeoutMs = 15000) {
+  return new Promise((resolve, reject) => {
+    if (worker.state === 'activated') {
+      resolve();
+      return;
+    }
+
+    const timer = setTimeout(() => {
+      worker.removeEventListener('statechange', onStateChange);
+      reject(new Error('The updated service worker did not activate in time.'));
+    }, timeoutMs);
+
+    function onStateChange() {
+      if (worker.state === 'activated') {
+        clearTimeout(timer);
+        worker.removeEventListener('statechange', onStateChange);
+        resolve();
+      } else if (worker.state === 'redundant') {
+        clearTimeout(timer);
+        worker.removeEventListener('statechange', onStateChange);
+        reject(new Error('The updated service worker failed to install.'));
+      }
+    }
+
+    worker.addEventListener('statechange', onStateChange);
+  });
+}
+
 async function applyAppUpdateNow() {
-  showToast('Fetching the latest version and refreshing…', 'info');
+  const targetVersion = state.updateStatus?.latest;
+  if (!targetVersion) {
+    showToast('Check for an update again before installing it.', 'warn');
+    return;
+  }
+
+  const updateButton = el.applyUpdateBtn;
+  if (updateButton) {
+    updateButton.disabled = true;
+    updateButton.textContent = 'Updating…';
+  }
+  showToast(`Preparing v${targetVersion}…`, 'info');
+
   try {
-    if (state.swRegistration && typeof state.swRegistration.update === 'function') {
-      try { await state.swRegistration.update(); } catch (_) {}
+    saveWorkspaceSnapshot();
+    saveSettingsSnapshot();
+
+    if (state.updateStatus.source && state.updateStatus.source.startsWith('manifest.json')) {
+      const publishedVersion = await waitForPublishedAppVersion(targetVersion);
+      APP_VERSION = publishedVersion.replace(/^v/i, '');
     }
-    if (window.caches) {
-      try {
-        const keys = await caches.keys();
-        await Promise.all(keys.map((k) => caches.delete(k)));
-      } catch (_) {}
+
+    if (!('serviceWorker' in navigator)) {
+      throw new Error('Service workers are unavailable. Open the installed app from its HTTPS GitHub Pages address.');
     }
-    if (navigator.serviceWorker) {
-      try {
-        const regs = await navigator.serviceWorker.getRegistrations();
-        await Promise.all(regs.map((r) => r.unregister()));
-      } catch (_) {}
+
+    const registration = state.swRegistration || await navigator.serviceWorker.getRegistration();
+    if (!registration) throw new Error('This app has no service worker registration. Open it from HTTPS GitHub Pages first.');
+    state.swRegistration = registration;
+    await registration.update();
+    const installingWorker = registration.installing || registration.waiting;
+    if (installingWorker) await waitForServiceWorkerActivation(installingWorker);
+
+    const updateUrl = new URL(window.location.href);
+    updateUrl.searchParams.set('_app_update', String(Date.now()));
+    window.location.replace(updateUrl.href);
+  } catch (err) {
+    showToast(`Update could not be applied: ${err.message || 'network error'}`, 'error');
+  } finally {
+    if (updateButton) {
+      updateButton.disabled = false;
+      updateButton.textContent = 'Update Now';
     }
-  } catch (_) {}
-  saveWorkspaceSnapshot();
-  saveSettingsSnapshot();
-  setTimeout(() => window.location.reload(true), 350);
+  }
 }
 
 function renderUpdateSection(opts = {}) {
@@ -10591,6 +10695,7 @@ function renderUpdateSection(opts = {}) {
 async function initUpdateChecker() {
   state.githubRepo = safeGet('wbs_github_repo', '') || '';
   state.autoCheckUpdates = safeGet('wbs_auto_check_updates', '1') !== '0';
+  await loadInstalledAppVersion();
   try {
     const cached = JSON.parse(safeGet('wbs_last_update_result', 'null'));
     if (cached && cached.status) state.updateStatus = cached;
@@ -14123,6 +14228,8 @@ if (el.backToBuildBtn) el.backToBuildBtn.addEventListener('click', () => {
   if (legacyKey && state.apiKeys.length === 0) parseAndAddKeys(legacyKey);
   state.activeKeyIndex = Math.max(0, Number(safeGet('gemini_active_key_idx', '0')) || 0);
   if (state.activeKeyIndex >= state.apiKeys.length) state.activeKeyIndex = 0;
+  state.nextKeyIndex = Math.max(0, Number(safeGet('gemini_next_key_idx', String(state.activeKeyIndex))) || 0);
+  if (state.nextKeyIndex >= state.apiKeys.length) state.nextKeyIndex = 0;
 
   state.userPrompt = safeGet('wbs_prompt', '');
   if (state.userPrompt) el.promptInput.value = state.userPrompt;

@@ -1,4 +1,4 @@
-const CACHE_NAME = 'wbs-studio-v8';
+const CACHE_NAME = 'wbs-studio-v9';
 const PROGRESS_NOTIF_TAG = 'wbs-pipeline-progress';
 const BATTERY_NOTIF_TAG = 'wbs-battery-warning';
 
@@ -75,7 +75,9 @@ self.addEventListener('install', (event) => {
   event.waitUntil(
     caches.open(CACHE_NAME).then((cache) =>
       Promise.allSettled(
-        APP_SHELL_ASSETS.map((asset) => cache.add(asset).catch(() => {}))
+        APP_SHELL_ASSETS.map((asset) =>
+          cache.add(new Request(new URL(asset, self.registration.scope).href, { cache: 'reload' })).catch(() => {})
+        )
       )
     )
   );
@@ -112,7 +114,7 @@ self.addEventListener('fetch', (event) => {
 
   if (url.origin === self.location.origin) {
     event.respondWith(
-      fetch(request)
+      fetch(request, { cache: 'no-cache' })
         .then((networkResp) => {
           if (networkResp && networkResp.ok) {
             const copy = networkResp.clone();
