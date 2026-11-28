@@ -4253,7 +4253,7 @@ const POLISH_PIPELINE_STEPS = [
 ];
 
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
-const RATE_LIMIT_FALLBACK_MS = 12 * 60 * 60 * 1000;
+const RATE_LIMIT_FALLBACK_MS = 1 * 60 * 60 * 1000;
 let geminiRequestQueue = Promise.resolve();
 
 async function fetchGeminiSequentially(endpoint, options) {
