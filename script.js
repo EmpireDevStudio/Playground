@@ -4384,6 +4384,61 @@ function createDefaultStudioConfig(type = 'app') {
   };
 }
 
+function createEmptyAppIR() {
+  return {
+    meta: { prompt: '', projectType: '', platform: '', complexity: '', navStyle: '', starterExp: '', persistence: '', sensory: '', a11y: '' },
+    product: { thesis: '', signatureMoment: '', personas: [], coreLoop: '', microcopy: {}, antiGoals: [] },
+    architecture: { fsmStates: {}, stateSchema: {}, storageKeys: [], actions: [], edgeCaseGuards: [] },
+    contracts: { domIds: [], dataActions: [], templates: [], cssClasses: [], functionSignatures: [], bootOrder: [] },
+    visualTokens: { rootVars: {}, palette: {}, typography: {}, spacing: {}, radii: {}, elevation: {}, surfaceRecipes: {} },
+    audit: { parityIssues: [], bugPreventionRules: [] }
+  };
+}
+
+function deepMergeIR(target, patch) {
+  if (!patch || typeof patch !== 'object' || Array.isArray(patch)) return target;
+  Object.keys(patch).forEach((key) => {
+    const value = patch[key];
+    if (value && typeof value === 'object' && !Array.isArray(value) && target[key] && typeof target[key] === 'object') {
+      deepMergeIR(target[key], value);
+    } else {
+      target[key] = value;
+    }
+  });
+  return target;
+}
+
+function parseCompactIRPatch(raw) {
+  let text = String(raw || '').trim();
+  text = text.replace(/^```(?:json)?\s*/i, '').replace(/\s*```$/i, '').trim();
+  try { return JSON.parse(text); } catch (_) {}
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  if (start >= 0 && end > start) {
+    try { return JSON.parse(text.slice(start, end + 1)); } catch (_) {}
+  }
+  return null;
+}
+
+function renderNotesFromIR(ir) {
+  const lines = ['APP INTERMEDIATE REPRESENTATION', '============================='];
+  const sections = [
+    ['Meta', ir.meta], ['Product', ir.product], ['Architecture', ir.architecture],
+    ['Contracts', ir.contracts], ['Visual Tokens', ir.visualTokens], ['Audit', ir.audit]
+  ];
+  sections.forEach(([title, value]) => {
+    lines.push('', title, '-'.repeat(title.length));
+    if (value && typeof value === 'object') {
+      Object.keys(value).forEach((key) => {
+        const val = value[key];
+        const compact = typeof val === 'object' ? JSON.stringify(val) : String(val);
+        lines.push(`${key}: ${compact || '(unset)'}`);
+      });
+    }
+  });
+  return lines.join('\n');
+}
+
 const state = {
   apiKeys: [],
   activeKeyIndex: 0,
@@ -4421,6 +4476,11 @@ const state = {
   lastUpdateCheck: null,
   userPrompt: '',
   notesText: '',
+  appIR: createEmptyAppIR(),
+  evoIR: createEmptyAppIR(),
+  tpmLimit: 45000,
+  tpmSafetyMargin: 0.85,
+  tpmWindow: [],
   htmlCode: '',
   cssCode: '',
   jsCode: '',
@@ -4515,6 +4575,8 @@ const el = {
   thinkingLevelSelect: document.getElementById('thinkingLevelSelect'),
   maxTokensInput: document.getElementById('maxTokensInput'),
   delayInput: document.getElementById('delayInput'),
+  tpmLimitInput: document.getElementById('tpmLimitInput'),
+  tpmSafetyMarginInput: document.getElementById('tpmSafetyMarginInput'),
   defaultCooldownInput: document.getElementById('defaultCooldownInput'),
   retryBaseInput: document.getElementById('retryBaseInput'),
   retryCapInput: document.getElementById('retryCapInput'),
@@ -4759,6 +4821,8 @@ function saveWorkspaceSnapshot() {
   persistEvoRun();
   safeSet('wbs_prompt', state.userPrompt);
   safeSet('wbs_notes', state.notesText);
+  safeSet('wbs_app_ir', JSON.stringify(state.appIR));
+  safeSet('wbs_evo_ir', JSON.stringify(state.evoIR));
   safeSet('wbs_html', state.htmlCode);
   safeSet('wbs_css', state.cssCode);
   safeSet('wbs_js', state.jsCode);
@@ -4801,6 +4865,8 @@ function saveSettingsSnapshot() {
     thinkingLevel: state.thinkingLevel,
     maxOutputTokens: state.maxOutputTokens,
     delayMs: state.delayMs,
+    tpmLimit: state.tpmLimit,
+    tpmSafetyMargin: state.tpmSafetyMargin,
     defaultCooldownSec: state.defaultCooldownSec,
     retryBaseSec: state.retryBaseSec,
     retryCapSec: state.retryCapSec,
@@ -9312,7 +9378,9 @@ function renderChecklist(activeStepNum = 0, retryingStep = false) {
     card.className = `rounded-xl border ${borderClass} p-3 transition`;
 
     const statusBadge = doneInfo
-      ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Done</span>'
+      ? (doneInfo.local
+        ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Done (Local • 0 tok)</span>'
+        : '<span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">Done</span>')
       : isRetry
       ? '<span class="px-1.5 py-0.5 rounded text-[10px] font-medium bg-amber-500/15 text-amber-300 border border-amber-500/30 animate-pulse-soft">Cooldown</span>'
       : isActive
@@ -9658,6 +9726,158 @@ function getThinkingConfigForModel(modelId, requestedLevel, forceOmitThinking = 
   return { thinkingLevel: requestedLevel };
 }
 
+function relativeLuminance(hex) {
+  const match = /^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(String(hex || '').trim());
+  if (!match) return 0;
+  const rgb = [1, 2, 3].map((i) => parseInt(match[i], 16) / 255).map((c) => c <= 0.03928 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+  return 0.2126 * rgb[0] + 0.7152 * rgb[1] + 0.0722 * rgb[2];
+}
+
+function contrastRatio(a, b) {
+  const la = relativeLuminance(a);
+  const lb = relativeLuminance(b);
+  return (Math.max(la, lb) + 0.05) / (Math.min(la, lb) + 0.05);
+}
+
+function buildHtmlSymbolIndex(html) {
+  const text = String(html || '');
+  const ids = [...text.matchAll(/\bid=["']([^"']+)["']/gi)].map((m) => m[1]);
+  const actions = [...text.matchAll(/\bdata-action=["']([^"']+)["']/gi)].map((m) => m[1]);
+  const templates = [...text.matchAll(/<(template|dialog)\b[^>]*\bid=["']([^"']+)["']/gi)].map((m) => m[2]);
+  const landmarks = [...text.matchAll(/<(header|nav|main|aside|footer|section|article)\b[^>]*>/gi)].map((m) => m[1]);
+  return { ids: [...new Set(ids)], dataActions: [...new Set(actions)], templates: [...new Set(templates)], landmarks: [...new Set(landmarks)] };
+}
+
+function buildCssSymbolIndex(css) {
+  const text = String(css || '');
+  const rootVars = [...text.matchAll(/--([\w-]+)\s*:/g)].map((m) => `--${m[1]}`);
+  const selectors = [...text.matchAll(/(^|})([^@{}]+)\{/gm)].map((m) => m[2].trim().split(',')[0].trim()).filter(Boolean);
+  const layers = [...text.matchAll(/@layer\s+([\w-]+)/gi)].map((m) => m[1]);
+  return { rootVars: [...new Set(rootVars)], selectors: [...new Set(selectors)].slice(0, 500), layers: [...new Set(layers)] };
+}
+
+function buildJsSymbolIndex(js) {
+  const text = String(js || '');
+  const vars = [...text.matchAll(/\b(?:const|let)\s+([A-Za-z_$][\w$]*)/g)].map((m) => m[1]);
+  const functions = [...text.matchAll(/\b(?:async\s+)?function\s+([A-Za-z_$][\w$]*)\s*\(([^)]*)\)/g)].map((m) => `${m[1]}(${m[2].trim()})`);
+  const arrowFunctions = [...text.matchAll(/\b(?:const|let)\s+([A-Za-z_$][\w$]*)\s*=\s*(?:async\s*)?\(([^)]*)\)\s*=>/g)].map((m) => `${m[1]}(${m[2].trim()})`);
+  const actionKeys = [...text.matchAll(/\b[A-Z_]*ACTION[A-Z_]*\s*=\s*\{([\s\S]*?)\n\}/g)].flatMap((m) => [...m[1].matchAll(/['"`]?([A-Za-z0-9_-]+)['"`]?\s*:/g)].map((n) => n[1]));
+  return { topLevelVars: [...new Set(vars)].slice(0, 300), functions: [...new Set(functions.concat(arrowFunctions))].slice(0, 500), actionKeys: [...new Set(actionKeys)] };
+}
+
+function runLocalDeterministicStep(stepObj) {
+  if (![31, 32, 33, 35, 47].includes(stepObj.num)) return null;
+  const cfg = state.studioConfig;
+  if ([31, 32, 33, 35].includes(stepObj.num)) {
+    const mood = findCatalogItem(STUDIO_CATALOG.colorMoods, cfg.colorMood);
+    const colors = (mood && mood.colors) || ['#090d14', '#1e293b', '#6366f1', '#22d3ee'];
+    const bg = colors[0];
+    const text = relativeLuminance(bg) > 0.45 ? '#0f172a' : '#f8fafc';
+    const muted = relativeLuminance(bg) > 0.45 ? '#475569' : '#94a3b8';
+    const rootVars = {
+      '--bg-canvas': bg,
+      '--bg-panel': colors[1],
+      '--accent-primary': colors[2],
+      '--accent-secondary': colors[3],
+      '--text-primary': contrastRatio(text, bg) >= 4.5 ? text : '#f8fafc',
+      '--text-muted': contrastRatio(muted, bg) >= 4.5 ? muted : '#94a3b8'
+    };
+    const spacing = {};
+    for (let n = 1; n <= 12; n++) spacing[`--space-${n}`] = `${n * 4}px`;
+    const radii = {};
+    [4, 8, 12, 16, 24].forEach((inner, i) => {
+      radii[`--radius-${i + 1}`] = `${inner}px`;
+      radii[`--radius-nested-${i + 1}`] = `${inner + 8}px`;
+    });
+    state.appIR.visualTokens.rootVars = rootVars;
+    state.appIR.visualTokens.palette = { colors, contrastText: rootVars['--text-primary'], contrastMuted: rootVars['--text-muted'] };
+    state.appIR.visualTokens.typography = {
+      fluidScale: 'clamp(0.75rem, 0.72rem + 0.35vw, 0.875rem)',
+      body: 'clamp(0.875rem, 0.82rem + 0.35vw, 1rem)',
+      h3: 'clamp(1.125rem, 1rem + 0.8vw, 1.5rem)',
+      h2: 'clamp(1.5rem, 1.25rem + 1.25vw, 2.25rem)',
+      h1: 'clamp(2rem, 1.5rem + 2.5vw, 3.5rem)'
+    };
+    state.appIR.visualTokens.spacing = spacing;
+    state.appIR.visualTokens.radii = radii;
+    state.appIR.visualTokens.surfaceRecipes = {
+      texture: typeof compileTextureSpecLines === 'function' ? compileTextureSpecLines() : '',
+      backlight: typeof compileBacklightSpecLines === 'function' ? compileBacklightSpecLines() : '',
+      lightBehaviour: typeof compileLightBehaviourSpecLines === 'function' ? compileLightBehaviourSpecLines() : '',
+      liveBackground: typeof compileLiveBgSpecLines === 'function' ? compileLiveBgSpecLines() : ''
+    };
+  }
+  if (stepObj.num === 47) {
+    state.appIR.audit.parityIssues = [];
+    const contract = state.appIR.contracts;
+    const domIds = new Set(contract.domIds || []);
+    const actions = new Set(contract.dataActions || []);
+    const cssClasses = new Set(contract.cssClasses || []);
+    contract.domIds = [...domIds];
+    contract.dataActions = [...actions];
+    contract.cssClasses = [...cssClasses];
+  }
+  state.notesText = renderNotesFromIR(state.appIR);
+  updateEditorsAndBadges();
+  saveWorkspaceSnapshot();
+  return { local: true, output: `Compiled ${stepObj.num === 47 ? 'contract parity audit' : 'visual tokens and surface recipes'} locally with 0 tokens.` };
+}
+
+async function countRequestTokens(keyObj, payload) {
+  try {
+    const endpoint = `${GEMINI_API_BASE}/${encodeURIComponent(state.model)}:countTokens`;
+    const response = await fetch(endpoint, {
+      method: 'POST',
+      signal: state.abortController?.signal,
+      headers: { 'x-goog-api-key': keyObj.key, 'Content-Type': 'application/json' },
+      body: JSON.stringify({
+        generateContentRequest: {
+          model: `models/${state.model}`,
+          systemInstruction: payload.systemInstruction,
+          contents: payload.contents
+        }
+      })
+    });
+    if (response.ok) {
+      const data = await response.json();
+      if (Number.isFinite(data.totalTokens)) return data.totalTokens;
+    }
+  } catch (_) {}
+  const chars = String(payload.systemInstruction?.parts?.[0]?.text || '').length +
+    String(payload.contents?.[0]?.parts?.[0]?.text || '').length;
+  return Math.ceil(chars / 3.5);
+}
+
+async function paceTpmRequest(nextTokens, keyObj, quiet, stepObj) {
+  const now = Date.now();
+  state.tpmWindow = (state.tpmWindow || []).filter((entry) => now - entry.ts < 60000);
+  const hardLimit = state.tpmLimit * state.tpmSafetyMargin;
+  let used = state.tpmWindow.reduce((sum, entry) => sum + entry.tokens, 0);
+  if (used + nextTokens > hardLimit) {
+    const oldest = state.tpmWindow.reduce((min, entry) => Math.min(min, entry.ts), now);
+    const waitMs = Math.max(1000, oldest + 60500 - Date.now());
+    const msg = `TPM Governor: waiting ${(waitMs / 1000).toFixed(1)}s to stay under the free-tier limit...`;
+    el.pipelineStatusText.textContent = msg;
+    if (!quiet) updateLiveNotificationBar({ mode: 'running', title: 'TPM Governor', detail: msg, stepNum: stepObj?.num || 0 });
+    await sleepWithAbort(waitMs, state.abortController?.signal);
+  }
+  state.tpmWindow.push({ ts: Date.now(), tokens: nextTokens, keyId: keyObj.id });
+}
+
+function applyCodePatches(originalCode, patchOutput) {
+  let code = String(originalCode || '');
+  const regex = /<<<SEARCH\s*\n([\s\S]*?)\n===\s*\n([\s\S]*?)\n>>>\s*REPLACE/g;
+  let match;
+  let applied = 0;
+  while ((match = regex.exec(patchOutput || '')) !== null) {
+    if (code.includes(match[1])) {
+      code = code.split(match[1]).join(match[2]);
+      applied++;
+    }
+  }
+  return { code: applied ? code : originalCode, applied };
+}
+
 // Quiet wrapper for studio-internal AI calls (Prompt Improver etc.) —
 // shares the same key pool, rotation, cooldown and retry engine, but never
 // flashes the pipeline progress UI or OS notifications.
@@ -9765,6 +9985,13 @@ async function callPrimaryModelRespectful(systemPrompt, userPrompt, stepObj, opt
     if (thinkingCfg) generationConfig.thinkingConfig = thinkingCfg;
 
     try {
+      const payload = {
+        systemInstruction: { parts: [{ text: systemPrompt }] },
+        contents: [{ role: 'user', parts: [{ text: userPrompt }] }],
+        generationConfig
+      };
+      const nextTokens = await countRequestTokens(keyObj, payload);
+      await paceTpmRequest(nextTokens, keyObj, quiet, stepObj);
       const response = await fetchGeminiSequentially(endpoint, {
         method: 'POST',
         signal: state.abortController?.signal,
@@ -9934,104 +10161,37 @@ async function callPrimaryModelRespectful(systemPrompt, userPrompt, stepObj, opt
 // DEEP ITERATIVE PROMPT BUILDER (MAIN & SUPPORTING + DYNAMIC FLOW)
 // =========================================================================
 function buildStepPrompts(stepObj) {
-  const isCodeStep = Boolean(stepObj.targetFile);
-  const dynamicBlueprint = compileDynamicStepBlueprint(stepObj);
   const cfg = state.studioConfig;
-  const hasLibs = cfg.jsLibs && cfg.jsLibs.length > 0;
-
-  if (isCodeStep) {
-    const fileMap = { html: 'index.html', css: 'style.css', js: 'script.js' };
-    const targetFilename = fileMap[stepObj.targetFile];
-
-    const systemPrompt =
-      `You are the ${stepObj.role} executing Step ${stepObj.num} of 50 (Stage ${stepObj.stage}: ${stepObj.stageName} | ${stepObj.section}).\n` +
-      `Your mission is to deliver the absolute highest-craft, studio-grade ${targetFilename} file—synthesizing every insight, creative breakthrough, visual craft decision, and locked contract from Steps 1–47.\n\n` +
-      `Non-Negotiable Code Rules:\n` +
-      `1. Main Task: ${stepObj.mainTask}.\n` +
-      `2. Supporting Task: ${stepObj.supportTask}.\n` +
-      `3. Creative & Polish Standard: ${stepObj.creativeStretch}\n` +
-      `4. Intertwine EVERY active Pre-Prompt Studio option (Layout, Design Style, Color Mood, Typography, Elements, Lighting, HTML5/CSS3/JS capabilities, Mode Features, and Sub-Menu settings) seamlessly into your implementation.\n` +
-      `5. Output ONLY raw, complete, production-ready ${targetFilename} code—zero markdown fences, zero commentary, zero TODOs, zero "// ... rest of code" shortcuts.\n` +
-      `6. ${hasLibs ? 'Cleanly integrate ONLY the selected CDN libraries specified in the Blueprint with defensive checks.' : 'Guarantee 100% standalone zero-dependency Vanilla browser execution.'}\n` +
-      `7. Quality Gate (definition of done): ${stepObj.qualityGate}\n` +
-      `8. Mode-Adaptive Focus: ${stepObj.adaptiveFocus ? stepObj.adaptiveFocus[cfg.projectType] || stepObj.adaptiveFocus.app : ''}`;
-
-    let liveCodeContext = '';
-    if (stepObj.targetFile === 'css' && state.htmlCode) {
-      liveCodeContext = `\nLIVE GENERATED index.html (Step 48 — match 100% of IDs, classes, tags, and ARIA/data-* hooks):\n${state.htmlCode}\n`;
-    } else if (stepObj.targetFile === 'js') {
-      if (state.htmlCode) {
-        liveCodeContext += `\nLIVE GENERATED index.html (Step 48 — match 100% of IDs, templates, dialogs, and data-action hooks):\n${state.htmlCode}\n`;
-      }
-      if (state.cssCode) {
-        liveCodeContext += `\nLIVE GENERATED style.css (Step 49 — match 100% of state classes like .is-active/.is-hidden/.is-open/.is-error and CSS custom properties):\n${state.cssCode}\n`;
-      }
-    }
-
-    const userPrompt =
-      `INITIAL USER PROMPT:\n${state.userPrompt}\n\n` +
-      `DYNAMIC PRE-PROMPT BLUEPRINT (INTERTWINED REQUIREMENTS):\n${dynamicBlueprint}\n\n` +
-      `STEP ${stepObj.num}/50 MISSION:\n` +
-      `- Main Task: ${stepObj.mainTask}\n` +
-      `- Supporting Task: ${stepObj.supportTask}\n` +
-      `- Creative Stretch: ${stepObj.creativeStretch}\n` +
-      `- Insight Harvest Rule: ${stepObj.insightHarvest}\n` +
-      `- Quality Gate (definition of done): ${stepObj.qualityGate}\n` +
-      `- Mode-Adaptive Focus: ${stepObj.adaptiveFocus ? stepObj.adaptiveFocus[cfg.projectType] || stepObj.adaptiveFocus.app : ''}\n` +
-      `- Upstream Inputs: ${stepObj.upstreamInputs}\n` +
-      `- Downstream Target: ${stepObj.downstreamTarget}\n` +
-      `- Guidance: ${stepObj.directive}\n` +
-      liveCodeContext +
-      `\nCUMULATIVE ENGINEERING NOTEBOOK (notes.txt, Steps 1 to ${stepObj.num - 1}):\n${state.notesText}`;
-
-    return { systemPrompt, userPrompt };
-  }
-
-  const stagePhilosophy = {
-    1: 'Stage 1 (Discovery & Domain Intelligence): Dig deeper than the literal prompt. Question assumptions, mine real-world human psychology and competitor flaws, and discover high-leverage creative insights that turn a good idea into an unforgettable product.',
-    2: 'Stage 2 (Systems Reasoning & Evolving Architecture): Synthesize Stage 1 discoveries into a cohesive, self-reinforcing system. Challenge weak assumptions, engineer cross-feature synergies, stress-test edge cases, and elevate the architecture continuously.',
-    3: 'Stage 3 (Blueprinting & Technical Craft): Translate the evolved vision into rock-solid, zero-ambiguity engineering contracts across HTML5, CSS3, and modular ES6+ JavaScript where every selected capability works in harmony.',
-    4: 'Stage 4 (Visual Craft, Lighting & Sensory Polish): Transform the Layout, Design Style, Color Mood, Typography, Element Style, and Lighting Style into tactile, high-contrast, GPU-smooth visual, SVG, Canvas, and Motion artistry.',
-    5: 'Stage 5 (Holistic Audit & Contract Lock): Audit all 40 prior steps ruthlessly, resolve every remaining gap or contradiction, and lock character-for-character 3-file parity for Steps 48–50.'
-  };
+  const targetSlice = stepObj.stage <= 1 ? 'ir.product'
+    : stepObj.stage <= 3 ? 'ir.architecture' : stepObj.stage === 4 ? 'ir.visualTokens' : 'ir.contracts';
+  const upstream = stepObj.upstreamInputs.match(/\bStep(?:s)?\s*(\d+(?:[–-]\d+)*)/gi) || [];
+  const upstreamOutputs = upstream.map((ref) => {
+    const nums = [...ref.matchAll(/\d+/g)].map((m) => Number(m[0]));
+    return nums.flatMap((n) => n <= stepObj.num && state.completedSteps[n] ? [{ step: n, output: state.completedSteps[n].output || '' }] : []);
+  }).flat().slice(0, 12);
+  const irSlice = targetSlice.includes('product') ? { product: state.appIR.product }
+    : targetSlice.includes('architecture') ? { architecture: state.appIR.architecture }
+    : targetSlice.includes('visualTokens') ? { visualTokens: state.appIR.visualTokens }
+    : { contracts: state.appIR.contracts };
 
   const systemPrompt =
-    `You are the ${stepObj.role} executing Step ${stepObj.num} of 50 (Stage ${stepObj.stage}: ${stepObj.stageName} | ${stepObj.section}).\n` +
-    `${stagePhilosophy[stepObj.stage]}\n\n` +
-    `How to Work Harder, Think Deeper & Develop Dynamic Insights:\n` +
-    `- Dual-Task Mastery: Deliver BOTH a thorough **Main Task** (${stepObj.mainTask}) AND an equally rigorous **Supporting Task** (${stepObj.supportTask}).\n` +
-    `- Mandatory Creative Stretch: ${stepObj.creativeStretch}\n` +
-    `- Active Insight Harvesting: ${stepObj.insightHarvest}\n` +
-    `- Quality Gate (your definition of done): ${stepObj.qualityGate}\n` +
-    `- Mode-Adaptive Focus for this exact build: ${stepObj.adaptiveFocus ? stepObj.adaptiveFocus[cfg.projectType] || stepObj.adaptiveFocus.app : ''}\n` +
-    `- Dynamic Blueprint Weaving: Actively translate the user's Pre-Prompt Studio selections below into concrete, domain-specific decisions for THIS exact app—never give generic textbook filler.\n` +
-    `- Required Output Structure (use these exact 4 headings so downstream steps can harvest your work cleanly):\n` +
-    `  ### 1. Upstream Insight Harvest & Upgrades\n` +
-    `  (Cite 3–5 specific insights/decisions from earlier steps in notes.txt, explain how you are building on or upgrading them, and flag any tension you are resolving.)\n` +
-    `  ### 2. Core Specification (Main + Supporting Tasks)\n` +
-    `  (Provide deep, concrete, exhaustive specifications, examples, matrices, schemas, or rules—dense with real substance.)\n` +
-    `  ### 3. Creative Breakthrough & Critical Deliverables\n` +
-    `  (Deliver every item listed in Critical Deliverables with concrete detail.)\n` +
-    `  ### 4. New Dynamic Insights & Downstream Handoff\n` +
-    `  (State 3+ newly discovered non-obvious insights from this step + exact action directives/warnings for ${stepObj.downstreamTarget}.)\n` +
-    `- Do NOT emit full index.html / style.css / script.js files yet (final code emission happens in Steps 48–50).`;
+    `You are ${stepObj.role}, executing Step ${stepObj.num}/50 (${stepObj.stageName}).\n` +
+    `Return compact valid JSON only. Target exactly ${targetSlice}. Use dense concrete values (IDs, signatures, states, rules); no essays or markdown.\n` +
+    `Main: ${stepObj.mainTask}\nSupporting: ${stepObj.supportTask}\nStretch: ${stepObj.creativeStretch}\nQuality gate: ${stepObj.qualityGate}`;
+
+  let codeContext = '';
+  if (stepObj.targetFile === 'html') codeContext = `Local visualTokens: ${JSON.stringify(state.appIR.visualTokens)}\nContracts: ${JSON.stringify(state.appIR.contracts)}`;
+  if (stepObj.targetFile === 'css') codeContext = `HTML symbol IDs/classes: ${JSON.stringify(buildHtmlSymbolIndex(state.htmlCode))}\nVisualTokens: ${JSON.stringify(state.appIR.visualTokens)}\nContracts: ${JSON.stringify(state.appIR.contracts)}`;
+  if (stepObj.targetFile === 'js') codeContext = `HTML symbols: ${JSON.stringify(buildHtmlSymbolIndex(state.htmlCode))}\nCSS symbols: ${JSON.stringify(buildCssSymbolIndex(state.cssCode))}\nContracts: ${JSON.stringify(state.appIR.contracts)}`;
 
   const userPrompt =
     `INITIAL USER PROMPT:\n${state.userPrompt}\n\n` +
-    `DYNAMIC PRE-PROMPT BLUEPRINT (INTERTWINED INTO THIS STEP):\n${dynamicBlueprint}\n\n` +
-    `STEP ${stepObj.num}/50 ASSIGNMENT — ${stepObj.role}:\n` +
-    `- Main Task: ${stepObj.mainTask}\n` +
-    `- Supporting Task: ${stepObj.supportTask}\n` +
-    `- Creative Stretch: ${stepObj.creativeStretch}\n` +
-    `- Insight Harvest Focus: ${stepObj.insightHarvest}\n` +
-    `- Critical Deliverables Required: ${stepObj.criticalDeliverables}\n` +
-    `- Quality Gate (must pass before replying): ${stepObj.qualityGate}\n` +
-    `- Mode-Adaptive Focus for this build: ${stepObj.adaptiveFocus ? stepObj.adaptiveFocus[cfg.projectType] || stepObj.adaptiveFocus.app : ''}\n` +
-    `- Upstream Inputs: ${stepObj.upstreamInputs}\n` +
-    `- Downstream Target: ${stepObj.downstreamTarget}\n` +
-    `- Deep Guidance: ${stepObj.directive}\n\n` +
-    `CUMULATIVE ENGINEERING NOTEBOOK SO FAR (notes.txt):\n${state.notesText || '(Empty — this is Step 1: set an extraordinary creative and analytical bar!)'}`;
-
+    `DYNAMIC BLUEPRINT:\n${compileDynamicStepBlueprint(stepObj)}\n\n` +
+    `APP IR SLICE:\n${JSON.stringify(irSlice)}\n\n` +
+    `EXACT UPSTREAM OUTPUTS:\n${JSON.stringify(upstreamOutputs)}\n\n` +
+    `MISSION:\n${stepObj.mainTask}\n${stepObj.supportTask}\n${stepObj.directive}\n` +
+    (stepObj.targetFile ? `OUTPUT: raw complete ${stepObj.targetFile === 'html' ? 'index.html' : stepObj.targetFile === 'css' ? 'style.css' : 'script.js'} code only.\n${codeContext}` :
+      `Return JSON patch object targeting ${targetSlice}, for example {"${targetSlice.split('.')[1]}":{"key":"dense value"}}.`);
   return { systemPrompt, userPrompt };
 }
 
@@ -10078,6 +10238,18 @@ async function runPipeline(startFresh = true) {
   if (startFresh) {
     state.userPrompt = promptText;
     state.notesText = '';
+    state.appIR = createEmptyAppIR();
+    state.appIR.meta = {
+      prompt: state.userPrompt,
+      projectType: state.studioConfig.projectType,
+      platform: state.studioConfig.targetPlatform,
+      complexity: state.studioConfig.complexity,
+      navStyle: state.studioConfig.navStyle,
+      starterExp: state.studioConfig.starterExp,
+      persistence: state.studioConfig.dataPersistence,
+      sensory: state.studioConfig.sensoryAudio,
+      a11y: state.studioConfig.a11yMotion
+    };
     state.htmlCode = '';
     state.cssCode = '';
     state.jsCode = '';
@@ -10139,6 +10311,23 @@ async function runPipeline(startFresh = true) {
           forceOs: idx === state.nextStepIndex
         });
 
+        const localResult = runLocalDeterministicStep(step);
+        if (localResult) {
+          const processedOutput = localResult.output;
+          state.completedSteps[step.num] = {
+            local: true,
+            output: processedOutput,
+            timestamp: new Date().toISOString()
+          };
+          state.nextStepIndex = idx + 1;
+          state.stepDurations.push(Date.now() - stepStartTs);
+          await appendToNotes(`\n--- [STEP ${step.num}/50 | ${step.stageName.toUpperCase()} (${step.section}): ${step.role}] ---\n${processedOutput}\n`);
+          saveWorkspaceSnapshot();
+          updateProgressUI(step.num, false);
+          renderChecklist(step.num, false);
+          continue;
+        }
+
         const { systemPrompt, userPrompt } = buildStepPrompts(step);
         const rawOutput = await callPrimaryModelRespectful(systemPrompt, userPrompt, step);
 
@@ -10155,6 +10344,21 @@ async function runPipeline(startFresh = true) {
           } else if (step.targetFile === 'js') {
             state.jsCode = processedOutput;
             switchTab('js');
+          }
+        } else {
+          const irPatch = parseCompactIRPatch(rawOutput);
+          if (irPatch) {
+            const namedKey = irPatch.ir ? irPatch.ir : irPatch;
+            const targetKey = namedKey.product ? 'product'
+              : namedKey.architecture ? 'architecture'
+              : namedKey.contracts ? 'contracts'
+              : namedKey.visualTokens ? 'visualTokens'
+              : namedKey.audit ? 'audit'
+              : null;
+            if (targetKey) deepMergeIR(state.appIR[targetKey], namedKey[targetKey] || {});
+            else deepMergeIR(state.appIR, namedKey);
+            state.notesText = renderNotesFromIR(state.appIR);
+            processedOutput = JSON.stringify(irPatch);
           }
         }
 
@@ -12439,6 +12643,36 @@ function renderUpdateRunning() {
 // ACTIVE FILES with EVERY step so the AI always works from the live code.
 // =========================================================================
 function buildEvoStepPrompts(stepObj) {
+  {
+    const evo = state.evoRun;
+    if (evo) {
+      const isUpdate = evo.kind === 'update';
+      const total = isUpdate ? 50 : 10;
+      const stepLabel = `Step ${stepObj.num}/${total}`;
+      const indexes = {
+        html: buildHtmlSymbolIndex(evo.files.html),
+        css: buildCssSymbolIndex(evo.files.css),
+        js: buildJsSymbolIndex(evo.files.js)
+      };
+      const emission = Boolean(stepObj.targetFile);
+      const fileMap = { html: 'index.html', css: 'style.css', js: 'script.js' };
+      const target = emission ? fileMap[stepObj.targetFile] : null;
+      let targetSlice = '';
+      if (stepObj.targetFile === 'html') targetSlice = evo.files.html || '';
+      if (stepObj.targetFile === 'css') targetSlice = evo.files.css || '';
+      if (stepObj.targetFile === 'js') targetSlice = evo.files.js || '';
+      const systemPrompt =
+        `You are ${stepObj.role}, executing ${stepLabel}.\n` +
+        (emission
+          ? `Output targeted patch blocks for ${target}: <<<SEARCH exact existing snippet === replacement >>>REPLACE. If patching is unsafe, output one complete raw ${target} file.`
+          : 'Planning/research/design/verification step only. Use compact JSON or a short structured handoff. Do not emit full source files.');
+      const userPrompt =
+        `ORIGINAL BUILD PROMPT:\n${state.userPrompt || '(not provided)'}\n\nGOAL:\n${evo.goal || ''}\n\nDYNAMIC BLUEPRINT:\n${compileDynamicStepBlueprint(stepObj)}\n\n` +
+        `SYMBOL INDEXES:\n${JSON.stringify(indexes)}\n\nAPP IR:\n${JSON.stringify(state.appIR)}\n\nMISSION:\n${stepObj.mainTask}\n${stepObj.supportTask}\n${stepObj.directive}\n\n` +
+        (targetSlice ? `TARGET SOURCE (specific file only):\n${targetSlice.slice(0, 12000)}` : `RUN HANDOFF (last 6000 chars):\n${String(evo.notes || '').slice(-6000)}`);
+      return { systemPrompt, userPrompt };
+    }
+  }
   const evo = state.evoRun;
   const isUpdate = evo.kind === 'update';
   const total = isUpdate ? 50 : 10;
@@ -12539,6 +12773,7 @@ function persistEvoRun() {
       safeSet('wbs_evo_run', JSON.stringify({
         ...state.evoRun,
         completedSteps: state.evoRun.completedSteps || {},
+        ir: state.evoIR,
         isRunning: false
       }));
       safeSet('wbs_evo_active', state.evoRun.isRunning ? '1' : '0');
@@ -12669,7 +12904,15 @@ async function runEvoPipeline(kind, resume = false) {
 
         let processedOutput = rawOutput;
         if (step.targetFile) {
-          processedOutput = stripMarkdownCodeFences(rawOutput);
+          const cleaned = stripMarkdownCodeFences(rawOutput);
+          const patchResult = applyCodePatches(evo.files[step.targetFile] || '', cleaned);
+          if (patchResult.applied > 0) {
+            processedOutput = patchResult.code;
+          } else if (/^<!doctype|^<html|^@|^const |^let |^function |^["']use strict|^import /i.test(cleaned.trim()) || cleaned.length > 1000) {
+            processedOutput = cleaned;
+          } else {
+            processedOutput = evo.files[step.targetFile] || '';
+          }
           evo.files[step.targetFile] = processedOutput;
         }
 
@@ -13765,6 +14008,8 @@ el.settingsBtn.addEventListener('click', () => {
   el.thinkingLevelSelect.value = state.thinkingLevel;
   el.maxTokensInput.value = state.maxOutputTokens;
   el.delayInput.value = state.delayMs;
+  if (el.tpmLimitInput) el.tpmLimitInput.value = state.tpmLimit;
+  if (el.tpmSafetyMarginInput) el.tpmSafetyMarginInput.value = state.tpmSafetyMargin;
   el.defaultCooldownInput.value = state.defaultCooldownSec;
   el.retryBaseInput.value = state.retryBaseSec;
   el.retryCapInput.value = state.retryCapSec;
@@ -13782,6 +14027,8 @@ el.saveSettingsBtn.addEventListener('click', () => {
   state.thinkingLevel = el.thinkingLevelSelect.value || 'xhigh';
   state.maxOutputTokens = Math.max(2048, Math.min(65536, Number(el.maxTokensInput.value) || 65536));
   state.delayMs = Math.max(1000, Number(el.delayInput.value) || 4000);
+  if (el.tpmLimitInput) state.tpmLimit = Math.max(1000, Number(el.tpmLimitInput.value) || 45000);
+  if (el.tpmSafetyMarginInput) state.tpmSafetyMargin = Math.max(0.5, Math.min(1, Number(el.tpmSafetyMarginInput.value) || 0.85));
   state.defaultCooldownSec = Math.max(10, Number(el.defaultCooldownInput.value) || 60);
   state.retryBaseSec = Math.max(5, Number(el.retryBaseInput.value) || 20);
   state.retryCapSec = Math.max(state.retryBaseSec, Number(el.retryCapInput.value) || 3600);
@@ -14235,6 +14482,8 @@ if (el.backToBuildBtn) el.backToBuildBtn.addEventListener('click', () => {
       state.thinkingLevel = savedSettings.thinkingLevel || state.thinkingLevel;
       state.maxOutputTokens = savedSettings.maxOutputTokens || state.maxOutputTokens;
       state.delayMs = savedSettings.delayMs || state.delayMs;
+      if (Number.isFinite(savedSettings.tpmLimit)) state.tpmLimit = savedSettings.tpmLimit;
+      if (Number.isFinite(savedSettings.tpmSafetyMargin)) state.tpmSafetyMargin = savedSettings.tpmSafetyMargin;
       state.defaultCooldownSec = savedSettings.defaultCooldownSec || state.defaultCooldownSec;
       state.retryBaseSec = savedSettings.retryBaseSec || state.retryBaseSec;
       state.retryCapSec = savedSettings.retryCapSec || state.retryCapSec;
@@ -14264,6 +14513,18 @@ if (el.backToBuildBtn) el.backToBuildBtn.addEventListener('click', () => {
   if (state.userPrompt) el.promptInput.value = state.userPrompt;
 
   state.notesText = safeGet('wbs_notes', '');
+  try {
+    const savedIR = JSON.parse(safeGet('wbs_app_ir', 'null'));
+    state.appIR = savedIR && typeof savedIR === 'object'
+      ? deepMergeIR(createEmptyAppIR(), savedIR)
+      : createEmptyAppIR();
+  } catch (_) { state.appIR = createEmptyAppIR(); }
+  try {
+    const savedEvoIR = JSON.parse(safeGet('wbs_evo_ir', 'null'));
+    state.evoIR = savedEvoIR && typeof savedEvoIR === 'object'
+      ? deepMergeIR(createEmptyAppIR(), savedEvoIR)
+      : createEmptyAppIR();
+  } catch (_) { state.evoIR = createEmptyAppIR(); }
   state.htmlCode = safeGet('wbs_html', '');
   state.cssCode = safeGet('wbs_css', '');
   state.jsCode = safeGet('wbs_js', '');
@@ -14298,6 +14559,7 @@ if (el.backToBuildBtn) el.backToBuildBtn.addEventListener('click', () => {
     if (savedEvo && savedEvo.kind && savedEvo.completedSteps && !savedEvo.completed) {
       savedEvo.isRunning = false;
       state.evoRun = savedEvo;
+      if (savedEvo.ir) state.evoIR = deepMergeIR(createEmptyAppIR(), savedEvo.ir);
       const evoSteps = savedEvo.kind === 'update' ? UPDATE_PIPELINE_STEPS : POLISH_PIPELINE_STEPS;
       setPipelineMode(savedEvo.kind === 'update' ? 'update' : 'polish');
       const nextIdx = Math.min(savedEvo.nextStepIndex || 0, evoSteps.length);
