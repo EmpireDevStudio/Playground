@@ -4253,6 +4253,7 @@ const POLISH_PIPELINE_STEPS = [
 ];
 
 const GEMINI_API_BASE = 'https://generativelanguage.googleapis.com/v1beta/models';
+const RATE_LIMIT_FALLBACK_MS = 12 * 60 * 60 * 1000;
 let geminiRequestQueue = Promise.resolve();
 
 async function fetchGeminiSequentially(endpoint, options) {
@@ -7907,7 +7908,14 @@ function formatResetClock(ts) {
     if (sameDay) {
       return d.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' });
     }
-    return d.toLocaleString([], { month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+    return d.toLocaleString([], {
+      year: 'numeric',
+      month: 'short',
+      day: 'numeric',
+      hour: '2-digit',
+      minute: '2-digit',
+      second: '2-digit'
+    });
   } catch (_) {
     return '';
   }
@@ -7955,13 +7963,22 @@ function refreshExpiredCooldowns() {
   state.apiKeys.forEach((k) => {
     if (k.status === 'rate_limited') {
       if (!Number.isFinite(k.resetAt)) {
-        k.resetAt = now + Math.max(10000, (state.defaultCooldownSec || 60) * 1000);
-        if (!k.cooldownReason) k.cooldownReason = 'Rate limit cooldown';
+        k.resetAt = now + RATE_LIMIT_FALLBACK_MS;
+        if (!k.cooldownReason) k.cooldownReason = 'Reset time unavailable (12h safety wait)';
         changed = true;
       } else if (now >= k.resetAt) {
         k.status = 'ready';
         k.resetAt = null;
         k.cooldownReason = '';
+        changed = true;
+      } else if (
+        k.cooldownReason !== 'Retry-After' &&
+        k.cooldownReason !== 'Rate-Limit Reset Header' &&
+        Number.isFinite(k.last429At) &&
+        k.resetAt < k.last429At + RATE_LIMIT_FALLBACK_MS
+      ) {
+        k.resetAt = k.last429At + RATE_LIMIT_FALLBACK_MS;
+        k.cooldownReason = 'Reset time unavailable (12h safety wait)';
         changed = true;
       }
     }
@@ -8271,10 +8288,6 @@ function extractRateLimitInfo(response, errJson, errDetail, keyObj) {
   }
 
   const isDailyQuota = /per\s*day|daily|rpd|tpd|requestsperday|tokensperday/i.test(quotaText);
-  const consecutive = Math.max(0, keyObj?.consecutive429 || 0);
-  const minFloorMs = consecutive > 0
-    ? Math.min(state.retryCapSec * 1000, Math.round(15000 * Math.pow(1.6, Math.min(consecutive, 6))))
-    : 10000;
 
   let explicitMs = null;
   let reason = isDailyQuota ? 'Daily Quota (RPD)' : 'RPM/TPM Limit';
@@ -8315,45 +8328,11 @@ function extractRateLimitInfo(response, errJson, errDetail, keyObj) {
     }
   }
 
-  if (!explicitMs) {
-    for (const d of details) {
-      if (d?.retryDelay) {
-        const parsedDur = parseDurationStringToMs(d.retryDelay);
-        if (parsedDur) {
-          explicitMs = parsedDur + 2000;
-          reason = isDailyQuota ? 'Daily Quota + RetryInfo' : 'Server RetryInfo';
-          break;
-        }
-      }
-    }
-  }
-
-  if (!explicitMs) {
-    const msgMatch = String(errDetail || '').match(/retry\s+(?:in|after)\s+([0-9.\s]*(?:ms|milliseconds?|h|hrs?|hours?|m|mins?|minutes?|s|secs?|seconds?)(?:\s*[0-9.]+\s*(?:m|mins?|minutes?|s|secs?|seconds?))*)/i);
-    if (msgMatch) {
-      const parsedDur = parseDurationStringToMs(msgMatch[1]);
-      if (parsedDur) {
-        explicitMs = parsedDur + 2000;
-        reason = isDailyQuota ? 'Daily Quota' : 'Server Retry Delay';
-      }
-    }
-  }
-
-  let waitMs;
-  if (Number.isFinite(explicitMs) && explicitMs > 0) {
-    waitMs = Math.max(explicitMs, minFloorMs);
-  } else if (isDailyQuota) {
-    waitMs = 24 * 60 * 60 * 1000;
-    reason = 'Daily quota; reset time unavailable (24h safety wait)';
-  } else {
-    const baseSec = Math.max(15, state.defaultCooldownSec);
-    const capSec = Math.max(state.retryCapSec, 300);
-    const backoffSec = Math.min(capSec, Math.round(baseSec * Math.pow(1.45, Math.min(consecutive, 8))));
-    waitMs = Math.max(backoffSec * 1000, minFloorMs);
-  }
-
-  if (!Number.isFinite(waitMs) || waitMs < 5000) {
-    waitMs = Math.max(10000, (state.defaultCooldownSec || 60) * 1000);
+  const waitMs = Number.isFinite(explicitMs) && explicitMs > 0
+    ? explicitMs
+    : RATE_LIMIT_FALLBACK_MS;
+  if (!Number.isFinite(explicitMs) || explicitMs <= 0) {
+    reason = 'Reset time unavailable (12h safety wait)';
   }
 
   return { waitMs, reason, isDailyQuota };
@@ -8361,12 +8340,13 @@ function extractRateLimitInfo(response, errJson, errDetail, keyObj) {
 
 function markKeyRateLimited(keyObj, response, errJson, errDetail) {
   const { waitMs, reason } = extractRateLimitInfo(response, errJson, errDetail, keyObj);
+  const rateLimitedAt = Date.now();
   keyObj.status = 'rate_limited';
-  keyObj.resetAt = Date.now() + waitMs;
+  keyObj.resetAt = rateLimitedAt + waitMs;
   keyObj.cooldownReason = reason;
   keyObj.hits429 = (keyObj.hits429 || 0) + 1;
   keyObj.consecutive429 = (keyObj.consecutive429 || 0) + 1;
-  keyObj.last429At = Date.now();
+  keyObj.last429At = rateLimitedAt;
   keyObj.lastError = errDetail;
   state.sessionRetries += 1;
   saveKeyPool();
