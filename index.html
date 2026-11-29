@@ -1,767 +1,219 @@
-<!DOCTYPE html>
+<!doctype html>
 <html lang="en">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <meta name="theme-color" content="#0b101b" />
-  <meta name="apple-mobile-web-app-capable" content="yes" />
-  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <title>A.I Dev Studio v11.1</title>
-  <link rel="manifest" href="./manifest.json" />
-  <link rel="stylesheet" href="./style.css" />
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#0b101b">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <title>A.I Dev Studio</title>
+  <link rel="manifest" href="./manifest.json">
+  <link rel="icon" type="image/png" href="./icon-192.png">
+  <link rel="stylesheet" href="./style.css">
 </head>
 <body>
-  <!-- TOP HEADER BAR -->
-  <header class="app-header" id="appHeader">
-    <div class="header-left">
-      <button type="button" class="hamburger-btn" id="v9HamburgerBtn" aria-label="Open Navigation Menu" aria-expanded="false" aria-controls="v9NavHub">
-        <span class="hamburger-lines" aria-hidden="true"><span></span><span></span><span></span></span>
-        <span class="hamburger-label">Menu</span>
-      </button>
-      <div class="brand-block">
-        <span class="brand-title">A.I Dev Studio</span>
-        <span class="brand-version" id="v9VersionBadge">v11.1.0</span>
-      </div>
+<div id="masterWorkspace">
+  <header class="topbar">
+    <button id="navToggle" class="icon-button" type="button" aria-label="Open navigation" aria-controls="navHub" aria-expanded="false">Menu</button>
+    <div class="brand"><strong>A.I Dev Studio</strong><span id="versionBadge" class="badge">v12.1.0</span></div>
+    <span id="activeStatus" class="status-pill">Project Hub</span>
+    <span id="activeProjectPill" class="badge active-project-pill">No active project</span>
+    <button id="contractDriftBadge" class="badge drift-badge" type="button" hidden>0 contract drift</button>
+    <div class="header-spacer"></div>
+    <div class="header-metrics">
+      <span id="modelBadge" class="badge">gemini-4-hydrogen • medium</span>
+      <span id="tpmBadge" class="badge">100k TPM</span>
+      <span id="tpmCountdown" class="badge countdown" hidden></span>
     </div>
-
-    <div class="header-center">
-      <div class="active-project-pill" id="headerActiveProjectPill" title="Active Project">
-        <span class="status-dot" id="headerRunDot"></span>
-        <span id="headerProjectName">No Project Selected</span>
-      </div>
-      <span class="model-badge" id="modelBadge">gemini-4-hydrogen • medium • 100k TPM</span>
-      <span class="pill warn-pill" id="headerTpmCountdown" hidden>TPM Wait: 0s</span>
-    </div>
-
-    <div class="header-right">
-      <div class="dropdown-wrap">
-        <button type="button" class="btn btn-secondary dropdown-trigger" id="headerToolsMenuBtn" aria-expanded="false">
-          Tools ▾
-        </button>
-        <div class="dropdown-panel solid-surface" id="headerToolsMenuPanel" hidden>
-          <button type="button" class="dropdown-item" data-action="open-tool-prompt">🧭 Prompt Builder (Q&amp;A + Presets)</button>
-          <button type="button" class="dropdown-item" data-action="open-tool-improver">✨ Prompt Improver (Diff)</button>
-          <button type="button" class="dropdown-item" data-action="open-tool-bugdoctor">🩺 Bug Doctor (Full Scan)</button>
-          <button type="button" class="dropdown-item" data-action="open-tool-polish">🎨 Design Polish Audit</button>
-          <button type="button" class="dropdown-item" data-action="open-tool-update">🔧 Update Studio (Impact Graph)</button>
-          <button type="button" class="dropdown-item" data-action="open-tool-versions">🕒 Version Strip &amp; Snapshots</button>
-          <button type="button" class="dropdown-item" data-action="open-tool-handover">📦 Context Handover Inspector</button>
-        </div>
-      </div>
-
-      <div class="dropdown-wrap">
-        <button type="button" class="btn btn-secondary dropdown-trigger" id="headerQuickMenuBtn" aria-expanded="false">
-          Actions ▾
-        </button>
-        <div class="dropdown-panel solid-surface" id="headerQuickMenuPanel" hidden>
-          <button type="button" class="dropdown-item" data-action="run-next">▶ Run Next Project</button>
-          <button type="button" class="dropdown-item" data-action="auto-run">⚡ Auto-Run Pipeline (Configure)</button>
-          <button type="button" class="dropdown-item" data-action="pause-run">⏸ Pause / Stop</button>
-          <div class="dropdown-divider"></div>
-          <button type="button" class="dropdown-item" data-action="queue-checkpoint">🛡 Queue Checkpoint Now</button>
-          <button type="button" class="dropdown-item" data-action="rebuild-graphs">🕸 Rebuild All Graphs</button>
-          <button type="button" class="dropdown-item" data-action="compile-3file">📦 Compile 3-File + PWA</button>
-          <div class="dropdown-divider"></div>
-          <button type="button" class="dropdown-item" data-action="download-folder-zip">⬇ Download Full Folder ZIP</button>
-          <button type="button" class="dropdown-item" data-action="download-compiled-zip">⬇ Download 3-File + PWA ZIP</button>
-        </div>
-      </div>
-
-      <div class="dropdown-wrap">
-        <button type="button" class="btn btn-ghost dropdown-trigger" id="headerSystemMenuBtn" aria-expanded="false">
-          System ▾
-        </button>
-        <div class="dropdown-panel solid-surface" id="headerSystemMenuPanel" hidden>
-          <button type="button" class="dropdown-item" data-action="enable-pwa-perms">🔔 Enable Notifications &amp; Keep-Alive</button>
-          <button type="button" class="dropdown-item" data-action="discover-models">🔍 Free-Tier Models &amp; Health</button>
-          <button type="button" class="dropdown-item" data-action="check-update">🔄 Check Self-Updater</button>
-          <button type="button" class="dropdown-item" data-action="open-settings">⚙ Keys, Thinking &amp; Limits</button>
-        </div>
-      </div>
-    </div>
+    <details class="menu"><summary>Tools ▾</summary><div class="menu-popover">
+      <button type="button" data-open-panel="tools" data-tool="builder">Prompt Builder</button>
+      <button type="button" data-open-panel="tools" data-tool="improver">Prompt Improver</button>
+      <button type="button" data-open-panel="tools" data-tool="bug">Bug Doctor</button>
+      <button type="button" data-open-panel="tools" data-tool="polish">Design Polish</button>
+      <button type="button" data-open-panel="tools" data-tool="update">Update Studio</button>
+      <button type="button" data-open-panel="tools" data-tool="snapshots">Version Strip &amp; Snapshots</button>
+      <button type="button" data-open-panel="tools" data-tool="handover">Context Handover Inspector</button>
+    </div></details>
+    <details class="menu"><summary>Actions ▾</summary><div class="menu-popover">
+      <button id="runNextBtn" type="button">Run Next Project</button>
+      <button id="openPreRunBtn" type="button">Auto-Run Pipeline</button>
+      <button id="pauseRunBtn" type="button">Pause / Stop</button>
+      <button id="queueCheckpointBtn" type="button">Queue Checkpoint Now</button>
+      <button id="rebuildGraphsBtn" type="button">Rebuild All Graphs</button>
+      <button id="compileBtn" type="button">Compile 3-File + PWA</button>
+      <button id="downloadFullBtn" type="button">Download Full Folder ZIP</button>
+      <button id="downloadDistBtn" type="button">Download 3-File + PWA ZIP</button>
+    </div></details>
+    <details class="menu"><summary>System ▾</summary><div class="menu-popover">
+      <button id="notifyBtn" type="button">Enable Notifications</button>
+      <button id="keepAliveBtn" type="button">Enable Keep-Alive</button>
+      <button type="button" data-open-panel="team">Free-Tier Models &amp; Health</button>
+      <button type="button" data-open-panel="tokens">Keys / Thinking / Limits</button>
+      <button id="checkUpdateBtn" type="button">Check Self-Updater</button>
+      <button id="diagnosticsBtn" type="button">Run Integrity Check</button>
+    </div></details>
   </header>
 
-  <!-- SOLID OPAQUE HAMBURGER NAVIGATION HUB -->
-  <div class="nav-hub-overlay" id="v9NavHub" hidden role="dialog" aria-modal="true" aria-label="Studio Navigation">
-    <div class="nav-hub-panel solid-surface">
-      <div class="nav-hub-header">
-        <div>
-          <h2 class="nav-hub-title">Studio Navigation</h2>
-          <p class="nav-hub-subtitle">Single-panel workspace • Solid high-contrast menu</p>
-        </div>
-        <button type="button" class="btn btn-danger" id="v9NavHubCloseBtn" aria-label="Close Menu">✕ Close</button>
-      </div>
-
-      <div class="nav-hub-grid" id="v9NavHubGrid">
-        <button type="button" class="nav-hub-btn active" data-screen="projects">
-          <span class="nav-hub-icon">🏠</span>
-          <span class="nav-hub-text">
-            <strong>Project Hub</strong>
-            <small>Create, select &amp; manage projects front &amp; center</small>
-          </span>
-        </button>
-        <button type="button" class="nav-hub-btn" data-screen="pipeline">
-          <span class="nav-hub-icon">🚀</span>
-          <span class="nav-hub-text">
-            <strong>Pipeline &amp; Micro-Projects</strong>
-            <small>5 Starters, Project-Setter, R&amp;D&amp;I Cycles &amp; Checkpoints</small>
-          </span>
-        </button>
-        <button type="button" class="nav-hub-btn" data-screen="tools">
-          <span class="nav-hub-icon">🧰</span>
-          <span class="nav-hub-text">
-            <strong>AI Tools &amp; Bug Doctor</strong>
-            <small>Prompt Builder, Improver, Bug Doctor, Design Polish, Update Studio &amp; Versions</small>
-          </span>
-        </button>
-        <button type="button" class="nav-hub-btn" data-screen="graphs">
-          <span class="nav-hub-icon">🕸</span>
-          <span class="nav-hub-text">
-            <strong>Dynamic Graphs Viewer</strong>
-            <small>Read-only 7-graph inspector with broken-edge &amp; impact filters</small>
-          </span>
-        </button>
-        <button type="button" class="nav-hub-btn" data-screen="notes">
-          <span class="nav-hub-icon">🧩</span>
-          <span class="nav-hub-text">
-            <strong>Code-Language JSON Notes</strong>
-            <small>Compact project &amp; area overview .notes.json (10k token cap)</small>
-          </span>
-        </button>
-        <button type="button" class="nav-hub-btn" data-screen="files">
-          <span class="nav-hub-icon">📁</span>
-          <span class="nav-hub-text">
-            <strong>VFS Folder Explorer</strong>
-            <small>Folder-per-project scripts, fragments &amp; area overviews</small>
-          </span>
-        </button>
-        <button type="button" class="nav-hub-btn" data-screen="team">
-          <span class="nav-hub-icon">🤖</span>
-          <span class="nav-hub-text">
-            <strong>AI Team &amp; Free-Tier Router</strong>
-            <small>Hydrogen 4 default, free-tier model health, 404 skip &amp; role pinning</small>
-          </span>
-        </button>
-        <button type="button" class="nav-hub-btn" data-screen="compiler">
-          <span class="nav-hub-icon">📦</span>
-          <span class="nav-hub-text">
-            <strong>3-File + PWA Compiler</strong>
-            <small>Deterministic HTML/CSS/JS/Manifest/SW assembly &amp; separate ZIPs</small>
-          </span>
-        </button>
-        <button type="button" class="nav-hub-btn" data-screen="preview">
-          <span class="nav-hub-icon">👁</span>
-          <span class="nav-hub-text">
-            <strong>Live App Preview &amp; Console</strong>
-            <small>Sandboxed preview with error capture wired to Bug Doctor</small>
-          </span>
-        </button>
-        <button type="button" class="nav-hub-btn" data-screen="settings">
-          <span class="nav-hub-icon">⚙</span>
-          <span class="nav-hub-text">
-            <strong>Tokens, Keys, PWA &amp; Updater</strong>
-            <small>Thinking level, split depth, notes cap, TPM governor &amp; keep-alive</small>
-          </span>
-        </button>
-      </div>
+  <aside id="navHub" class="nav-hub" aria-label="Studio navigation" aria-modal="true" role="dialog" tabindex="-1" hidden>
+    <div class="nav-dialog">
+      <div class="card-head"><div><p class="eyebrow">Workspace</p><h2>Choose a screen</h2></div><button id="closeNavBtn" type="button">Close</button></div>
+      <nav class="nav-grid">
+        <button type="button" data-panel="hub" class="nav-item active"><span aria-hidden="true"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="14" y="3" width="7" height="5" rx="1"/><rect x="14" y="11" width="7" height="10" rx="1"/><rect x="3" y="14" width="8" height="7" rx="1"/></svg></span><strong>Project Hub</strong><small>Workspace, KPIs and saved projects</small></button>
+        <button type="button" data-panel="pipeline" class="nav-item"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M5 5h14M5 12h14M5 19h14"/><circle cx="8" cy="5" r="2"/><circle cx="15" cy="12" r="2"/><circle cx="10" cy="19" r="2"/></svg></span><strong>Pipeline</strong><small>Lifecycle, queue and live execution</small></button>
+        <button type="button" data-panel="tools" class="nav-item"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M14 6a5 5 0 0 0-6 6l-5 5 4 4 5-5a5 5 0 0 0 6-6l-3 3-4-4z"/></svg></span><strong>AI Tools</strong><small>Prompts, bug doctor and design tools</small></button>
+        <button type="button" data-panel="graphs" class="nav-item"><span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="5" cy="6" r="2"/><circle cx="19" cy="6" r="2"/><circle cx="12" cy="18" r="2"/><path d="m7 7 4 9m6-9-4 9M7 6h10"/></svg></span><strong>Graphs</strong><small>Seven read-only architecture maps</small></button>
+        <button type="button" data-panel="notes" class="nav-item"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M6 3h8l4 4v14H6zM14 3v5h5M9 12h6M9 16h6"/></svg></span><strong>Code-Language Notes</strong><small>Contracts, token audit and handoff</small></button>
+        <button type="button" data-panel="vfs" class="nav-item"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M3 6h7l2 2h9v11H3zM3 9h18"/></svg></span><strong>VFS Explorer</strong><small>Search and inspect workspace files</small></button>
+        <button type="button" data-panel="team" class="nav-item"><span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="9" cy="8" r="3"/><circle cx="18" cy="9" r="2"/><path d="M3 20a6 6 0 0 1 12 0m1-5a4 4 0 0 1 5 4"/></svg></span><strong>AI Team &amp; Router</strong><small>Model discovery, health and role pins</small></button>
+        <button type="button" data-panel="compiler" class="nav-item"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m8 6-6 6 6 6m8-12 6 6-6 6m-2-8-2 8"/></svg></span><strong>Compiler</strong><small>Build and theme the PWA</small></button>
+        <button type="button" data-panel="preview" class="nav-item"><span aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></span><strong>Live Preview</strong><small>Sandboxed runtime and console</small></button>
+        <button type="button" data-panel="tokens" class="nav-item"><span aria-hidden="true"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="3"/><path d="M19 13.5a7 7 0 0 0 0-3l2-1.5-2-3.5-2.4 1a8 8 0 0 0-2.6-1.5L13.5 2h-4L9 5a8 8 0 0 0-2.6 1.5L4 5.5 2 9l2 1.5a7 7 0 0 0 0 3L2 15l2 3.5 2.4-1A8 8 0 0 0 9 19l.5 3h4l.5-3a8 8 0 0 0 2.6-1.5l2.4 1 2-3.5z"/></svg></span><strong>Settings &amp; Diagnostics</strong><small>Quotas, PWA and integrity checks</small></button>
+      </nav>
     </div>
-  </div>
+  </aside>
 
-  <!-- PRE-RUN PIPELINE CONFIGURATION MODAL -->
-  <div class="modal-overlay" id="preRunModal" hidden role="dialog" aria-modal="true" aria-label="Pipeline Pre-Run Configuration">
-    <div class="modal-panel solid-surface">
-      <div class="nav-hub-header">
-        <div>
-          <h2 class="nav-hub-title">Configure Pipeline Run</h2>
-          <p class="nav-hub-subtitle">Review and adjust execution settings before launching Auto-Run.</p>
-        </div>
-        <button type="button" class="btn btn-danger" id="preRunCancelBtn">✕ Cancel</button>
-      </div>
-      <div class="form-grid">
-        <div class="form-field">
-          <label for="preRunThinkingSelect">Thinking Level</label>
-          <select id="preRunThinkingSelect">
-            <option value="low">low (Fastest)</option>
-            <option value="medium" selected>medium (Default)</option>
-            <option value="high">high (Deep)</option>
-            <option value="xhigh">xhigh (Max Reasoning)</option>
-          </select>
-        </div>
-        <div class="form-field">
-          <label for="preRunCycleModeSelect">Micro-Project Cycle Mode</label>
-          <select id="preRunCycleModeSelect">
-            <option value="per-stage">Full 5-Stage Calls (Max Quality)</option>
-            <option value="batched">Batched Stages (Save Input Tokens)</option>
-          </select>
-        </div>
-        <div class="form-field">
-          <label for="preRunSetterApprovalSelect">After B5 Project-Setter</label>
-          <select id="preRunSetterApprovalSelect">
-            <option value="auto">Auto-Proceed into Micro-Projects</option>
-            <option value="pause">Pause &amp; Let Me Review/Edit List</option>
-          </select>
-        </div>
-        <div class="form-field">
-          <label for="preRunSplitDepthInput">Max Sub-Split Depth (-1 = Unlimited)</label>
-          <input type="number" id="preRunSplitDepthInput" min="-1" max="20" value="3" />
-        </div>
-        <div class="form-field">
-          <label for="preRunCheckpointInput">Checkpoint Interval (projects)</label>
-          <input type="number" id="preRunCheckpointInput" min="2" max="50" value="10" />
-        </div>
-        <div class="form-field">
-          <label for="preRunTpmInput">Input TPM Limit</label>
-          <input type="number" id="preRunTpmInput" min="10000" max="2000000" step="5000" value="100000" />
-        </div>
-      </div>
-      <div class="action-row" style="margin-top: 16px; justify-content: flex-end;">
-        <button type="button" class="btn btn-secondary" id="preRunSaveOnlyBtn">Save Settings Only</button>
-        <button type="button" class="btn btn-accent" id="preRunConfirmStartBtn">⚡ Start Auto-Run Now</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- MAIN SINGLE-PANEL STAGE -->
-  <main class="main-stage" id="mainStage">
-
-    <!-- PANEL 1: PROJECT HUB -->
-    <section class="studio-panel active" id="screen-projects" data-screen="projects">
-      <div class="panel-header">
-        <div>
-          <h1>Project Hub</h1>
-          <p class="panel-desc">Start with 5 dynamic Beginning Starter Projects, lock down the blueprint via Project-Setter, and build modular micro-projects.</p>
-        </div>
-        <div class="panel-actions">
-          <button type="button" class="btn btn-primary" id="newProjectModalBtn">+ New Project</button>
-          <button type="button" class="btn btn-secondary" id="importProjectZipBtn">📂 Import Folder ZIP</button>
-          <input type="file" id="importProjectZipInput" accept=".zip" hidden />
-        </div>
-      </div>
-
-      <div class="card highlight-card">
-        <div class="card-header-row">
-          <h2>Active App Concept &amp; Idea Workspace</h2>
-          <div class="card-header-controls">
-            <span class="pill" id="hubPhaseBadge">Phase: Idle</span>
-            <span class="pill" id="hubProgressBadge">0 / 0 Projects</span>
+  <main id="workspace">
+    <section id="panel-hub" class="studio-panel active" data-panel-name="Project Hub">
+      <div class="panel-grid">
+        <article class="card hero-card">
+          <div class="card-head"><div><p class="eyebrow">New app workspace</p><h1>Build from the idea out</h1></div><div class="button-row"><span id="hubStatus" class="badge">Ready</span><button id="newProjectBtn" type="button">+ New Project</button><button id="hubImportZipBtn" type="button">Import Folder ZIP</button></div></div>
+          <div class="phase-progress-row" aria-label="Project phase and progress">
+            <span id="hubPhaseBadge" class="phase-pill">Idea brief</span>
+            <span id="hubProgressBadge" class="phase-pill">0 of 5 starters complete</span>
+            <progress id="hubStarterProgress" max="5" value="0" aria-label="Starter project progress"></progress>
           </div>
-        </div>
-        <div class="form-grid">
-          <div class="form-field">
-            <label for="projectTitleInput">Project Name</label>
-            <input type="text" id="projectTitleInput" placeholder="e.g., PulseTask Offline Planner" />
+          <label for="projectNameInput">Project name</label><input id="projectNameInput" type="text" placeholder="My app">
+          <label for="checkpointIntervalInput">Checkpoint interval</label><input id="checkpointIntervalInput" type="number" min="1" value="10">
+          <label for="appIdea">App idea</label><textarea id="appIdea" rows="7" placeholder="Describe the app, audience, screens, data, and constraints..."></textarea>
+          <div class="form-grid">
+            <div><label for="targetUsers">Target users</label><input id="targetUsers" type="text"></div>
+            <div><label for="coreFeatures">Core features</label><input id="coreFeatures" type="text"></div>
+            <div><label for="dataModel">Data model</label><input id="dataModel" type="text"></div>
+            <div><label for="visualVibe">Visual vibe</label><input id="visualVibe" type="text"></div>
           </div>
-          <div class="form-field">
-            <label for="projectCheckpointIntervalInput">Checkpoint Interval (projects)</label>
-            <input type="number" id="projectCheckpointIntervalInput" min="2" max="50" value="10" />
+          <div class="button-row">
+            <button id="initializeBtn" class="primary" type="button">Initialize 5-Starter Project</button>
+            <button id="improveIdeaBtn" type="button">Prompt Improver (Diff)</button>
+            <button id="openPromptBuilderBtn" type="button">Prompt Builder</button>
+            <button id="openPipelineBtn" type="button">Open Pipeline</button>
           </div>
-        </div>
-        <div class="form-field">
-          <label for="projectIdeaInput">App Idea &amp; Architectural Vision</label>
-          <textarea id="projectIdeaInput" rows="4" placeholder="Describe your app in detail, or use Prompt Builder / Prompt Improver in AI Tools..."></textarea>
-        </div>
-        <div class="action-row">
-          <button type="button" class="btn btn-primary" id="createAndInitProjectBtn">🚀 Initialize 5-Starter Project</button>
-          <button type="button" class="btn btn-secondary" id="improveIdeaBtn">✨ Prompt Improver (Diff)</button>
-          <button type="button" class="btn btn-secondary" id="openPromptBuilderFromHubBtn">🧭 Prompt Builder</button>
-          <button type="button" class="btn btn-secondary" id="jumpToPipelineBtn">Open Pipeline →</button>
-        </div>
+        </article>
+        <article class="card">
+          <div class="card-head"><div><p class="eyebrow">Active run</p><h2>Pipeline overview</h2></div><span id="queueCount" class="badge">0 projects</span></div>
+          <div id="hubQueue" class="queue-list empty-state">Initialize an app to create B1–B5.</div>
+          <div class="button-row"><button id="hubRunNextBtn" type="button">Run Next</button><button id="resumeJournalBtn" type="button" hidden>Resume Run</button></div>
+        </article>
       </div>
+      <section id="hubKpis" class="kpi-grid" aria-label="Workspace metrics"></section>
+      <article class="card"><div class="card-head"><div><p class="eyebrow">Saved workspaces</p><h2>Projects</h2></div><button id="saveProjectBtn" type="button">Save Current Project</button></div><div id="savedProjectsList" class="project-grid empty-state">No saved projects.</div></article>
+    </section>
 
-      <div class="kpi-grid" id="hubKpiGrid">
-        <div class="kpi-card">
-          <span class="kpi-label">Micro-Projects</span>
-          <strong class="kpi-value" id="kpiTotalProjects">0</strong>
-          <small id="kpiCompletedProjects">0 completed</small>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">Active Graphs</span>
-          <strong class="kpi-value" id="kpiGraphCount">7</strong>
-          <small id="kpiGraphNodes">0 nodes • 0 edges</small>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">Code-Lang Notes</span>
-          <strong class="kpi-value" id="kpiNotesCount">0</strong>
-          <small id="kpiNotesTokens">0 est. tokens</small>
-        </div>
-        <div class="kpi-card">
-          <span class="kpi-label">Next Checkpoint</span>
-          <strong class="kpi-value" id="kpiNextCheckpoint">10</strong>
-          <small id="kpiCheckpointStatus">Auto every 10 projects</small>
-        </div>
-      </div>
+    <section id="panel-pipeline" class="studio-panel" data-panel-name="Pipeline & Micro-Projects">
+      <div class="pipeline-toolbar card"><div class="card-head"><div><p class="eyebrow">Fine project system</p><h2>Five-stage lifecycle</h2></div><div class="button-row"><select id="pipelineFilter" aria-label="Filter projects"><option value="all">All projects</option><option value="starters">5 Starters</option><option value="js">JS</option><option value="css">CSS</option><option value="html">HTML</option><option value="checkpoints">Checkpoints &amp; Reviews</option><option value="pending">Pending only</option></select><button id="pipelineRunNextBtn" type="button">Run Next</button><button id="pipelineAutoRunBtn" type="button">Auto-Run (Configure)</button><button id="pipelineStopBtn" type="button">Stop</button><button id="clearQueueBtn" type="button">Clear Queue</button></div></div></div>
+        <article class="card active-cycle"><div class="card-head"><div><p class="eyebrow">Active cycle</p><h2 id="activeCycleTitle">No active project</h2></div><span id="activeStageBadge" class="badge">Ready</span></div><div id="stageChips" class="stage-chips"></div><pre id="executionLog" class="output">Execution log is ready.</pre></article>
+        <div class="split-view"><article class="card"><div class="card-head"><div><p class="eyebrow">Queue &amp; hierarchy</p><h2>Micro-projects</h2></div><div class="button-row"><button id="queueCheckpointMainBtn" type="button">Queue Checkpoint</button><button id="addMicroProjectBtn" type="button">Add Micro-Project</button></div></div><div id="pipelineQueue" class="project-grid empty-state">No projects queued.</div><pre id="moduleTestResults" class="output">Isolated module tests will report here.</pre></article><article class="card"><div class="card-head"><div><p class="eyebrow">Live activity</p><h2>AI team roles</h2></div></div><div id="pipelineRoleFeed" class="feed"></div></article></div>
+    </section>
 
-      <div class="card">
-        <div class="card-header-row">
-          <h2>Saved Projects</h2>
-          <span class="muted-text" id="savedProjectsCount">0 projects in IndexedDB</span>
-        </div>
-        <div class="projects-list" id="savedProjectsList"></div>
+    <section id="panel-tools" class="studio-panel" data-panel-name="AI Tools & Bug Doctor">
+      <article class="card tool-switcher"><label for="toolSelector">Studio tool</label><select id="toolSelector"><option value="all">Show all tools</option><option value="builder">Prompt Builder</option><option value="improver">Prompt Improver</option><option value="bug">Bug Doctor</option><option value="polish">Design Polish</option><option value="update">Update Studio</option><option value="snapshots">Version Strip &amp; Snapshots</option><option value="handover">Context Handover Inspector</option></select><button id="openSnapshotsToolBtn" type="button" data-open-panel="tools" data-tool="snapshots">Version Strip &amp; Snapshots</button><button id="openNotesToolBtn" type="button" data-open-panel="tools" data-tool="handover">Context Handover Inspector</button></article>
+      <div class="panel-grid">
+        <article class="card tool-card" data-tool-card="builder"><div class="card-head"><div><p class="eyebrow">Prompt Builder</p><h2>Interactive and preset prompts</h2></div></div>
+          <label for="promptPreset">Preset</label><select id="promptPreset"><option value="app">Full App</option><option value="game">Game</option><option value="dashboard">Dashboard</option><option value="pwa">PWA</option></select>
+          <label for="promptOutput">Synthesized prompt</label><textarea id="promptOutput" rows="8"></textarea>
+          <div class="button-row"><button id="buildPromptBtn" type="button">Build Prompt</button><button id="usePromptBtn" type="button">Use in Hub</button></div>
+        </article>
+        <article class="card tool-card" data-tool-card="improver"><div class="card-head"><div><p class="eyebrow">Prompt Improver</p><h2>Side-by-side diff</h2></div></div>
+          <div class="diff-grid"><textarea id="originalIdea" rows="8" aria-label="Original app idea" placeholder="Original idea"></textarea><textarea id="improvedIdea" rows="8" aria-label="Improved app idea" placeholder="Improved idea"></textarea></div>
+          <div class="button-row"><button id="improveDiffBtn" type="button">Improve</button><button id="acceptImprovedBtn" type="button">Accept into Hub</button></div>
+        </article>
+        <article class="card tool-card" data-tool-card="bug"><div class="card-head"><div><p class="eyebrow">Bug Doctor</p><h2>Deterministic + AI scan</h2></div></div>
+          <textarea id="bugInput" rows="5" aria-label="Runtime errors to diagnose" placeholder="Paste runtime errors or leave blank for full scan"></textarea>
+          <p class="eyebrow">Selected file: <span id="selectedBugFile">Choose in VFS Explorer</span></p>
+          <div class="button-row"><button id="bugScanBtn" type="button">Full Scan</button><button id="bugQueueBtn" type="button">Queue Fix</button><button id="bugPatchBtn" type="button">Immediate Patch</button></div><pre id="bugOutput" class="output"></pre>
+        </article>
+        <article class="card tool-card" data-tool-card="polish"><div class="card-head"><div><p class="eyebrow">Design Polish</p><h2>Cross-graph visual audit</h2></div></div>
+          <p>Check CSS selectors, HTML IDs, responsive breakpoints, stacking risks, and solid menu surfaces.</p>
+          <button id="polishBtn" type="button">Run Polish Audit</button><pre id="designOutput" class="output"></pre>
+        </article>
+        <article class="card tool-card" data-tool-card="update"><div class="card-head"><div><p class="eyebrow">Update Studio</p><h2>Snapshot and queue an update</h2></div></div>
+          <textarea id="updateRequest" rows="4" aria-label="Requested app update" placeholder="Describe a feature or change request"></textarea>
+          <button id="updateStudioBtn" type="button">Queue Update</button>
+        </article>
+        <article class="card tool-card" data-tool-card="snapshots"><div class="card-head"><div><p class="eyebrow">Crash-safe recovery</p><h2>Version Strip &amp; Snapshots</h2></div><button id="createSnapshotBtn" type="button">Create Snapshot</button></div>
+          <div class="form-grid"><label>Compare snapshot<select id="snapshotCompareA"></select></label><label>With snapshot<select id="snapshotCompareB"></select></label></div><pre id="snapshotDiffOutput" class="output">Choose two snapshots to compare notes, contracts, and graph edges.</pre><div id="snapshotList" class="list-box"></div>
+        </article>
+        <article class="card tool-card" data-tool-card="handover"><div class="card-head"><div><p class="eyebrow">Compact architecture dossier</p><h2>Context Handover Inspector</h2></div></div>
+          <label for="handoverNoteSelect">Micro-project notes</label><select id="handoverNoteSelect"></select>
+          <button id="buildToolHandoverBtn" type="button">Build Handover</button><pre id="toolHandoverOutput" class="output">Select a project note to inspect its compact context.</pre>
+        </article>
       </div>
     </section>
 
-    <!-- PANEL 2: PIPELINE & MICRO-PROJECTS -->
-    <section class="studio-panel" id="screen-pipeline" data-screen="pipeline" hidden>
-      <div class="panel-header">
-        <div>
-          <h1>Pipeline &amp; Micro-Projects</h1>
-          <p class="panel-desc">Full R&amp;D&amp;I cycle per project with token-based AI sub-splitting (depth cap 3 default) and 10-project checkpoints.</p>
-        </div>
-        <div class="panel-actions">
-          <div class="dropdown-wrap">
-            <button type="button" class="btn btn-secondary dropdown-trigger" id="pipelineFilterBtn">Filter: All ▾</button>
-            <div class="dropdown-panel solid-surface" id="pipelineFilterPanel" hidden>
-              <button type="button" class="dropdown-item" data-filter="all">All Projects</button>
-              <button type="button" class="dropdown-item" data-filter="starter">5 Beginning Starters</button>
-              <button type="button" class="dropdown-item" data-filter="js">JS Micro-Projects</button>
-              <button type="button" class="dropdown-item" data-filter="css">CSS Micro-Projects</button>
-              <button type="button" class="dropdown-item" data-filter="html">HTML Micro-Projects</button>
-              <button type="button" class="dropdown-item" data-filter="checkpoint">Checkpoints &amp; Reviews</button>
-              <button type="button" class="dropdown-item" data-filter="pending">Pending Only</button>
-            </div>
-          </div>
-          <button type="button" class="btn btn-primary" id="runNextStepBtn">▶ Run Next Project</button>
-          <button type="button" class="btn btn-accent" id="autoRunPipelineBtn">⚡ Auto-Run (Configure)</button>
-          <button type="button" class="btn btn-danger" id="stopPipelineBtn">⏹ Stop</button>
-        </div>
-      </div>
+    <section id="panel-graphs" class="studio-panel" data-panel-name="Dynamic Graphs Viewer">
+      <article class="card"><div class="card-head"><div>      <p class="eyebrow">Read-only derived maps</p><h2>Seven deterministic graphs</h2></div><div class="button-row"><input id="graphSearch" type="search" placeholder="Search nodes" aria-label="Search graph nodes"><select id="graphFilter" aria-label="Filter graph nodes"><option value="all">All Nodes &amp; Edges</option><option value="unwired">Unwired / Pending</option><option value="impact">Impact Radius</option></select><select id="graphSelect" aria-label="Select graph"></select><button id="graphRebuildBtn" type="button">Rebuild</button></div></div><svg id="graphCanvas" viewBox="0 0 900 520" role="img" aria-label="Project graph"></svg><pre id="graphInspector" class="output">Select a graph node to inspect its properties and connections.</pre></article>
+    </section>
 
-      <div class="card" id="activeCycleCard">
-        <div class="card-header-row">
-          <h2 id="activeCycleTitle">No Active Micro-Project Running</h2>
-          <span class="pill" id="activeCycleStageBadge">Idle</span>
-        </div>
-        <div class="cycle-steps" id="activeCycleStages">
-          <span class="cycle-chip" data-stage="research">1. Research &amp; Graph Slice</span>
-          <span class="cycle-chip" data-stage="plan">2. Spec &amp; Contract Plan</span>
-          <span class="cycle-chip" data-stage="build">3. Parallel Team Build</span>
-          <span class="cycle-chip" data-stage="improve">4. Improve &amp; Split Check</span>
-          <span class="cycle-chip" data-stage="review">5. Review &amp; Notes Commit</span>
-        </div>
-        <div class="log-box" id="pipelineLiveLog">Ready. Initialize a project in the Project Hub or run the next micro-project.</div>
-        <div class="team-feed" id="teamLiveFeed"></div>
-      </div>
+    <section id="panel-notes" class="studio-panel" data-panel-name="Code-Language Notes">
+      <article class="card"><div class="card-head"><div><p class="eyebrow">Compact project memory</p><h2>Code-Language JSON library</h2></div><div class="button-row"><select id="notesFileSelect" aria-label="Select notes or overview file"></select><span id="notesCapBadge" class="badge">10k-token cap</span><button id="auditNotesBtn" type="button">Audit Token Cap</button><button id="handoffBundleBtn" type="button">Export AI Handoff Bundle</button></div></div>
+      <div class="notes-meter"><span id="notesTokenMeter">Select a notes file</span><progress id="notesTokenProgress" max="10000" value="0"></progress></div><div class="split-view"><div id="notesList" class="list-box"></div><div><label for="notesEditor">Editable JSON</label><textarea id="notesEditor" rows="20"></textarea><div class="button-row"><button id="saveNotesBtn" type="button">Save Under Writer Lock</button><button id="handoverBtn" type="button">Build Handover</button></div><pre id="handoverOutput" class="output"></pre></div></div></article>
+    </section>
 
-      <div class="card">
-        <div class="card-header-row">
-          <h2>Project Queue &amp; Hierarchy</h2>
-          <div class="card-header-controls">
-            <button type="button" class="btn btn-secondary" id="queueCheckpointManualBtn">🛡 Queue Checkpoint</button>
-            <button type="button" class="btn btn-secondary" id="addCustomMicroProjectBtn">+ Add Micro-Project</button>
-          </div>
-        </div>
-        <div class="micro-project-list" id="microProjectList"></div>
+    <section id="panel-vfs" class="studio-panel" data-panel-name="VFS Folder Explorer">
+      <article class="card"><div class="card-head"><div><p class="eyebrow">Virtual file system</p><h2>projects / graphs / dist</h2></div><div class="button-row"><input id="vfsSearch" type="search" placeholder="Filter paths" aria-label="Filter VFS paths"><span id="vfsFileCount" class="badge">0 files</span><input id="zipImportInput" type="file" accept=".zip" aria-label="Choose a project ZIP file" hidden><button id="importZipBtn" type="button">Import Folder ZIP</button><button id="vfsDownloadBtn" type="button">Download Full Folder ZIP</button></div></div><div class="split-view"><div id="vfsTree" class="list-box"></div><div><div id="vfsFileStats" class="badge">Select a file</div><pre id="vfsFileView" class="output"></pre></div></div></article>
+    </section>
+
+    <section id="panel-team" class="studio-panel" data-panel-name="AI Team & Router">
+      <div class="panel-grid">
+        <article class="card"><div class="card-head"><div><p class="eyebrow">Gemini API</p><h2>Model discovery &amp; health</h2></div></div>
+          <div class="button-row"><button id="discoverModelsBtn" type="button">Discover Free-Tier Models</button><button id="benchmarkModelsBtn" type="button">Benchmark Models (Skip 404)</button></div>
+          <div id="modelHealth" class="table-box"></div>
+        </article>
+        <article class="card"><div class="card-head"><div><p class="eyebrow">Parallel team</p><h2>Live role feed</h2></div></div><div id="teamRoleFeed" class="feed"></div>
+          <div class="form-grid"><label>Lead Architect<select id="roleLead"></select></label><label>Parallel Coder<select id="roleCoder"></select></label><label>Style &amp; Layout<select id="roleStyler"></select></label><label>Image / Asset<select id="roleAsset"></select></label><label>Bug Doctor<select id="roleBug"></select></label><label>QA &amp; Graph Reviewer<select id="roleReviewer"></select></label></div>
+        </article>
       </div>
     </section>
 
-    <!-- PANEL 3: AI TOOLS & BUG DOCTOR -->
-    <section class="studio-panel" id="screen-tools" data-screen="tools" hidden>
-      <div class="panel-header">
-        <div>
-          <h1>AI Tools &amp; Bug Doctor</h1>
-          <p class="panel-desc">Prompt Builder, Prompt Improver, Bug Doctor, Design Polish, Update Studio, Version Snapshots, and Context Handover Inspector.</p>
-        </div>
-        <div class="panel-actions">
-          <select id="activeToolSelector" class="select-input" aria-label="Select Studio Tool">
-            <option value="prompt-builder">🧭 Prompt Builder (Q&amp;A + Preset Templates)</option>
-            <option value="prompt-improver">✨ Prompt Improver (Side-by-Side Diff)</option>
-            <option value="bug-doctor">🩺 Bug Doctor (Full Scan &amp; Auto-Fix)</option>
-            <option value="design-polish">🎨 Design Polish Audit</option>
-            <option value="update-studio">🔧 Update Studio (Impact Graph)</option>
-            <option value="version-strip">🕒 Version Strip &amp; Snapshot History</option>
-            <option value="handover-inspector">📦 Context Handover Inspector</option>
-          </select>
-        </div>
-      </div>
-
-      <!-- Tool 1: Prompt Builder -->
-      <div class="card tool-subpanel" id="tool-prompt-builder">
-        <div class="card-header-row">
-          <h2>Prompt Builder (Interactive Q&amp;A + Preset Templates)</h2>
-          <div class="card-header-controls">
-            <button type="button" class="btn btn-secondary" id="pbModeQaBtn">Interactive Q&amp;A</button>
-            <button type="button" class="btn btn-secondary" id="pbModePresetBtn">Preset Templates</button>
-          </div>
-        </div>
-        <div id="pbQaSection" class="form-grid">
-          <div class="form-field"><label for="pbTargetUsers">1. Who is this app for?</label><input type="text" id="pbTargetUsers" placeholder="e.g., Solo developers, students, small teams" /></div>
-          <div class="form-field"><label for="pbCoreFeatures">2. Top 3 core features?</label><input type="text" id="pbCoreFeatures" placeholder="e.g., Task board, offline timer, CSV export" /></div>
-          <div class="form-field"><label for="pbDataModel">3. Key data stored locally?</label><input type="text" id="pbDataModel" placeholder="e.g., Projects, tasks, sessions in IndexedDB" /></div>
-          <div class="form-field"><label for="pbVisualVibe">4. Visual layout &amp; theme?</label><input type="text" id="pbVisualVibe" placeholder="e.g., High-contrast dark slate, single-panel cards" /></div>
-        </div>
-        <div id="pbPresetSection" class="form-grid" hidden>
-          <div class="form-field">
-            <label for="pbPresetType">App Type</label>
-            <select id="pbPresetType">
-              <option value="Productivity & Planner PWA">Productivity &amp; Planner PWA</option>
-              <option value="Data Dashboard & Visualizer">Data Dashboard &amp; Visualizer</option>
-              <option value="Interactive Learning / Quiz Studio">Interactive Learning / Quiz Studio</option>
-              <option value="Developer Utility & Code Tool">Developer Utility &amp; Code Tool</option>
-            </select>
-          </div>
-          <div class="form-field">
-            <label for="pbPresetStorage">Persistence</label>
-            <select id="pbPresetStorage">
-              <option value="IndexedDB + JSON Export/Import">IndexedDB + JSON Export/Import</option>
-              <option value="localStorage + Offline SW Cache">localStorage + Offline SW Cache</option>
-            </select>
-          </div>
-          <div class="form-field">
-            <label for="pbPresetTheme">Visual Style</label>
-            <select id="pbPresetTheme">
-              <option value="Solid High-Contrast Dark UI">Solid High-Contrast Dark UI</option>
-              <option value="Clean Editorial Light UI">Clean Editorial Light UI</option>
-            </select>
-          </div>
-        </div>
-        <div class="action-row">
-          <button type="button" class="btn btn-primary" id="pbBuildPromptBtn">Synthesize Prompt into Project Hub</button>
-        </div>
-      </div>
-
-      <!-- Tool 2: Prompt Improver -->
-      <div class="card tool-subpanel" id="tool-prompt-improver" hidden>
-        <div class="card-header-row">
-          <h2>Prompt Improver (Side-by-Side Diff)</h2>
-          <button type="button" class="btn btn-primary" id="piRunImproveBtn">✨ Generate Improved Version</button>
-        </div>
-        <div class="form-grid">
-          <div class="form-field">
-            <label for="piOriginalBox">Original Idea</label>
-            <textarea id="piOriginalBox" rows="6"></textarea>
-          </div>
-          <div class="form-field">
-            <label for="piImprovedBox">AI-Improved Idea (Editable before accepting)</label>
-            <textarea id="piImprovedBox" rows="6" placeholder="Click 'Generate Improved Version' to see side-by-side improvements..."></textarea>
-          </div>
-        </div>
-        <div class="action-row">
-          <button type="button" class="btn btn-accent" id="piAcceptBtn">✓ Accept into Project Hub</button>
-        </div>
-      </div>
-
-      <!-- Tool 3: Bug Doctor -->
-      <div class="card tool-subpanel" id="tool-bug-doctor" hidden>
-        <div class="card-header-row">
-          <h2>Bug Doctor (Full Deterministic + AI Scan)</h2>
-          <span class="pill" id="bdIssueCountBadge">0 issues</span>
-        </div>
-        <div class="form-field">
-          <label for="bdErrorInput">Console Error / Stack Trace / Symptom (auto-populated from Live Preview if captured)</label>
-          <textarea id="bdErrorInput" rows="3" placeholder="Paste any error or leave blank for a full scan across all micro-projects &amp; 7 graphs..."></textarea>
-        </div>
-        <div class="action-row">
-          <button type="button" class="btn btn-primary" id="bdFullScanBtn">🩺 Run Full Project &amp; Graph Scan</button>
-          <button type="button" class="btn btn-secondary" id="bdQueueFixBtn">🛠 Queue Fix Micro-Project</button>
-          <button type="button" class="btn btn-accent" id="bdPatchNowBtn">⚡ Apply Immediate Patch (Single-Writer)</button>
-        </div>
-        <pre class="code-viewer" id="bdReportOutput">Bug Doctor idle. Run a full scan to inspect HTML/CSS/JS wiring, orphan selectors, missing DOM IDs, and runtime errors.</pre>
-      </div>
-
-      <!-- Tool 4: Design Polish -->
-      <div class="card tool-subpanel" id="tool-design-polish" hidden>
-        <div class="card-header-row">
-          <h2>Design Polish Audit</h2>
-          <button type="button" class="btn btn-primary" id="dpRunAuditBtn">🎨 Audit CSS &amp; HTML Fragments</button>
-        </div>
-        <pre class="code-viewer" id="dpReportOutput">Checks contrast, solid surfaces, responsive breakpoints, and overlap hazards across all CSS &amp; HTML micro-projects.</pre>
-      </div>
-
-      <!-- Tool 5: Update Studio -->
-      <div class="card tool-subpanel" id="tool-update-studio" hidden>
-        <div class="card-header-row">
-          <h2>Update Studio (Impact-Graph Change Request)</h2>
-        </div>
-        <div class="form-field">
-          <label for="usChangeInput">Describe the feature change or update</label>
-          <textarea id="usChangeInput" rows="3" placeholder="e.g., Add CSV export button to the workspace and wire keyboard shortcut Ctrl+E"></textarea>
-        </div>
-        <div class="action-row">
-          <button type="button" class="btn btn-primary" id="usQueueImpactUpdatesBtn">🔧 Analyze Impact Graph &amp; Queue Updates</button>
-        </div>
-        <pre class="code-viewer" id="usReportOutput">Uses cross-project-impact.graph.json to queue only affected micro-projects + a targeted verification checkpoint.</pre>
-      </div>
-
-      <!-- Tool 6: Version Strip & Snapshots -->
-      <div class="card tool-subpanel" id="tool-version-strip" hidden>
-        <div class="card-header-row">
-          <h2>Version Strip &amp; Snapshot History</h2>
-          <button type="button" class="btn btn-primary" id="vsSaveSnapshotBtn">📸 Save Snapshot Now</button>
-        </div>
-        <div class="projects-list" id="vsSnapshotsList"></div>
-      </div>
-
-      <!-- Tool 7: Context Handover Inspector -->
-      <div class="card tool-subpanel" id="tool-handover-inspector" hidden>
-        <div class="card-header-row">
-          <h2>Context Handover Inspector</h2>
-          <div class="card-header-controls">
-            <select id="hiMicroProjectSelect" class="select-input"></select>
-            <button type="button" class="btn btn-primary" id="hiInspectBtn">📦 Preview AI Payload</button>
-          </div>
-        </div>
-        <pre class="code-viewer" id="hiPayloadOutput">Select a micro-project to inspect the exact compact graph slice + .notes.json handover bundle and token count.</pre>
-      </div>
+    <section id="panel-compiler" class="studio-panel" data-panel-name="3-File + PWA Compiler">
+      <article class="card"><div class="card-head"><div><p class="eyebrow">Deterministic assembly</p><h2>Three source files + PWA shell</h2></div><div class="button-row"><label for="themeSelect">Compile theme</label><select id="themeSelect"><option value="high-contrast-dark">High-Contrast Dark</option><option value="editorial-light">Editorial Light</option><option value="midnight-slate">Midnight Slate</option></select><button id="compileMainBtn" type="button">Compile 3-File + PWA</button><button id="compilerDownloadBtn" type="button">Download ZIP</button></div></div><span id="compilerStatus" class="badge">Not compiled</span><pre id="compilerOutput" class="output">Ready.</pre><div id="compiledFiles" class="file-tags"></div></article>
     </section>
 
-    <!-- PANEL 4: DYNAMIC GRAPHS VIEWER -->
-    <section class="studio-panel" id="screen-graphs" data-screen="graphs" hidden>
-      <div class="panel-header">
-        <div>
-          <h1>Dynamic Graphs Viewer</h1>
-          <p class="panel-desc">Deterministic VFS-derived graphs in <code>graphs/</code>. Read-only for both AI and user.</p>
-        </div>
-        <div class="panel-actions">
-          <select id="graphSelector" class="select-input" aria-label="Select Graph">
-            <option value="script-dependency">graphs/script-dependency.graph.json</option>
-            <option value="html-dom-structure">graphs/html-dom-structure.graph.json</option>
-            <option value="css-selector-cascade">graphs/css-selector-cascade.graph.json</option>
-            <option value="cross-project-impact">graphs/cross-project-impact.graph.json</option>
-            <option value="checkpoint-coverage">graphs/checkpoint-coverage.graph.json</option>
-            <option value="asset-and-contract">graphs/asset-and-contract.graph.json</option>
-            <option value="lifecycle-and-split">graphs/lifecycle-and-split.graph.json</option>
-          </select>
-          <select id="graphFilterMode" class="select-input" aria-label="Graph Filter Mode">
-            <option value="all">Filter: All Nodes &amp; Edges</option>
-            <option value="broken">Filter: Unwired / Pending Only</option>
-            <option value="impact">Filter: Impact Radius of Selected</option>
-          </select>
-          <input type="search" id="graphSearchInput" class="text-input" placeholder="Search nodes..." />
-          <button type="button" class="btn btn-primary" id="rebuildGraphsBtn">🔄 Rebuild</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header-row">
-          <h2 id="graphViewerTitle">Script Dependency Graph</h2>
-          <span class="pill" id="graphStatsPill">0 nodes • 0 edges</span>
-        </div>
-        <div class="graph-canvas-wrap">
-          <svg id="graphSvgCanvas" class="graph-svg" viewBox="0 0 960 460" preserveAspectRatio="xMidYMid meet"></svg>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header-row">
-          <h2>Node &amp; Edge Inspector (Read-Only)</h2>
-          <span class="muted-text" id="selectedGraphNodeLabel">Click a node above to inspect dependencies &amp; impact radius</span>
-        </div>
-        <pre class="code-viewer" id="graphNodeInspector">{}</pre>
-      </div>
+    <section id="panel-preview" class="studio-panel" data-panel-name="Live App Preview & Console">
+      <article class="card preview-card"><div class="card-head"><div><p class="eyebrow">Sandboxed result</p><h2>Live preview</h2></div><button id="refreshPreviewBtn" type="button">Compile &amp; Refresh Preview</button></div><iframe id="livePreview" sandbox="allow-scripts allow-modals" title="Compiled app preview"></iframe><pre id="previewConsole" class="output"></pre><button id="sendErrorsBtn" type="button">Send Console Errors to Bug Doctor</button></article>
     </section>
 
-    <!-- PANEL 5: CODE-LANGUAGE JSON NOTES -->
-    <section class="studio-panel" id="screen-notes" data-screen="notes" hidden>
-      <div class="panel-header">
-        <div>
-          <h1>Code-Language JSON Notes</h1>
-          <p class="panel-desc">Compact shorthand <code>.notes.json</code> files per project and area overview. Enforces editable max token cap (default 10,000).</p>
-        </div>
-        <div class="panel-actions">
-          <select id="notesFileSelector" class="select-input" aria-label="Select JSON Note"></select>
-          <button type="button" class="btn btn-secondary" id="auditNotesBtn">🔍 Audit Token Cap</button>
-        </div>
+    <section id="panel-tokens" class="studio-panel" data-panel-name="Tokens, Keys, PWA & Self-Updater">
+      <div class="panel-grid">
+        <article class="card"><div class="card-head"><div><p class="eyebrow">Pre-run limits</p><h2>Quota governor</h2></div></div>
+          <label for="geminiKeys">Gemini API keys (one per line)</label><textarea id="geminiKeys" rows="4" placeholder="Add API keys here; keys are stored locally in this browser."></textarea>
+          <div class="form-grid"><div><label for="modelInput">Default model</label><input id="modelInput" type="text" value="gemini-4-hydrogen"></div><div><label for="thinkingLevelSelect">Thinking level</label><select id="thinkingLevelSelect"><option>low</option><option selected>medium</option><option>high</option><option>xhigh</option></select></div><div><label for="tpmLimitInput">Input TPM limit</label><input id="tpmLimitInput" type="number" value="100000" min="1"></div><div><label for="rpmLimitInput">RPM limit</label><input id="rpmLimitInput" type="number" value="10" min="1"></div><div><label for="rpdLimitInput">RPD limit</label><input id="rpdLimitInput" type="number" value="1500" min="1"></div><div><label for="notesMaxInput">.notes.json max tokens</label><input id="notesMaxInput" type="number" value="10000" min="100" max="10000"></div><div><label for="settingsSplitThreshold">Sub-split input threshold</label><input id="settingsSplitThreshold" type="number" value="6000" min="500"></div><div><label for="settingsMaxDepth">Max sub-split depth (-1 unlimited)</label><input id="settingsMaxDepth" type="number" value="3" min="-1"></div></div><div id="tokenTelemetry" class="status-grid"></div><div id="quotaStatus" class="status-grid"></div><div class="button-row"><button id="enableWakeLockBtn" type="button">Enable Keep-Alive</button><button id="highPriorityNotifyBtn" type="button">Enable High-Priority Notifications</button></div><pre id="integrityOutput" class="output">Run diagnostics to see validation results.</pre>
+        </article>
+        <article class="card"><div class="card-head"><div><p class="eyebrow">Persistence</p><h2>PWA controls</h2></div></div><div class="button-row"><button id="mediaSessionBtn" type="button">Update Lock Screen</button><button id="installAppBtn" type="button" hidden>Install App</button></div><pre id="pwaStatus" class="output"></pre></article>
       </div>
-
-      <div class="card">
-        <div class="card-header-row">
-          <h2 id="selectedNotePath">projects/_master.json</h2>
-          <span class="pill" id="selectedNoteTokenBadge">0 tokens</span>
-        </div>
-        <pre class="code-viewer" id="notesJsonViewer">{}</pre>
-      </div>
-    </section>
-
-    <!-- PANEL 6: VFS FOLDER EXPLORER -->
-    <section class="studio-panel" id="screen-files" data-screen="files" hidden>
-      <div class="panel-header">
-        <div>
-          <h1>VFS Folder Explorer</h1>
-          <p class="panel-desc">Folder-per-project structure keeping each script/fragment together with its <code>.notes.json</code>.</p>
-        </div>
-        <div class="panel-actions">
-          <input type="search" id="vfsSearchInput" class="text-input" placeholder="Search path..." />
-          <button type="button" class="btn btn-secondary" id="downloadFullZipBtn">⬇ Download Full Folder ZIP</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header-row">
-          <h2>Project Files</h2>
-          <span class="pill" id="vfsFileCountBadge">0 files</span>
-        </div>
-        <div class="vfs-file-list" id="vfsFileList"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-header-row">
-          <h2 id="vfsPreviewTitle">Select a file to inspect</h2>
-          <span class="pill" id="vfsPreviewSize">0 B</span>
-        </div>
-        <pre class="code-viewer" id="vfsFileViewer">// Select a file from the list above</pre>
-      </div>
-    </section>
-
-    <!-- PANEL 7: AI TEAM & FREE-TIER MODEL ROUTER -->
-    <section class="studio-panel" id="screen-team" data-screen="team" hidden>
-      <div class="panel-header">
-        <div>
-          <h1>AI Team &amp; Free-Tier Model Router</h1>
-          <p class="panel-desc">Strictly free-tier Gemini models. Default: <code>gemini-4-hydrogen</code> (medium thinking). Auto-skips 404 models during benchmark.</p>
-        </div>
-        <div class="panel-actions">
-          <button type="button" class="btn btn-primary" id="discoverModelsBtn">🔍 Discover Free-Tier Models</button>
-          <button type="button" class="btn btn-secondary" id="benchmarkModelsBtn">⚡ Benchmark (Skip 404)</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header-row">
-          <h2>Parallel Micro-Project Team Roles &amp; Pinning</h2>
-          <span class="pill" id="singleWriterLockBadge">Single-Writer Lock: Free</span>
-        </div>
-        <div class="team-roles-grid" id="teamRolesGrid"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-header-row">
-          <h2>API Key Health &amp; 429 Cooldown Table</h2>
-          <span class="pill" id="apiKeyHealthCount">0 keys</span>
-        </div>
-        <div class="models-list" id="apiKeyHealthList"></div>
-      </div>
-
-      <div class="card">
-        <div class="card-header-row">
-          <h2>Discovered Free-Tier Models</h2>
-          <span class="pill" id="discoveredModelsCount">0 models</span>
-        </div>
-        <div class="models-list" id="discoveredModelsList"></div>
-      </div>
-    </section>
-
-    <!-- PANEL 8: 3-FILE + PWA COMPILER -->
-    <section class="studio-panel" id="screen-compiler" data-screen="compiler" hidden>
-      <div class="panel-header">
-        <div>
-          <h1>Deterministic 3-File + PWA Compiler</h1>
-          <p class="panel-desc">Assembles <code>index.html</code>, <code>style.css</code>, <code>script.js</code>, <code>manifest.json</code>, and <code>sw.js</code> into <code>dist/</code> (kept separate from Full Folder ZIP).</p>
-        </div>
-        <div class="panel-actions">
-          <button type="button" class="btn btn-primary" id="runCompilerBtn">⚙ Compile 3-File + PWA</button>
-          <button type="button" class="btn btn-secondary" id="downloadCompiledZipBtn">⬇ Download 3-File + PWA ZIP</button>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="card-header-row">
-          <h2>Compilation Report &amp; Topological Order</h2>
-          <span class="pill" id="compilerStatusBadge">Not Compiled</span>
-        </div>
-        <pre class="code-viewer" id="compilerReportViewer">Click "Compile 3-File + PWA" to deterministically assemble your modular project.</pre>
-      </div>
-    </section>
-
-    <!-- PANEL 9: LIVE PREVIEW & CONSOLE -->
-    <section class="studio-panel" id="screen-preview" data-screen="preview" hidden>
-      <div class="panel-header">
-        <div>
-          <h1>Live App Preview &amp; Console</h1>
-          <p class="panel-desc">Sandboxed preview with live runtime error capture wired directly to Bug Doctor.</p>
-        </div>
-        <div class="panel-actions">
-          <button type="button" class="btn btn-primary" id="refreshPreviewBtn">🔄 Compile &amp; Refresh Preview</button>
-          <button type="button" class="btn btn-danger" id="sendPreviewErrorsToBugDoctorBtn">🩺 Send Console Errors to Bug Doctor</button>
-        </div>
-      </div>
-      <div class="card preview-card">
-        <iframe id="livePreviewFrame" class="preview-iframe" sandbox="allow-scripts allow-forms allow-modals" title="Compiled App Preview"></iframe>
-      </div>
-      <div class="card">
-        <div class="card-header-row">
-          <h2>Live Preview Console &amp; Error Capture</h2>
-          <button type="button" class="btn btn-ghost" id="clearPreviewConsoleBtn">Clear</button>
-        </div>
-        <pre class="code-viewer" id="previewConsoleOutput">No runtime errors captured.</pre>
-      </div>
-    </section>
-
-    <!-- PANEL 10: SETTINGS, TOKENS, PWA & SELF-UPDATER -->
-    <section class="studio-panel" id="screen-settings" data-screen="settings" hidden>
-      <div class="panel-header">
-        <div>
-          <h1>Tokens, Keys, PWA &amp; Self-Updater</h1>
-          <p class="panel-desc">Configure API keys, default <code>gemini-4-hydrogen</code> + thinking level, split depth, notes cap, and keep-alive.</p>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Gemini API Keys &amp; Model Defaults</h2>
-        <div class="form-field">
-          <label for="apiKeysTextarea">Gemini API Keys (one per line for automatic rotation &amp; 429 cooldowns)</label>
-          <textarea id="apiKeysTextarea" rows="3" placeholder="AIza..."></textarea>
-        </div>
-        <div class="form-grid">
-          <div class="form-field">
-            <label for="defaultModelInput">Default Preferred Model</label>
-            <input type="text" id="defaultModelInput" value="gemini-4-hydrogen" />
-          </div>
-          <div class="form-field">
-            <label for="thinkingLevelSelect">Default Thinking Level</label>
-            <select id="thinkingLevelSelect">
-              <option value="low">low</option>
-              <option value="medium" selected>medium</option>
-              <option value="high">high</option>
-              <option value="xhigh">xhigh</option>
-            </select>
-          </div>
-          <div class="form-field">
-            <label for="tpmLimitInput">Input Tokens Per Minute (TPM) Limit</label>
-            <input type="number" id="tpmLimitInput" min="10000" max="2000000" step="5000" value="100000" />
-          </div>
-          <div class="form-field">
-            <label for="notesMaxTokensInput">Max Tokens per .notes.json</label>
-            <input type="number" id="notesMaxTokensInput" min="500" max="50000" step="500" value="10000" />
-          </div>
-          <div class="form-field">
-            <label for="splitTokenThresholdInput">Sub-Split Input Token Threshold</label>
-            <input type="number" id="splitTokenThresholdInput" min="1000" max="100000" step="500" value="6000" />
-          </div>
-          <div class="form-field">
-            <label for="maxSplitDepthInput">Max Sub-Split Depth (-1 = Unlimited)</label>
-            <input type="number" id="maxSplitDepthInput" min="-1" max="20" value="3" />
-          </div>
-        </div>
-        <div class="action-row">
-          <button type="button" class="btn btn-primary" id="saveSettingsBtn">💾 Save All Settings</button>
-          <span class="pill" id="tpmUsageMeter">TPM Used: 0 / 100,000</span>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Persistent Execution, Lockscreen &amp; Notifications</h2>
-        <p class="muted-text">Grants Notification permission, Wake Lock, silent audio loop, and high-priority background completion/checkpoint alerts.</p>
-        <div class="action-row">
-          <button type="button" class="btn btn-primary" id="grantPwaPermsBtn">🔔 Request Permissions &amp; Activate Keep-Alive</button>
-          <button type="button" class="btn btn-secondary" id="testNotificationBtn">📣 Test High-Priority Alert</button>
-          <span class="pill" id="pwaStatusBadge">Keep-Alive: Standby</span>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>Self-Updater &amp; Diagnostics</h2>
-        <div class="action-row">
-          <button type="button" class="btn btn-secondary" id="selfUpdateCheckBtn">🔄 Check &amp; Apply Update</button>
-          <button type="button" class="btn btn-secondary" id="runDiagnosticsBtn">🩺 Run Integrity Check</button>
-        </div>
-        <pre class="code-viewer" id="diagnosticsOutput">Diagnostics idle.</pre>
-      </div>
+      <article class="card"><div class="card-head"><div><p class="eyebrow">Checkpoint quality</p><h2>Custom deterministic rules</h2></div></div><div class="button-row"><input id="checkpointRuleInput" type="text" aria-label="Custom checkpoint rule" placeholder="Example: Max 250 lines per JS module"><button id="addCheckpointRuleBtn" type="button">Add Rule</button></div><div id="checkpointRulesList" class="list-box"></div></article>
+      <article class="card"><div class="card-head"><div><p class="eyebrow">Reusable patterns</p><h2>Verified cross-project library</h2></div></div><div id="patternLibraryList" class="list-box"></div></article>
     </section>
 
   </main>
 
-  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
-
-  <script src="./script.js"></script>
+  <div id="preRunModal" class="modal-backdrop" hidden><div class="modal" role="dialog" aria-modal="true" aria-labelledby="preRunTitle">
+    <div class="card-head"><div><p class="eyebrow">Before auto-run</p><h2 id="preRunTitle">Pipeline configuration</h2></div><button id="closePreRunBtn" type="button">Close</button></div>
+    <div class="form-grid">
+      <div><label for="preThinking">Thinking level</label><select id="preThinking"><option>low</option><option selected>medium</option><option>high</option><option>xhigh</option></select></div>
+      <div><label for="preCycleMode">Cycle mode</label><select id="preCycleMode"><option>Full 5-Stage</option><option>Batched</option></select></div>
+      <div><label for="preSetter">B5 approval</label><select id="preSetter"><option>Auto-Proceed</option><option>Pause &amp; Let Me Review/Edit List</option></select></div>
+      <div><label for="preDepth">Max sub-split depth</label><input id="preDepth" type="number" value="3" min="-1"></div>
+      <div><label for="preSplitThreshold">Sub-split threshold (tokens)</label><input id="preSplitThreshold" type="number" value="6000" min="500"></div>
+      <div><label for="preCheckpoint">Checkpoint interval</label><input id="preCheckpoint" type="number" value="10" min="1"></div>
+      <div><label for="preTpm">Input TPM limit</label><input id="preTpm" type="number" value="100000"></div>
+      <div><label for="preNotesMax">Project notes cap</label><input id="preNotesMax" type="number" value="10000" min="100" max="10000"></div>
+    </div>
+    <div id="queueEditor" hidden><h3>B5 queue editor</h3><div id="queueEditorRows"></div><button id="addQueueRowBtn" type="button">Add Micro-Project</button></div>
+    <pre id="preRunEstimate" class="output">Estimator ready.</pre>
+    <div class="button-row"><button id="startAutoRunBtn" class="primary" type="button">Start Auto-Run</button></div>
+  </div></div>
+  <div id="toastRegion" class="toast-region" aria-live="polite"></div>
+</div>
+<script src="./script.js" defer></script>
 </body>
 </html>
