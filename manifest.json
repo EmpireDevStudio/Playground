@@ -1,6 +1,7 @@
 {
   "name": "A.I Dev Studio",
   "short_name": "A.I Dev Studio",
+  "version": "10.0.0",
   "description": "Dynamic Multi-Model AI Engineering Environment with VFS, Modular Notes Library, Live Key Benchmarking & 3-File Compiler.",
   "start_url": "./index.html",
   "scope": "./",
