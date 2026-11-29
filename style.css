@@ -1317,11 +1317,14 @@ body[data-v9-screen="projects"] #leftPane,
 body[data-v9-screen="projects"] #rightPane,
 body[data-v9-screen="diagnostics"] #leftPane,
 body[data-v9-screen="diagnostics"] #rightPane,
+body[data-v9-screen="team"] #leftPane,
+body[data-v9-screen="team"] #rightPane,
 body[data-v9-screen="tokens"] #leftPane,
 body[data-v9-screen="tokens"] #rightPane { display: none; }
 
 body[data-v9-screen="projects"] #v9ProjectsScreen,
 body[data-v9-screen="diagnostics"] #v9DiagnosticsScreen,
+body[data-v9-screen="team"] #v9TeamScreen,
 body[data-v9-screen="tokens"] #v9TokensScreen { display: flex; }
 
 .v9-screen-full { position: absolute; inset: 0; }

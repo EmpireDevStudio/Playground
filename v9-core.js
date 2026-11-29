@@ -1086,6 +1086,8 @@ Status:  STUB — tokens & components arrive from the Build cycles
   function moduleStep(module, def, half) {
     return {
       qid: 'q-' + module.key + '-' + def.key,
+      key: def.key,
+      idx: def.idx,
       type: 'module',
       phase: half === 'rd' ? 'rd' : 'build',
       stage: STAGE_BY_PHASE[half === 'rd' ? 'rd' : 'build'],
@@ -1215,7 +1217,9 @@ Status:  STUB — tokens & components arrive from the Build cycles
       }));
     },
 
-    parseModulePlan(rawText, cfg) {
+    parseModulePlan(rawText, cfg, scopePreset) {
+      const preset = String(scopePreset || '').toLowerCase();
+      const presetMax = (preset === 'lightweight' || preset === 'focused' || preset === 'minimal') ? 4 : (preset === 'standard' || preset === 'balanced') ? 8 : 24;
       const text = String(rawText || '').trim().replace(/^```(?:json)?/i, '').replace(/```$/i, '').trim();
       const s = text.indexOf('{');
       const e = text.lastIndexOf('}');
@@ -1224,7 +1228,7 @@ Status:  STUB — tokens & components arrive from the Build cycles
           const parsed = JSON.parse(text.slice(s, e + 1));
           const mods = parsed && Array.isArray(parsed.modules) ? parsed.modules : null;
           if (mods && mods.length) {
-            return mods.slice(0, 24).map((m, i) => ({
+            return mods.slice(0, presetMax).map((m, i) => ({
               key: 'm' + (i + 1),
               name: String(m.name || ('Module ' + (i + 1))).slice(0, 60),
               scope: String(m.scope || '').slice(0, 400),
@@ -1234,7 +1238,7 @@ Status:  STUB — tokens & components arrive from the Build cycles
           }
         } catch (_) {}
       }
-      return QUEUE.defaultModules(cfg);
+      return QUEUE.defaultModules(cfg).slice(0, presetMax);
     },
 
     solveModuleCount(cap) {
