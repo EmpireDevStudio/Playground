@@ -1838,2204 +1838,9 @@ const STUDIO_CATALOG = {
 // =========================================================================
 // 50-STEP DEEP ITERATIVE PIPELINE (Main Task & Supporting Task + Flow)
 // =========================================================================
-const PIPELINE_STEPS = [
-  // STAGE 1: DISCOVERY & DOMAIN INTELLIGENCE (Steps 1–10)
-  {
-    num: 1, stage: 1, stageName: 'Discovery', section: '1A: Core Vision',
-    role: 'Core Desire & Emotional Payoff Architect',
-    mainTask: 'Uncover the deepest user desire, unspoken pain point, or gameplay thrill behind the prompt across multiple competing interpretations',
-    supportTask: 'Architect the defining "Signature Moment"—a tactile, memorable interaction that makes someone fall in love with this within 10 seconds',
-    upstreamInputs: 'Initial Prompt + Project Type + Complexity + Audience',
-    downstreamTarget: 'Steps 2–5 (User Psychology, Landscape, Friction & Standout Edge)',
-    creativeStretch: 'Propose 3 distinct product angles (Utility-First, Delight-First, Power-User/Obsessive), evaluate each brutally, and fuse the strongest mechanics into one unmistakable thesis.',
-    insightHarvest: 'This is Step 1: dissect every noun, verb, and implied workflow in the prompt and Pre-Prompt Studio config to surface hidden opportunities the user did not even know to ask for.',
-    criticalDeliverables: '1) 3-Angle Concept Matrix & Winning Thesis; 2) Exact 10-Second Signature Moment storyboard; 3) Core Emotional + Functional Payoff statement; 4) 3–5 non-obvious Domain Insights.',
-    dynamicSignals: ['mode-lens', 'constraints-anti'],
-    directive: 'Refuse generic CRUD or template thinking. Interrogate what makes this specific domain emotionally rewarding, visually magnetic, and immediately useful—then anchor the entire 50-step build around that high-leverage insight.',
-    qualityGate: "A single-sentence thesis names the emotional payoff, and the Signature Moment is describable in one breath.",
-    adaptiveFocus: {
-      app: "For apps: the desire must name the daily job-to-be-done AND the relief users feel when it is done.",
-      tool: "For tools: the desire must name the exact transformation (input -> result) and the precision expected.",
-      game: "For games: name the core thrill (speed, mastery, luck, chaos) players chase within the first 10 seconds.",
-      experimental: "For sandboxes: name the wonder \u2014 what users will gasp at or want to touch first.",
-      free: "For hybrids: name the blended payoff \u2014 which utility meets which play, in one sentence."
-    }
+// Legacy Classic 50 arrays (PIPELINE_STEPS & UPDATE_PIPELINE_STEPS) scrapped in A.I Dev Studio.
+// The Dynamic Project Engine (V9.queue: 5 Start + Dynamic Expandable Middle + 5 End) is now the sole core engine.
 
-  },
-  {
-    num: 2, stage: 1, stageName: 'Discovery', section: '1A: Core Vision',
-    role: 'User Psychology & Contextual Ergonomics Strategist',
-    mainTask: 'Map 3 concrete behavioral archetypes (First-Time Curious, Daily Habitual, Speed/Power User) with their exact mental models, anxieties, and goals',
-    supportTask: 'Specify real-world physical contexts (one-handed thumb reach on mobile, focused desktop multi-tasking, low-light vs. bright glare, 30-second bursts vs. 45-minute deep sessions)',
-    upstreamInputs: 'Step 1 Thesis + Target Platform + Audience + Starter Experience',
-    downstreamTarget: 'Steps 6–8 (First-5-Seconds, Core Loop & Ergonomic Standards)',
-    creativeStretch: 'Identify one "secret delight" tailored specifically to the Power User and one "instant confidence boost" tailored to the First-Time Curious user—and ensure they never collide.',
-    insightHarvest: 'Harvest Step 1\'s Signature Moment and test how each behavioral archetype perceives it: what excites them, what intimidates them, and where they might hesitate.',
-    criticalDeliverables: '1) 3 Behavioral Persona Cards (Mental Model, Trigger, Fear, Win Condition); 2) Physical Context & Posture Matrix; 3) Cognitive Load Budget per screen.',
-    dynamicSignals: ['mode-lens', 'platform-ergonomics', 'constraints-anti'],
-    directive: 'Go far beyond shallow demographics. Model moment-by-moment human attention, fatigue, thumb reach, and emotional momentum so every downstream UI decision serves real human behavior.',
-    qualityGate: "3 personas are concrete enough to role-play cold, with named anxieties and win conditions.",
-    adaptiveFocus: {
-      app: "For apps: personas should differ in frequency (daily vs weekly) and in what 'done' looks like.",
-      tool: "For tools: personas should differ in precision needs and input styles (casual vs pro).",
-      game: "For games: personas should differ in skill (novice/mid/hardcore) and session intent (chill vs compete).",
-      experimental: "For sandboxes: personas should differ in how they explore: tinkerer, watcher, performer.",
-      free: "For hybrids: personas should span both blended worlds \u2014 the practical one and the playful one."
-    }
-
-  },
-  {
-    num: 3, stage: 1, stageName: 'Discovery', section: '1A: Core Vision',
-    role: 'Competitive Landscape & Workaround Archaeologist',
-    mainTask: 'Deconstruct the top 4 existing alternatives (bloated SaaS, messy spreadsheets, generic web clones, or native apps) and the duct-tape workarounds people use today',
-    supportTask: 'Separate "Sacred Conventions" (muscle-memory patterns we MUST honor) from "Broken Legacy Habits" we can boldly reinvent',
-    upstreamInputs: 'Steps 1–2 + Prompt Domain + Mode Essentials',
-    downstreamTarget: 'Steps 4–5 (Friction Audit & Unmistakable Standout Edge)',
-    creativeStretch: 'Borrow one brilliant interaction pattern from a completely different industry (e.g., music DAWs, video editors, arcade HUDs, or field notebooks) and adapt it seamlessly to this domain.',
-    insightHarvest: 'Use Step 1\'s thesis and Step 2\'s mental models to expose where existing tools betray users—especially on mobile, offline, or when speed matters.',
-    criticalDeliverables: '1) Existing Alternatives & Workaround Breakdown; 2) Keep-vs-Reinvent Table; 3) Cross-Industry Pattern Import with concrete UI adaptation.',
-    dynamicSignals: ['mode-lens', 'constraints-anti'],
-    directive: 'Pinpoint why people abandon existing solutions in this category. Turn competitor bloat, paywalls, and clunky multi-modal dialogs into our sharpest structural advantages.',
-    qualityGate: "4 real alternatives plus the exact workarounds used today, each with a keep-or-reinvent verdict.",
-    adaptiveFocus: {
-      app: "For apps: include at least one non-app workaround (paper, spreadsheet, memory) as the true competitor.",
-      tool: "For tools: include the 'do it by hand / in a spreadsheet' baseline this tool must clearly beat.",
-      game: "For games: name the exact moment existing games betray players (ads, unfair difficulty, dead ends).",
-      experimental: "For sandboxes: name which existing tools feel cold or limited \u2014 and define what warmth means here.",
-      free: "For hybrids: find the closest thing in EACH blended world and steal the best from both."
-    }
-
-  },
-  {
-    num: 4, stage: 1, stageName: 'Discovery', section: '1B: Friction & Edge',
-    role: 'Friction Auditor & Failure-Mode Prevention Lead',
-    mainTask: 'Catalog the top 10 frustration, cognitive-overload, state-loss, and abandonment triggers specific to this domain and target platform',
-    supportTask: 'Engineer a proactive, zero-compromise prevention mechanism for each of the 10 failure modes so they cannot occur',
-    upstreamInputs: 'Steps 1–3 + Target Platform + Anti-Goals',
-    downstreamTarget: 'Steps 7, 14, 28 (Core Loop, Stress Testing & Storage Resilience)',
-    creativeStretch: 'Turn the single worst failure mode in this category (e.g., accidental deletion, blank-page paralysis, input lag, or unreadable tiny controls) into a signature trust-building feature.',
-    insightHarvest: 'Cross-reference Step 2\'s physical contexts and Step 3\'s competitor flaws to catch subtle friction points (e.g., losing scroll position, awkward keyboard-vs-touch switching, or modal fatigue).',
-    criticalDeliverables: '1) Top-10 Failure Mode & Prevention Matrix (Trigger -> Impact -> Architectural Safeguard); 2) Zero-Dead-End Guarantee rules.',
-    dynamicSignals: ['mode-lens', 'platform-ergonomics', 'persistence-io', 'constraints-anti'],
-    directive: 'Assume Murphy\'s Law applies to every click, tap, refresh, and resize. Eliminate friction structurally before a single layout box is drawn.',
-    qualityGate: "10 failure modes each paired with a structural safeguard that makes the failure impossible, not just unlikely.",
-    adaptiveFocus: {
-      app: "For apps: prioritize accidental deletion, lost edits, and refresh/sync surprises.",
-      tool: "For tools: prioritize invalid input, silent wrong answers, and precision frustration.",
-      game: "For games: prioritize unfair deaths, control lag, and rage-quit difficulty spikes.",
-      experimental: "For sandboxes: prioritize blank-canvas paralysis, accidental destruction of artwork, and export failures.",
-      free: "For hybrids: prioritize mode-switch whiplash and unclear save/progress expectations."
-    }
-
-  },
-  {
-    num: 5, stage: 1, stageName: 'Discovery', section: '1B: Friction & Edge',
-    role: 'Standout Differentiator & Studio Quality Bar Director',
-    mainTask: 'Synthesize Steps 1–4 into an unmistakable competitive edge, core value proposition, and measurable "Top 1% Web App" quality bar',
-    supportTask: 'Fuse the functional differentiator directly with the chosen Interface Layout, Design Style, Color Mood, and Lighting Style so form amplifies function',
-    upstreamInputs: 'Steps 1–4 + Full Visual & Tech Blueprint',
-    downstreamTarget: 'Step 11 (Scope Evolution & Feature Synergy)',
-    creativeStretch: 'Write a 3-sentence "Studio Launch Manifesto" and define 5 concrete "Whoa, it actually does THAT?!" micro-details that prove craftsmanship.',
-    insightHarvest: 'Synthesize the strongest insights from Steps 1–4—resolving any tension between emotional delight (Step 1), simplicity (Step 2), borrowed patterns (Step 3), and bulletproof safety (Step 4).',
-    criticalDeliverables: '1) Standout Edge Thesis; 2) Visual-Functional Synergy Map; 3) 5 Signature Micro-Details; 4) Objective Quality Bar rubric.',
-    dynamicSignals: ['mode-lens', 'visual-system', 'constraints-anti'],
-    directive: 'Do not settle for "clean and functional." Forge an opinionated, cohesive product identity where the chosen visual atmosphere and lighting actively reinforce the core workflow.',
-    qualityGate: "Edge thesis in one sentence plus 5 micro-details \u2014 each cheap to build yet impossible to mistake for a template.",
-    adaptiveFocus: {
-      app: "For apps: the edge must survive: 'would a user screenshot this to a friend?'",
-      tool: "For tools: the edge must show up in the first 10 seconds of use, not in a settings page.",
-      game: "For games: the edge must be playable \u2014 a feel, a hook, not a menu of content.",
-      experimental: "For sandboxes: the edge IS the aesthetic \u2014 name the exact visual signature.",
-      free: "For hybrids: the edge lives in the blend \u2014 the seam between utility and play must feel intentional."
-    }
-
-  },
-  {
-    num: 6, stage: 1, stageName: 'Discovery', section: '1B: Friction & Edge',
-    role: 'First-5-Seconds & Starter Experience Designer',
-    mainTask: 'Choreograph the exact first 5 seconds from initial paint to first meaningful interaction, strictly honoring the selected Starter Experience mode',
-    supportTask: 'Design domain-authentic starter examples, smart presets, or interactive micro-hints that teach by doing—with 1-click "Clear / Start Fresh" control',
-    upstreamInputs: 'Steps 2, 5 + Starter Experience + Mode Essentials',
-    downstreamTarget: 'Steps 12, 40 (End-to-End Journey & Living States)',
-    creativeStretch: 'Design a "Zero-Tutorial Onboarding" mechanism where the starter data or canvas itself invites an immediate 1-tap experiment that produces an instant, gratifying result.',
-    insightHarvest: 'Use Step 2\'s First-Time Curious persona and Step 4\'s abandonment triggers to eliminate sterile empty states and intrusive multi-step modal tours.',
-    criticalDeliverables: '1) Second-by-Second First-5-Seconds Timeline (0s, 1s, 3s, 5s); 2) Realistic Starter Seed Data / Preset specification; 3) Clean Reset/Blank-Slate transition rule.',
-    dynamicSignals: ['mode-lens', 'platform-ergonomics', 'constraints-anti'],
-    directive: 'Make the very first screen feel alive, purposeful, and self-explanatory. The user should understand 90% of the app\'s power in 3 seconds without reading a manual.',
-    qualityGate: "A second-by-second timeline from first paint to first meaningful action, with zero dead air.",
-    adaptiveFocus: {
-      app: "For apps: the first screen must answer 'what is this and what do I do?' without a tutorial.",
-      tool: "For tools: the user should produce their first real output within 5 seconds of arrival.",
-      game: "For games: the player is actually controlling something inside the first 5 seconds.",
-      experimental: "For sandboxes: something should already be moving or reacting when the page paints.",
-      free: "For hybrids: the opening should perform the blend \u2014 both worlds visible, one obvious action."
-    }
-
-  },
-  {
-    num: 7, stage: 1, stageName: 'Discovery', section: '1B: Friction & Edge',
-    role: 'Core Loop & Behavioral Momentum Architect',
-    mainTask: 'Map the tightest primary Action -> Instant Feedback -> Meaningful Outcome -> Next-Step Momentum loop for sustained engagement',
-    supportTask: 'Design secondary compounding loops (streaks, live comparisons, undo safety, instant copy/export, progressive mastery) that reward curiosity',
-    upstreamInputs: 'Steps 1, 4, 6 + Navigation Style + Sensory Config',
-    downstreamTarget: 'Steps 12, 17 (Journey Optimization & Feedback System)',
-    creativeStretch: 'Eliminate artificial stopping points: design how every completed action naturally surfaces a smart next action, insight, or refinement without feeling pushy.',
-    insightHarvest: 'Connect Step 1\'s emotional payoff with Step 6\'s first win so the transition from first-time trial to habitual mastery feels completely seamless.',
-    criticalDeliverables: '1) Primary Core Loop Diagram (Trigger -> Action -> Micro-Feedback -> Reward -> Next Cue); 2) Secondary Retention/Mastery Loops; 3) Click/Tap-Count Reduction targets.',
-    dynamicSignals: ['mode-lens', 'sensory-motion'],
-    directive: 'Every millisecond between user intent and visible/audible response matters. Tighten the feedback loop until using the app feels effortless and mildly addictive.',
-    qualityGate: "Loop describable in 5 words; every action lands visible feedback under 100ms; a next cue is always present.",
-    adaptiveFocus: {
-      app: "For apps: the loop should compound \u2014 today's entries make tomorrow better.",
-      tool: "For tools: the loop is tweak -> see -> copy; it must survive 100 repetitions without boredom.",
-      game: "For games: Action -> Juice -> Reward -> Next inside 2 seconds at peak play.",
-      experimental: "For sandboxes: the loop is touch -> wonder -> tune -> surprise.",
-      free: "For hybrids: the loop should borrow the strongest mechanic from EACH world."
-    }
-
-  },
-  {
-    num: 8, stage: 1, stageName: 'Discovery', section: '1C: Ergonomics & Trust',
-    role: 'Universal Accessibility & Ergonomic Comfort Engineer',
-    mainTask: 'Define concrete WCAG contrast, semantic landmark, keyboard-only navigation, focus-management, and screen-reader announcement standards',
-    supportTask: 'Specify thumb-zone heatmaps, >=44x44px touch targets, non-hover touch equivalents, and colorblind-safe multi-sensory indicators',
-    upstreamInputs: 'Steps 2, 4 + Target Platform + A11y/Motion Config',
-    downstreamTarget: 'Steps 23, 25, 36 (HTML Landmarks, Input Parity & Contrast Audit)',
-    creativeStretch: 'Design a keyboard shortcut & focus-navigation system so fast and intuitive that sighted power users prefer it, while screen-reader users experience zero friction.',
-    insightHarvest: 'Audit Step 2\'s physical environments and Step 7\'s rapid core loop to guarantee high-speed interaction never breaks focus order, reduced-motion comfort, or mobile ergonomics.',
-    criticalDeliverables: '1) Keyboard Shortcut & Focus Trap Map; 2) Mobile Thumb-Zone & Touch Target Spec; 3) ARIA Live Region & Colorblind-Safe Cue Matrix.',
-    dynamicSignals: ['platform-ergonomics', 'sensory-motion'],
-    directive: 'Treat accessibility and ergonomics as core engineering craft, not an afterthought. Every interactive element must work flawlessly via mouse, touch, and keyboard alone.',
-    qualityGate: "Every interactive element passes mouse, touch, AND keyboard-only use; contrast targets are numbers, not vibes.",
-    adaptiveFocus: {
-      app: "For apps: prioritize screen-reader announcements of state changes and focus restoration after dialogs.",
-      tool: "For tools: guarantee full keyboard numeric entry plus arrow-key nudging parity on every control.",
-      game: "For games: support one-handed play, remappable keys, and visible (not just audible) cue redundancy.",
-      experimental: "For sandboxes: provide pointer alternatives (buttons/sliders) for every gesture-only interaction.",
-      free: "For hybrids: every playful interaction needs a plain, reliable fallback that works."
-    }
-
-  },
-  {
-    num: 9, stage: 1, stageName: 'Discovery', section: '1C: Ergonomics & Trust',
-    role: 'Local-First Privacy, Persistence & Portability Architect',
-    mainTask: 'Architect 100% private, zero-backend, instant local-first data ownership aligned with the selected Persistence setting',
-    supportTask: 'Design effortless backup, export/import (JSON/CSV/PNG), auto-save indicators, and corrupt-data recovery with zero user anxiety',
-    upstreamInputs: 'Step 4 + Data Persistence Config + Project Type',
-    downstreamTarget: 'Steps 18, 28 (Data Schema & Storage Resilience Layer)',
-    creativeStretch: 'Design a human-friendly "Data Vault / Snapshot" micro-panel where users can see last-saved status, export cleanly, or safely reset without ever fearing lost work.',
-    insightHarvest: 'Connect Step 4\'s state-loss prevention with the exact Persistence mode selected so incognito/private browsers and storage-quota limits degrade gracefully.',
-    criticalDeliverables: '1) Local Storage/IndexedDB Ownership Strategy; 2) Export/Import Portability Spec; 3) Private-Browsing & Corrupt-Payload Fallback rules.',
-    dynamicSignals: ['persistence-io', 'mode-lens'],
-    directive: 'Make 100% client-side execution feel like a superpower: instant offline speed, complete privacy, and rock-solid portability.',
-    qualityGate: "The data ownership story answers: where it lives, how it leaves, and what happens in private mode.",
-    adaptiveFocus: {
-      app: "For apps: define save granularity (per keystroke vs debounced) and a visible 'Saved' affordance.",
-      tool: "For tools: never lose user inputs \u2014 even on crash, recover the last state.",
-      game: "For games: high scores must survive refresh; settings should survive reinstalls where possible.",
-      experimental: "For sandboxes: presets/artwork must be re-loadable and exportable as files.",
-      free: "For hybrids: state should be one portable object \u2014 the whole creation, shareable."
-    }
-
-  },
-  {
-    num: 10, stage: 1, stageName: 'Discovery', section: '1C: Ergonomics & Trust',
-    role: 'Domain Voice, Microcopy & Clarity Editor',
-    mainTask: 'Craft crystal-clear, jargon-free UI copy: app title/subtitle, primary CTAs, navigation labels, inline hints, and status messages',
-    supportTask: 'Write warm, encouraging empty states, plain-language error diagnostics, and concise keyboard/tooltip micro-hints',
-    upstreamInputs: 'Steps 1–9 + Prompt + Typography Voice',
-    downstreamTarget: 'Steps 16, 48 (Information Architecture & Final index.html Copy)',
-    creativeStretch: 'Replace every robotic label (e.g., "Submit", "Invalid Input", "No Data") with crisp, domain-authentic phrasing that feels written by a thoughtful human designer.',
-    insightHarvest: 'Synthesize Stage 1\'s entire emotional tone (Step 1), persona anxieties (Step 2), and error prevention (Step 4) into a unified Microcopy Style Guide.',
-    criticalDeliverables: '1) Voice & Tone Rules; 2) Complete UI Copy Dictionary (Headers, CTAs, Tooltips, Empty States, Error Messages, Toast Confirmations).',
-    dynamicSignals: ['mode-lens', 'visual-system', 'constraints-anti'],
-    directive: 'Great copy eliminates the need for help docs. Every button label should state its exact outcome; every error should explain how to fix it in one glance.',
-    qualityGate: "A copy dictionary exists: every button states its outcome; every error states its fix.",
-    adaptiveFocus: {
-      app: "For apps: empty states should teach, errors should reassure, CTAs should be verb-first.",
-      tool: "For tools: use precision language \u2014 'Copied 3 values', '2 decimals applied' \u2014 never vague.",
-      game: "For games: score and feedback copy should celebrate in the realm's own voice, never lecture.",
-      experimental: "For sandboxes: labels should invite play ('Stir the field'), not describe machinery.",
-      free: "For hybrids: the voice itself can carry the blend \u2014 practical for utility, warm for play."
-    }
-
-  },
-
-  // STAGE 2: SYSTEMS REASONING & EVOLVING ARCHITECTURE (Steps 11–20)
-  {
-    num: 11, stage: 2, stageName: 'Systems', section: '2A: Scope & Synergy',
-    role: 'Capability Synthesizer & Feature Synergy Architect',
-    mainTask: 'Synthesize all Stage 1 discoveries into a cohesive, high-impact feature matrix calibrated to the selected Complexity level',
-    supportTask: 'Engineer cross-feature synergies where selected Mode Essentials amplify one another instead of living as isolated widgets',
-    upstreamInputs: 'All Stage 1 Insights (Steps 1–10) + Complexity + Mode Essentials',
-    downstreamTarget: 'Steps 12–20 & Step 41 Completeness Audit',
-    creativeStretch: 'Identify 3 "2+2=5" feature synergies (e.g., combining Search/Filter + Live Stats + Export, or Combo Multiplier + Audio Pulse + Dynamic Difficulty) that elevate the whole app.',
-    insightHarvest: 'Critically review Steps 1–10: promote the strongest creative discoveries into core capabilities, and organize secondary power features behind progressive disclosure so the UI stays calm.',
-    criticalDeliverables: '1) Prioritized Feature Matrix (Core Always-Visible vs. Progressive Power Drawer); 2) Cross-Feature Synergy Map; 3) Selected Mode Essentials Integration Plan.',
-    dynamicSignals: ['mode-lens', 'constraints-anti'],
-    directive: 'Never bolt features onto a checklist mechanically. Make every capability earn its pixels and reinforce the core loop.',
-    qualityGate: "Every feature has a job on a named screen; zero orphan features; core vs progressive split is explicit.",
-    adaptiveFocus: {
-      app: "For apps: the feature list should fit the 2x2: capture, organize, review, export.",
-      tool: "For tools: features collapse into one screen; power hides behind progressive disclosure.",
-      game: "For games: features must serve the loop \u2014 anything that pauses play gets demoted.",
-      experimental: "For sandboxes: features are dials, not menus \u2014 everything tunes the live canvas.",
-      free: "For hybrids: features should blur worlds gracefully (a stat that is also a decoration)."
-    }
-
-  },
-  {
-    num: 12, stage: 2, stageName: 'Systems', section: '2A: Scope & Synergy',
-    role: 'End-to-End Journey & State Transition Choreographer',
-    mainTask: 'Map the complete end-to-end user journey from cold page load through primary workflows, edge branches, and peak mastery',
-    supportTask: 'Eliminate dead-ends, redundant clicks, and jarring view jumps across the selected Navigation Style',
-    upstreamInputs: 'Steps 6, 7, 11 + Navigation Style',
-    downstreamTarget: 'Steps 16, 22, 23 (IA, Central State & DOM Skeleton)',
-    creativeStretch: 'Design "Smart Context Carryover" so switching views, tabs, or modes preserves filters, scroll/selection context, and unsaved drafts seamlessly.',
-    insightHarvest: 'Connect Step 6\'s first-5-seconds entry and Step 7\'s core loop with Step 11\'s full feature matrix to verify every user path is <= 2 taps deep.',
-    criticalDeliverables: '1) Complete User Flow Map (Entry -> Primary Loop -> Secondary Tools -> Export/Reset); 2) Navigation & Context-Preservation Rules.',
-    dynamicSignals: ['mode-lens', 'platform-ergonomics'],
-    directive: 'Walk through every screen transition as if you are using the app on a phone on a train and on a 27-inch desktop monitor. Smooth out every single bump.',
-    qualityGate: "Every primary workflow is <= 2 taps deep; no path dead-ends; context survives every view switch.",
-    adaptiveFocus: {
-      app: "For apps: switching views must preserve filters, scroll position, and unsaved drafts.",
-      tool: "For tools: the journey is a loop, not a path \u2014 users live inside one screen.",
-      game: "For games: death/exit flows back into a retry in one action, every time.",
-      experimental: "For sandboxes: navigation IS the canvas \u2014 no journey interruption unless requested.",
-      free: "For hybrids: world-switching must never cost more than one tap."
-    }
-
-  },
-  {
-    num: 13, stage: 2, stageName: 'Systems', section: '2A: Scope & Synergy',
-    role: 'Principal Design & Engineering Trade-Off Resolver',
-    mainTask: 'Identify and resolve the 6 toughest competing tensions (simplicity vs. depth, visual richness vs. 60fps battery, automation vs. manual override, density vs. touch comfort)',
-    supportTask: 'Invent concrete hybrid patterns (progressive disclosure, smart defaults + instant override, GPU-composited effects) that refuse false compromises',
-    upstreamInputs: 'Steps 11–12 + Platform/Motion/Complexity Config',
-    downstreamTarget: 'Steps 15, 21, 34 (Stack, JS Architecture & Surface Materiality)',
-    creativeStretch: 'For each tension, articulate a bold architectural rule that turns the constraint into an elegance multiplier.',
-    insightHarvest: 'Surface any hidden conflicts between Stage 1\'s ambitions and Stage 2\'s scope or mobile ergonomics—and resolve them decisively now.',
-    criticalDeliverables: '1) 6-Row Trade-Off Resolution Ledger (Tension -> Risk -> Winning Hybrid Solution -> Implementation Rule).',
-    dynamicSignals: ['mode-lens', 'platform-ergonomics', 'sensory-motion'],
-    directive: 'Great architecture is defined by how cleanly it resolves tensions. Be explicit and decisive so downstream steps never oscillate.',
-    qualityGate: "6 tensions each resolved with a named hybrid pattern \u2014 no 'it depends' answers.",
-    adaptiveFocus: {
-      app: "For apps: depth-vs-simplicity resolves via progressive disclosure; document the exact trigger.",
-      tool: "For tools: precision-vs-friendly resolves via dual input modes on every control.",
-      game: "For games: juice-vs-battery resolves via a battery/calm toggle honored everywhere.",
-      experimental: "For sandboxes: chaos-vs-control resolves via a randomness dial with saved presets.",
-      free: "For hybrids: utility-vs-play resolves by never letting play damage the utility core."
-    }
-
-  },
-  {
-    num: 14, stage: 2, stageName: 'Systems', section: '2B: Resilience & Stack',
-    role: 'Edge-Case Stress Tester & Chaos Engineer',
-    mainTask: 'Stress-test the entire concept against extreme boundary conditions (0 items, 1,000+ items, 320px narrow screens, rapid double-taps, malformed imports, storage full)',
-    supportTask: 'Define deterministic, non-destructive recovery behaviors and friendly inline warnings for every single stress scenario',
-    upstreamInputs: 'Steps 4, 11, 12, 13',
-    downstreamTarget: 'Steps 27, 28, 30 & Step 41 Audit',
-    creativeStretch: 'Design an automated "Self-Healing State Guard" that sanitizes corrupted or partial saved data on boot without ever throwing a white screen.',
-    insightHarvest: 'Expand Step 4\'s human friction audit into technical boundary cases across data volume, viewport extremes, timing races, and input spam.',
-    criticalDeliverables: '1) 12-Scenario Chaos & Boundary Matrix (Condition -> Potential Breakage -> Exact Guardrail); 2) Long-Text / Overflow / High-Volume Performance Rules.',
-    dynamicSignals: ['mode-lens', 'platform-ergonomics', 'persistence-io'],
-    directive: 'Break the design on paper right now so the final app is unbreakable in the real world.',
-    qualityGate: "12 chaos scenarios each have deterministic recovery; the 1,000-item case has a measured plan.",
-    adaptiveFocus: {
-      app: "For apps: test rename-while-filtered, delete-during-undo, and import-collision cases.",
-      tool: "For tools: test extreme inputs (0, negatives, 9-digit values) with sane clamping.",
-      game: "For games: test tab-away mid-jump, 4am daylight-saving shifts, and 10-minute loops.",
-      experimental: "For sandboxes: test particle counts at 10x with a graceful degradation plan.",
-      free: "For hybrids: test the seam \u2014 quitting one world mid-action must not corrupt the other."
-    }
-
-  },
-  {
-    num: 15, stage: 2, stageName: 'Systems', section: '2B: Resilience & Stack',
-    role: 'Web Platform Capabilities & Add-On Synergy Architect',
-    mainTask: 'Map every selected HTML5, CSS3, JS Architecture pattern, and CDN Library to the exact features and UI moments it powers',
-    supportTask: 'Verify clean dependency initialization, graceful fallbacks, and zero unused bloat (or pure zero-dependency Vanilla perfection)',
-    upstreamInputs: 'Steps 11, 13 + Full Tech Stack & CDN Config',
-    downstreamTarget: 'Steps 21–30 & Steps 48–50',
-    creativeStretch: 'Find creative ways to combine native browser APIs (e.g., <dialog> + :has() + CSS Grid subgrid + Web Audio + PointerEvents) so the app feels native and super-fast.',
-    insightHarvest: 'Audit every selected option in HTML5, CSS3, JS Arch, and JS Libs to ensure 100% of user-selected capabilities are meaningfully utilized.',
-    criticalDeliverables: '1) Capability-to-Feature Wiring Matrix; 2) CDN Library Integration & Fallback Plan (or Pure Vanilla Guarantee); 3) Browser-Safety Notes.',
-    dynamicSignals: ['tech-stack', 'mode-lens'],
-    directive: 'Every selected technical capability must have a clear job in index.html, style.css, or script.js—no decorative buzzwords.',
-    qualityGate: "A wiring matrix maps every selected capability to a concrete feature \u2014 zero decorative checkboxes.",
-    adaptiveFocus: {
-      app: "For apps: File/Blob IO wires to import/export; dialogs to confirmations that truly matter.",
-      tool: "For tools: the Web Worker owns the heavy math; the UI never blocks on calculation.",
-      game: "For games: PointerEvents carry the whole control scheme; audio unlocks on first gesture.",
-      experimental: "For sandboxes: canvas + devicePixelRatio handling gets a dedicated resizing contract.",
-      free: "For hybrids: shared state routes through ONE source of truth across both worlds."
-    }
-
-  },
-  {
-    num: 16, stage: 2, stageName: 'Systems', section: '2B: Resilience & Stack',
-    role: 'Information Architecture & Spatial Hierarchy Designer',
-    mainTask: 'Architect the exact spatial zones (Primary Stage >=65% visual weight, Control/Tool Rail, Secondary Drawers/Modals, Live Status/Telemetry Bar)',
-    supportTask: 'Align every zone strictly with the chosen Interface Layout, Navigation Style, and Responsive Breakpoints (320px -> 768px -> 1440px)',
-    upstreamInputs: 'Steps 10, 12, 15 + Selected Interface Design',
-    downstreamTarget: 'Steps 23, 24, 33 (HTML Landmarks, CSS Grid & Spatial Rhythm)',
-    creativeStretch: 'Design a responsive "Adaptive Reflow" plan so mobile users get effortless thumb-zone access without losing desktop spatial power.',
-    insightHarvest: 'Combine Step 10\'s copy labels with Step 11\'s core-vs-secondary feature split to keep the primary canvas spacious and distraction-free.',
-    criticalDeliverables: '1) Zone Hierarchy & Visual Weight Budget; 2) Mobile-to-Desktop Layout Reflow Blueprint; 3) Modal/Drawer/Popover Inventory.',
-    dynamicSignals: ['visual-system', 'platform-ergonomics'],
-    directive: 'Protect visual calm. Give the primary workspace commanding presence while organizing secondary controls into predictable, zero-overlap zones.',
-    qualityGate: "Zone map with a visual-weight budget; the primary stage holds >= 65% at every breakpoint from 320px up.",
-    adaptiveFocus: {
-      app: "For apps: the list/board is the stage; everything else is a drawer or dialog.",
-      tool: "For tools: input and output compete for space \u2014 decide the winner per breakpoint.",
-      game: "For games: HUD corners get strict budgets; the playfield always wins conflicts.",
-      experimental: "For sandboxes: the canvas IS the app \u2014 UI floats or hides.",
-      free: "For hybrids: each world needs a home zone; the seam between them must be designed, not accidental."
-    }
-
-  },
-  {
-    num: 17, stage: 2, stageName: 'Systems', section: '2B: Resilience & Stack',
-    role: 'Interactive Feedback, Sensory Audio & Micro-Reward Designer',
-    mainTask: 'Specify immediate visual, tactile, and optional Web Audio feedback for every user action (create, edit, filter, drag, error, milestone)',
-    supportTask: 'Design non-blocking toast notifications, inline validation cues, and reversible Undo banners',
-    upstreamInputs: 'Steps 7, 13 + Sensory/Audio Config',
-    downstreamTarget: 'Steps 30, 38, 40 (Web Audio Synth, Micro-Interactions & Living States)',
-    creativeStretch: 'Craft a cohesive "Sensory Signature"—subtle harmonic Web Audio intervals paired with synchronized visual pulses that reward mastery without annoying repetition.',
-    insightHarvest: 'Connect Step 7\'s core loop with Step 8\'s reduced-motion and mute-control requirements so sensory feedback delights everyone safely.',
-    criticalDeliverables: '1) Action-to-Feedback Matrix (Visual + Motion + Audio + ARIA); 2) Non-Blocking Toast & Undo Banner Spec.',
-    dynamicSignals: ['sensory-motion', 'mode-lens'],
-    directive: 'Zero silent dead clicks, zero jarring browser alert()/confirm() popups. Every interaction should feel alive, responsive, and reversible.',
-    qualityGate: "Every action has visual (and where enabled audio + ARIA) feedback; zero silent clicks.",
-    adaptiveFocus: {
-      app: "For apps: saves, deletes, and completions each get distinct, learnable feedback.",
-      tool: "For tools: a subtle recalculation flicker proves liveness without noise.",
-      game: "For games: hit, miss, and graze need three instantly distinguishable feedback signatures.",
-      experimental: "For sandboxes: pointer proximity should always produce some visible response.",
-      free: "For hybrids: feedback voice stays consistent while crossing world boundaries."
-    }
-
-  },
-  {
-    num: 18, stage: 2, stageName: 'Systems', section: '2C: Data & Quality',
-    role: 'Data Model, Versioned Schema & Portability Architect',
-    mainTask: 'Design the complete, normalized, versioned data schema (entities, IDs, timestamps, settings, derived/computed fields)',
-    supportTask: 'Specify serialization, JSON/CSV/PNG export schemas, import validation/sanitization, and automatic schema migration safety',
-    upstreamInputs: 'Steps 9, 14, 15 + Data Persistence Config',
-    downstreamTarget: 'Steps 22, 28, 46 (Central State & Storage Layer)',
-    creativeStretch: 'Include a lightweight `schemaVersion` + `migrateState()` design and deterministic sample-data generator so the app can evolve cleanly without breaking saved user data.',
-    insightHarvest: 'Verify every feature from Step 11 and every stress case from Step 14 is cleanly represented in the data model without redundant or conflicting fields.',
-    criticalDeliverables: '1) Complete State & Entity Schema (with field types & defaults); 2) Derived/Computed Selectors list; 3) Export/Import & Migration Rules.',
-    dynamicSignals: ['persistence-io', 'mode-lens'],
-    directive: 'A clean data model makes the entire JavaScript layer effortless. Design it so state is single-source-of-truth, serializable, and bug-resistant.',
-    qualityGate: "The schema is fully normalized, versioned, and serializable \u2014 no feature lacks a field.",
-    adaptiveFocus: {
-      app: "For apps: entities get createdAt/updatedAt; ordering survives serialization.",
-      tool: "For tools: formulas are data too \u2014 presets must serialize inputs plus settings.",
-      game: "For games: run state vs persistent state are explicitly separated.",
-      experimental: "For sandboxes: the seed IS the save \u2014 tiny, deterministic, re-loadable.",
-      free: "For hybrids: one schema version across both worlds; migrations never drop the other world's data."
-    }
-
-  },
-  {
-    num: 19, stage: 2, stageName: 'Systems', section: '2C: Quality & Standards',
-    role: 'Quality Benchmarks & Experience Verification Lead',
-    mainTask: 'Establish measurable engineering & UX excellence targets (instant FCP, zero console errors, 60–120fps interaction, zero horizontal overflow at 320px, WCAG AA+)',
-    supportTask: 'Create a concrete Pre-Ship Acceptance Test Matrix covering every core workflow, edge case, persistence reload, and visual polish detail',
-    upstreamInputs: 'Steps 11–18 + Motion/A11y/Platform Config',
-    downstreamTarget: 'Steps 41, 47–50 (Audits & Final Code)',
-    creativeStretch: 'Include domain-specific "Delight & Accuracy" acceptance tests (e.g., physics stability, math precision, undo/redo parity, or keyboard-only full walkthrough).',
-    insightHarvest: 'Turn all promises made across Stage 1 and Stage 2 into objective, testable pass/fail criteria.',
-    criticalDeliverables: '1) Measurable Performance, A11y & Layout Targets; 2) 10-Point Functional Acceptance Checklist.',
-    dynamicSignals: ['platform-ergonomics', 'sensory-motion'],
-    directive: 'Define "studio-grade" in concrete, verifiable terms so Steps 21–50 never cut corners.',
-    qualityGate: "Numeric targets: FCP, interaction latency, error budget, contrast floor, plus a 10-point pass/fail checklist.",
-    adaptiveFocus: {
-      app: "For apps: add list-operations-per-second and save-latency targets.",
-      tool: "For tools: recalculation must feel instant (<50ms) even at maximum input size.",
-      game: "For games: set a frame budget per entity count and input-to-photon latency < 50ms.",
-      experimental: "For sandboxes: set an fps floor at max particle count with a visible counter to prove it.",
-      free: "For hybrids: set a world-switch latency budget < 200ms."
-    }
-
-  },
-  {
-    num: 20, stage: 2, stageName: 'Systems', section: '2C: Data & Quality',
-    role: 'Master Systems Synthesizer & Architectural Lock',
-    mainTask: 'Consolidate Stage 1 & Stage 2 into a crystal-clear Master Architectural Charter uniting UX, Data, Visual Direction, and Tech Stack',
-    supportTask: 'Highlight the top 5 compounding insights discovered across Steps 1–19 and lock non-negotiable cross-file invariants',
-    upstreamInputs: 'All Stage 1 & Stage 2 Decisions (Steps 1–19)',
-    downstreamTarget: 'Stage 3 Blueprinting (Steps 21–30)',
-    creativeStretch: 'Perform a ruthless "Weak-Spot Upgrade": spot the single weakest part of the plan so far and elevate it before entering Blueprinting.',
-    insightHarvest: 'Distill Steps 1–19 into an executive architectural brief so Stage 3 engineers can blueprint every file with zero ambiguity.',
-    criticalDeliverables: '1) Top-5 Compounding Insights Summary; 2) Non-Negotiable Architectural Invariants; 3) Weak-Spot Upgrade decision; 4) Stage 3 Handoff Priorities.',
-    dynamicSignals: ['mode-lens', 'visual-system', 'tech-stack', 'constraints-anti'],
-    directive: 'Bridge strategy and engineering cleanly. After Step 20, every blueprint step should know the exact vision, constraints, and invariants.',
-    qualityGate: "A one-page brief a stranger could build from; 5 invariants that are non-negotiable and testable.",
-    adaptiveFocus: {
-      app: "For apps: the invariants must include 'no data loss, ever'.",
-      tool: "For tools: the invariants must include 'output is always honest and precise'.",
-      game: "For games: the invariants must include 'controls are never unfair'.",
-      experimental: "For sandboxes: the invariants must include 'the canvas never freezes unresponsive'.",
-      free: "For hybrids: the invariants must include 'worlds never corrupt each other'."
-    }
-
-  },
-
-  // STAGE 3: BLUEPRINTING & TECHNICAL CONTRACTS (Steps 21–30)
-  {
-    num: 21, stage: 3, stageName: 'Blueprint', section: '3A: JS & State',
-    role: 'JavaScript Module & Execution Architecture Engineer',
-    mainTask: 'Blueprint the complete top-to-bottom architecture of script.js (IIFE/module scope, constants, config, state, pure domain engine, storage, audio/canvas, DOM renderers, delegated events, init)',
-    supportTask: 'Weave every selected JS Architecture pattern (Central State, Delegation, FSM, Delta-Time RAF, Web Worker, Undo Stack, Web Audio, PointerEvents) into clean, cohesive sections',
-    upstreamInputs: 'Steps 15, 18, 20 + JS Architecture & CDN Libs Config',
-    downstreamTarget: 'Steps 22, 26–30, 46, 50 (script.js)',
-    creativeStretch: 'Separate pure domain/math/game logic cleanly from DOM rendering so state transitions are deterministic, testable, and bug-free.',
-    insightHarvest: 'Use Step 13\'s trade-off resolutions and Step 15\'s tech wiring to ensure zero global pollution and clean initialization order.',
-    criticalDeliverables: '1) Exact script.js Section-by-Section Outline; 2) Function Inventory with Signatures & Responsibilities; 3) Boot/Init Sequence.',
-    dynamicSignals: ['tech-stack', 'mode-lens'],
-    directive: 'Architect script.js like a senior principal engineer—clean, modular, readable, zero spaghetti callbacks, and zero global variable leaks.',
-    qualityGate: "A section outline plus function inventory with signatures; zero global leakage; boot order explicit.",
-    adaptiveFocus: {
-      app: "For apps: separate renderer functions per view, all sharing one state source.",
-      tool: "For tools: a pure calculation module (testable) fully separated from the DOM.",
-      game: "For games: fixed update/render split with clamped dt from line one.",
-      experimental: "For sandboxes: the simulation loop separated from the render loop.",
-      free: "For hybrids: world modules behind one shared event bus."
-    }
-
-  },
-  {
-    num: 22, stage: 3, stageName: 'Blueprint', section: '3A: JS & State',
-    role: 'Central State Store & Finite State Machine Architect',
-    mainTask: 'Specify every property of the central `state` object, derived selectors, and the strict unidirectional Action -> Mutate -> Persist -> Render cycle',
-    supportTask: 'Define an explicit Finite State Machine (FSM) for app/game modes (e.g., idle, active, paused, editing, modal, error) with legal transitions only',
-    upstreamInputs: 'Steps 12, 18, 21',
-    downstreamTarget: 'Steps 26, 27, 46, 50 (script.js)',
-    creativeStretch: 'Design a lightweight Undo/Redo command or snapshot stack (if applicable) and reactive UI-sync hooks so counters, badges, and views never desynchronize.',
-    insightHarvest: 'Cross-check Step 18\'s data schema and Step 14\'s edge cases to guarantee impossible states (e.g., double-submitting, editing deleted items) are structurally blocked.',
-    criticalDeliverables: '1) Exact Initial State Object Spec; 2) FSM State & Transition Table; 3) Action Dispatchers & Derived Selector Functions.',
-    dynamicSignals: ['mode-lens', 'tech-stack', 'persistence-io'],
-    directive: 'Make the DOM a pure, predictable projection of `state`. Eliminate scattered state flags stored only in CSS classes or DOM text.',
-    qualityGate: "The initial state object is written out literally; the FSM table contains no impossible transitions.",
-    adaptiveFocus: {
-      app: "For apps: item CRUD states (resting, editing, confirming-delete) are explicit.",
-      tool: "For tools: dirty/clean output states plus preset-load transitions.",
-      game: "For games: boot -> title -> playing -> paused -> gameover -> (restart|menu) only.",
-      experimental: "For sandboxes: idle/active/recording modes where applicable.",
-      free: "For hybrids: per-world substates nested under one root mode."
-    }
-
-  },
-  {
-    num: 23, stage: 3, stageName: 'Blueprint', section: '3B: HTML5 & CSS3',
-    role: 'Semantic HTML5 & Accessibility DOM Architect',
-    mainTask: 'Blueprint the complete index.html semantic landmark tree (<header>, <nav>, <main>, <aside>, <footer>, <dialog>, <template>, <canvas>, inline <svg>) and exact CDN script/link order',
-    supportTask: 'Embed ARIA roles, aria-live polite/assertive regions, accessible labels, keyboard tabindex order, and mobile `viewport-fit=cover` meta tags',
-    upstreamInputs: 'Steps 8, 10, 16, 20 + HTML5 & CDN Libs Config',
-    downstreamTarget: 'Steps 24, 42, 48 (index.html)',
-    creativeStretch: 'Use native HTML5 superpowers (<dialog>, <template>, semantic form constraints, <datalist>/popover where appropriate) to eliminate fragile JS boilerplate.',
-    insightHarvest: 'Incorporate Step 10\'s finalized microcopy and Step 16\'s spatial zones directly into the HTML landmark blueprint.',
-    criticalDeliverables: '1) Complete Indented DOM Tree with exact `id` and `data-action` attributes; 2) `<template>` & `<dialog>` Blueprints; 3) Head Meta & CDN Load Order.',
-    dynamicSignals: ['tech-stack', 'platform-ergonomics', 'visual-system'],
-    directive: 'Design clean, semantic HTML5 that screen readers love and CSS3/JS can target with surgical precision.',
-    qualityGate: "An indentation tree with every id listed; landmarks valid; heading order sane.",
-    adaptiveFocus: {
-      app: "For apps: list containers land in <main>; toolbars in header/nav regions.",
-      tool: "For tools: inputs grouped in a form with labels \u2014 every single control labelled.",
-      game: "For games: the canvas gets role + aria-label; HUD elements stay in DOM order.",
-      experimental: "For sandboxes: the canvas element gets a documented fallback content area.",
-      free: "For hybrids: each world is a landmarked region, not a div soup."
-    }
-
-  },
-  {
-    num: 24, stage: 3, stageName: 'Blueprint', section: '3B: HTML5 & CSS3',
-    role: 'CSS3 Layout Engine & Responsive Geometry Architect',
-    mainTask: 'Blueprint style.css architecture (@layer cascade order, :root design tokens, CSS Grid/Subgrid, Flexbox, @container queries, :has() parent selectors)',
-    supportTask: 'Define safe-area-inset padding, fluid clamp() sizing, responsive breakpoints, and explicit state classes (.is-active, .is-hidden, .is-loading, .is-error)',
-    upstreamInputs: 'Steps 16, 23 + CSS3 & Visual Layout Config',
-    downstreamTarget: 'Steps 31–38, 43, 49 (style.css)',
-    creativeStretch: 'Leverage modern CSS (:has(), @container, subgrid, logical properties) so components adapt intelligently to their container width without brittle media-query hacks.',
-    insightHarvest: 'Align every layout grid track and state class directly with Step 23\'s DOM tree and Step 14\'s 320px–4K overflow stress tests.',
-    criticalDeliverables: '1) @layer & Stylesheet Section Map; 2) Responsive Grid/Subgrid & @container Blueprint; 3) Canonical State Classes & Overflow-Zero Rules.',
-    dynamicSignals: ['visual-system', 'tech-stack', 'platform-ergonomics'],
-    directive: 'Engineer rock-solid layout geometry first—zero horizontal scrollbars, zero clipped modals, zero overlapping HUD badges at any screen size.',
-    qualityGate: "@layer order fixed; token names locked; the state class list frozen.",
-    adaptiveFocus: {
-      app: "For apps: list and board layout classes are named by role, not position.",
-      tool: "For tools: numeric outputs get tabular-nums plus fixed-width token classes.",
-      game: "For games: HUD positioning uses logical properties; safe-area padding baked in.",
-      experimental: "For sandboxes: the canvas fills the viewport under a dvh + no-scroll contract.",
-      free: "For hybrids: one shared token layer plus a per-world theme layer."
-    }
-
-  },
-  {
-    num: 25, stage: 3, stageName: 'Blueprint', section: '3C: Input & Engine',
-    role: 'Unified Pointer, Touch & Keyboard Input Engineer',
-    mainTask: 'Design unified PointerEvents (pointerdown/move/up/cancel), `touch-action` protections, and >=44px mobile thumb controls',
-    supportTask: 'Architect complete keyboard navigation, arrow-key/tab flows, Escape dismissal, and smart shortcut guards (ignoring hotkeys while typing in inputs/textareas)',
-    upstreamInputs: 'Steps 8, 21, 23 + Platform & Mode Config',
-    downstreamTarget: 'Steps 26, 44, 50 (Input Handlers)',
-    creativeStretch: 'Add tactile drag/swipe/long-press or multi-key responsiveness tailored to the app (e.g., smooth pointer capture on sliders/canvas, instant Escape/Enter ergonomics).',
-    insightHarvest: 'Ensure Step 8\'s accessibility standards and Step 2\'s one-handed mobile posture work harmoniously with Step 23\'s controls.',
-    criticalDeliverables: '1) Pointer & Touch Gesture Spec (with `touch-action` rules); 2) Complete Keyboard Shortcut & Input-Guard Table; 3) Focus Management Rules.',
-    dynamicSignals: ['platform-ergonomics', 'mode-lens', 'tech-stack'],
-    directive: 'Make mouse, touch, trackpad, and keyboard feel equally first-class—never trap focus or hijack typing.',
-    qualityGate: "Every gesture has keyboard parity or a documented exclusion; Escape/Enter behavior specified per screen.",
-    adaptiveFocus: {
-      app: "For apps: Enter submits the capture bar; Escape cancels edit-in-place.",
-      tool: "For tools: arrow keys nudge; shift+arrow jumps; typing is never hijacked.",
-      game: "For games: the pause key is sacred; all key handling de-duplicates repeats.",
-      experimental: "For sandboxes: pointer capture during drag, release-on-up, cancel-on-leave.",
-      free: "For hybrids: input modes switch cleanly along with the active world."
-    }
-
-  },
-  {
-    num: 26, stage: 3, stageName: 'Blueprint', section: '3C: Input & Engine',
-    role: 'Event Delegation & Lifecycle Hygiene Architect',
-    mainTask: 'Map every interactive element in Step 23 to clean parent-container event delegation via `data-action`, `data-id`, and `closest()`',
-    supportTask: 'Design clean listener attachment, debounced/throttled input handlers, and zero-leak lifecycle cleanup on re-renders or resets',
-    upstreamInputs: 'Steps 21, 22, 23, 25',
-    downstreamTarget: 'Steps 42, 46, 50 (script.js)',
-    creativeStretch: 'Design a clean `ACTION_HANDLERS` dispatch map keyed by `data-action` so adding or auditing interactions is crystal clear and O(1).',
-    insightHarvest: 'Verify every button, filter pill, modal trigger, and dynamic card row from Step 23 has a matching delegated action handler.',
-    criticalDeliverables: '1) Complete `data-action` Dispatch Map; 2) Debounce/Throttle Timing Rules; 3) Listener Lifecycle & Anti-Leak Checklist.',
-    dynamicSignals: ['tech-stack', 'mode-lens'],
-    directive: 'Zero inline `onclick` attributes, zero duplicate listeners attached inside render loops.',
-    qualityGate: "One dispatch map; every data-action has a handler; zero listeners attached inside render loops.",
-    adaptiveFocus: {
-      app: "For apps: list item actions (edit/done/delete) share one delegated listener.",
-      tool: "For tools: input change events debounced at the container level.",
-      game: "For games: keydown handled once; the loop reads a keys-set, not handlers.",
-      experimental: "For sandboxes: pointer events attach to the canvas element, never per-particle.",
-      free: "For hybrids: the event bus routes cross-world messages."
-    }
-
-  },
-  {
-    num: 27, stage: 3, stageName: 'Blueprint', section: '3C: Input & Engine',
-    role: 'High-Speed DOM Rendering & Security Engineer',
-    mainTask: 'Specify `<template>` cloning, `DocumentFragment` batching, keyed/targeted partial updates, and strict `textContent`-based XSS safety',
-    supportTask: 'Eliminate layout thrashing (batch DOM reads before writes) and preserve active input focus/scroll positions during live updates',
-    upstreamInputs: 'Steps 14, 22, 23',
-    downstreamTarget: 'Steps 46, 50 (script.js)',
-    creativeStretch: 'Design surgical sub-view renderers (e.g., updating live counters/timers separately from heavy lists/canvases) so typing or dragging stays locked at 60–120fps.',
-    insightHarvest: 'Address Step 14\'s 1,000+ item stress test directly with batched rendering and zero `innerHTML` injection of user strings.',
-    criticalDeliverables: '1) Renderer Pipeline & Granular Update Map; 2) XSS-Safe DOM Construction Rules; 3) Focus & Scroll Preservation Strategy.',
-    dynamicSignals: ['tech-stack', 'mode-lens'],
-    directive: 'Fast, safe, flicker-free rendering—user input must never lose focus or stutter even during rapid live updates.',
-    qualityGate: "Batched reads/writes; user text only ever via textContent; focus survives re-renders.",
-    adaptiveFocus: {
-      app: "For apps: list re-renders preserve the focused row and scroll anchor.",
-      tool: "For tools: output updates swap values, not whole DOM trees.",
-      game: "For games: DOM HUD updates are throttled; the canvas carries the action.",
-      experimental: "For sandboxes: zero DOM churn inside the RAF loop.",
-      free: "For hybrids: only the active world re-renders."
-    }
-
-  },
-  {
-    num: 28, stage: 3, stageName: 'Blueprint', section: '3C: Input & Engine',
-    role: 'Storage Resilience, Validation & File I/O Engineer',
-    mainTask: 'Architect try/catch `localStorage`/IndexedDB wrappers, in-memory fallbacks, quota-exceeded handling, and versioned schema validation',
-    supportTask: 'Specify Blob file downloads, FileReader/drag-drop import parsing with strict sanitization, and Clipboard API copy with visual confirmation',
-    upstreamInputs: 'Steps 9, 14, 18',
-    downstreamTarget: 'Steps 46, 50 (script.js)',
-    creativeStretch: 'Add debounced auto-save with an unobtrusive "Saved" micro-indicator and safe JSON/CSV export that works cleanly even offline.',
-    insightHarvest: 'Implement Step 9\'s privacy/portability promise and Step 14\'s corrupt-data chaos test in concrete helper functions.',
-    criticalDeliverables: '1) Storage Adapter & In-Memory Fallback Spec; 2) Import Sanitizer & Schema Validator Logic; 3) Export/Clipboard Pipeline.',
-    dynamicSignals: ['persistence-io', 'tech-stack'],
-    directive: 'Guarantee the app boots and saves reliably in every browser mode—including strict private browsing or restricted iframes.',
-    qualityGate: "Try/catch wrappers everywhere; the private-mode fallback is tested; schema validation runs on load.",
-    adaptiveFocus: {
-      app: "For apps: debounced save plus a 'restore draft?' recovery path.",
-      tool: "For tools: inputs auto-saved as drafts; crash-safe.",
-      game: "For games: high-score writes are atomic and version-checked.",
-      experimental: "For sandboxes: the preset file format is small, human-readable, and future-proof.",
-      free: "For hybrids: the full-creation export/import round-trips perfectly."
-    }
-
-  },
-  {
-    num: 29, stage: 3, stageName: 'Blueprint', section: '3C: Input & Engine',
-    role: 'Simulation Loop, Timing & Clean Reset Architect',
-    mainTask: 'Architect clamped delta-time (`dt`) `requestAnimationFrame` loops, timer accuracy (date-delta), or Web Worker offloading for heavy computation',
-    supportTask: 'Design a deterministic `resetAll()` / `pause()` / `resume()` lifecycle that cancels active RAFs, intervals, audio nodes, and timers cleanly',
-    upstreamInputs: 'Steps 14, 21, 22 + JS Arch & Motion Config',
-    downstreamTarget: 'Steps 46, 50 (script.js)',
-    creativeStretch: 'Handle `visibilitychange` (tab switching / phone lock) gracefully by clamping `dt` and auto-pausing active timers or games so nothing teleports or breaks.',
-    insightHarvest: 'Ensure Step 19\'s 60–120fps benchmark holds across both 60Hz laptops and 120Hz phones without speed drift.',
-    criticalDeliverables: '1) Timing / RAF / Worker Loop Architecture; 2) Tab-Visibility Pause/Clamp Spec; 3) Deterministic Cleanup & Reset Contract.',
-    dynamicSignals: ['tech-stack', 'sensory-motion', 'mode-lens'],
-    directive: 'Zero runaway intervals, zero refresh-rate speed bugs, zero ghost animations after restart.',
-    qualityGate: "dt clamped; visibilitychange pauses everything; timers cancel cleanly on reset.",
-    adaptiveFocus: {
-      app: "For apps: relative dates ('2m ago') update via one interval, not many.",
-      tool: "For tools: instant recalculation \u2014 no timing needed beyond the debounce.",
-      game: "For games: fixed timestep with interpolation, or a documented variable-step choice.",
-      experimental: "For sandboxes: the simulation pauses with the tab; time-skip clamped on resume.",
-      free: "For hybrids: one shared clock keeps the worlds in sync."
-    }
-
-  },
-  {
-    num: 30, stage: 3, stageName: 'Blueprint', section: '3C: Input & Engine',
-    role: 'Procedural Web Audio & Fault-Tolerant Boundary Engineer',
-    mainTask: 'Design zero-asset Web Audio API synthesizer patches (oscillators, gain envelopes, filters) unlocked on first user gesture with a persisted Mute toggle',
-    supportTask: 'Architect top-level error boundaries, graceful `try/catch` guards around external APIs/CDNs, and accessible toast feedback',
-    upstreamInputs: 'Steps 15, 17, 19 + Sensory/Audio Config',
-    downstreamTarget: 'Steps 45, 50 (script.js)',
-    creativeStretch: 'Craft 4–6 distinct, pleasant procedural sound cues (soft UI tick, warm success chord, subtle warning thud, celebratory arpeggio) tuned to match the app\'s mood.',
-    insightHarvest: 'Honor Step 17\'s sensory design and Step 15\'s CDN fallback rules so audio and errors are always polished and never intrusive.',
-    criticalDeliverables: '1) Web Audio Synth Patch Table (Freq, Waveform, Envelope, Gain); 2) Gesture-Unlock & Mute Persistence Spec; 3) Global Error Boundary & Toast API.',
-    dynamicSignals: ['sensory-motion', 'tech-stack'],
-    directive: 'Sound should feel crisp, subtle, and musical—never harsh or noisy—and errors should recover gracefully with helpful user guidance.',
-    qualityGate: "A synth patch table is complete; unlock-on-gesture; a global error boundary catches and reports humanely.",
-    adaptiveFocus: {
-      app: "For apps: 3 cues minimum \u2014 success, delete (soft), and error (gentle).",
-      tool: "For tools: one subtle 'copied' tick is plenty; never surprise the user.",
-      game: "For games: hit/graze/pickup/level-up are each audibly distinct within 4 notes.",
-      experimental: "For sandboxes: audio-reactive mode needs a mute that also detaches visuals from audio.",
-      free: "For hybrids: audio identity stays consistent across world switches."
-    }
-
-  },
-
-  // STAGE 4: VISUAL CRAFT, LIGHTING & MOTION SYSTEM (Steps 31–40)
-  {
-    num: 31, stage: 4, stageName: 'Visual Craft', section: '4A: Color & Type',
-    role: 'Color Architecture & Semantic Token Director',
-    mainTask: 'Build the complete `:root` color token system (60% canvas background, 30% layered surfaces, 10% focal accent + semantic success/warn/danger/info states)',
-    supportTask: 'Harmonicize the chosen Design Style, Color Mood, and Lighting Style—and support crisp Light/Dark theme switching if selected',
-    upstreamInputs: 'Steps 5, 24 + Design Style, Color Mood & Lighting Config',
-    downstreamTarget: 'Steps 34–36, 43, 49 (style.css)',
-    creativeStretch: 'Use `oklch()` (with clean hex fallbacks if needed) and subtle surface-tint stepping so dark modes feel rich and atmospheric rather than muddy gray.',
-    insightHarvest: 'Make sure Step 16\'s primary workspace commands immediate attention through intentional color hierarchy.',
-    criticalDeliverables: '1) Complete `:root` Color Token Table; 2) Surface Elevation Color Steps; 3) Semantic Status & Focus Ring Tokens.',
-    dynamicSignals: ['visual-system', 'tech-stack'],
-    directive: 'Every color token must have a clear semantic role. Keep the palette disciplined, harmonious, and unmistakable.',
-    qualityGate: "The token table is complete with semantic names; dark-mode steps are tested adjacent, not just isolated.",
-    adaptiveFocus: {
-      app: "For apps: status colors (done/late/warn) must be label-redundant, not color-only.",
-      tool: "For tools: input validity shown by color AND icon AND message.",
-      game: "For games: enemy/friendly/pickup colors hold under color-blind simulation.",
-      experimental: "For sandboxes: palette tokens are driven by the palette engine when selected.",
-      free: "For hybrids: both worlds share one accent to stay cohesive."
-    }
-
-  },
-  {
-    num: 32, stage: 4, stageName: 'Visual Craft', section: '4A: Color & Type',
-    role: 'Typography Scale, Optical Rhythm & Readability Director',
-    mainTask: 'Define font-family stacks, fluid `clamp()` type scale (display, h1, h2, body, small, micro-label), weights, and optical line-heights',
-    supportTask: 'Enforce `font-variant-numeric: tabular-nums` on all counters/timers/metrics and crisp letter-spacing on uppercase labels',
-    upstreamInputs: 'Steps 10, 31 + Typography Style & CSS3 Config',
-    downstreamTarget: 'Steps 33, 43, 49 (style.css)',
-    creativeStretch: 'Pair expressive display rhythm with ultra-legible UI text so scanning numbers, statuses, and headings feels effortless.',
-    insightHarvest: 'Check Step 10\'s copy lengths and Step 14\'s long-text stress test to set `line-clamp`, `overflow-wrap`, and `min-width: 0` rules.',
-    criticalDeliverables: '1) Fluid `clamp()` Type Scale Table; 2) Font Stack & Numeric Formatting Rules; 3) Truncation & Wrapping Guardrails.',
-    dynamicSignals: ['visual-system', 'tech-stack'],
-    directive: 'Typography carries 80% of UI clarity. Eliminate jittering numbers, cramped line heights, and unreadable micro-text.',
-    qualityGate: "The scale is fluid via clamp(); tabular-nums on all metrics; nothing readable below 12px.",
-    adaptiveFocus: {
-      app: "For apps: item titles truncate gracefully; long content line-clamps with a hint.",
-      tool: "For tools: numbers get guaranteed digit width \u2014 never jitter while dragging.",
-      game: "For games: HUD numerals glance-readable at full gameplay speed.",
-      experimental: "For sandboxes: minimal type \u2014 the art speaks, not the words.",
-      free: "For hybrids: one display face for play, one workhorse for utility."
-    }
-
-  },
-  {
-    num: 33, stage: 4, stageName: 'Visual Craft', section: '4A: Color & Type',
-    role: 'Spatial Rhythm, Breathing Room & Density Director',
-    mainTask: 'Establish a strict 4px/8px spacing scale (`--space-1` to `--space-12`), card internal padding, section gaps, and max-width reading/stage measures',
-    supportTask: 'Balance desktop breathing room with compact, thumb-friendly mobile spacing so nothing feels cramped or wasted',
-    upstreamInputs: 'Steps 16, 24, 32 + Interface Design Config',
-    downstreamTarget: 'Steps 43, 49 (style.css)',
-    creativeStretch: 'Use deliberate whitespace contrast (generous outer margins vs. tight inner element grouping) to make relationships obvious without extra divider lines.',
-    insightHarvest: 'Align spacing tokens with Step 8\'s >=44px touch target requirement and Step 16\'s spatial hierarchy.',
-    criticalDeliverables: '1) Spacing Token Scale; 2) Component Padding & Gap Matrix; 3) Responsive Density Adjustments (Mobile vs. Desktop).',
-    dynamicSignals: ['visual-system', 'platform-ergonomics'],
-    directive: 'Great spacing makes an interface feel twice as expensive. Let elements breathe.',
-    qualityGate: "4/8px scale only; density consistent across every breakpoint.",
-    adaptiveFocus: {
-      app: "For apps: card internal spacing equals or exceeds the card gap (grouping logic).",
-      tool: "For tools: tight inputs, generous output \u2014 space signals importance.",
-      game: "For games: HUD spacing survives safe-area insets on notched phones.",
-      experimental: "For sandboxes: zero chrome spacing \u2014 all space belongs to the canvas.",
-      free: "For hybrids: spacing shifts subtly to signal world changes."
-    }
-
-  },
-  {
-    num: 34, stage: 4, stageName: 'Visual Craft', section: '4B: Surface & Light',
-    role: 'Surface Materiality & Tactile Finish Artist',
-    mainTask: 'Translate the chosen Design Style and Element Style into concrete CSS surface treatments (frosted glass blur, razor-thin hairlines, crisp editorial paper, neubrutal ink borders, or soft clay)',
-    supportTask: 'Optimize blur/filter layers so mobile GPUs sustain 60fps scrolling without frame drops',
-    upstreamInputs: 'Steps 13, 31 + Design Style & Element Style Config',
-    downstreamTarget: 'Steps 35, 43, 49 (style.css)',
-    creativeStretch: 'Layer subtle CSS gradients or micro-noise/grid textures tastefully so backgrounds feel crafted and tactile rather than flat.',
-    insightHarvest: 'Honor Step 13\'s performance trade-off rules while delivering maximum visual personality for the chosen style.',
-    criticalDeliverables: '1) Surface Materiality CSS Spec (Cards, Panels, Inputs, Modals, Badges); 2) GPU-Safe Backdrop & Border Rules.',
-    dynamicSignals: ['visual-system', 'sensory-motion'],
-    directive: 'Give the interface a unmistakable physical materiality that matches the user\'s chosen Design Style.',
-    qualityGate: "One materiality spec covers cards, inputs, modals, and toasts \u2014 no orphan styles.",
-    adaptiveFocus: {
-      app: "For apps: surface elevation shows item state (default/hover/dragging/done).",
-      tool: "For tools: input vs output surfaces contrast enough to map mentally.",
-      game: "For games: panels never compete with the playfield's brightness.",
-      experimental: "For sandboxes: UI surfaces fade toward transparency near the canvas.",
-      free: "For hybrids: materiality can mark world identity (utility = solid, play = glassy)."
-    }
-
-  },
-  {
-    num: 35, stage: 4, stageName: 'Visual Craft', section: '4B: Surface & Light',
-    role: 'Lighting Physics, Elevation & Nested Radius Engineer',
-    mainTask: 'Translate the chosen Lighting Style into exact multi-layer `box-shadow` stacks, top specular inset highlights, ambient radial glows, or neon blooms',
-    supportTask: 'Compute mathematically nested `border-radius` values (`outerRadius = innerRadius + padding`) across all cards, buttons, and inputs',
-    upstreamInputs: 'Steps 31, 34 + Lighting Style & Element Style Config',
-    downstreamTarget: 'Steps 38, 43, 49 (style.css)',
-    creativeStretch: 'Create a 4-tier Elevation System (Base Canvas, Resting Card, Elevated Popover/Modal, Active/Hover Lift) driven by coherent directional lighting.',
-    insightHarvest: 'Ensure lighting cues reinforce interactive hierarchy (Step 16) rather than glowing randomly everywhere.',
-    criticalDeliverables: '1) Exact CSS Shadow & Specular Rim Tokens; 2) Nested Border-Radius Formula & Tokens; 3) Ambient Glow Positioning Rules.',
-    dynamicSignals: ['visual-system'],
-    directive: 'Consistent lighting physics separates amateur CSS from studio-grade visual craft.',
-    qualityGate: "A 4-tier elevation system written as token stacks; the radius nesting formula applied everywhere.",
-    adaptiveFocus: {
-      app: "For apps: dialogs get the highest tier plus the strongest shadow \u2014 hierarchy is light.",
-      tool: "For tools: elevation reserved for overlays; the workspace stays flat and fast.",
-      game: "For games: one glow budget per screen \u2014 maximum one glowing element at a time.",
-      experimental: "For sandboxes: lighting lives mostly IN the canvas, not on the chrome.",
-      free: "For hybrids: lighting consistency across the seam."
-    }
-
-  },
-  {
-    num: 36, stage: 4, stageName: 'Visual Craft', section: '4B: Surface & Light',
-    role: 'Visual Contrast Auditor & Universal Clarity Inspector',
-    mainTask: 'Audit every foreground/background pair (normal text >=4.5:1, large text/icons/borders >=3:1) across resting, hover, active, disabled, and error states',
-    supportTask: 'Verify every color-coded status or chart/game element also carries a distinct icon, pattern, or text label for color-vision accessibility',
-    upstreamInputs: 'Steps 8, 31, 34, 35',
-    downstreamTarget: 'Steps 43, 48–50',
-    creativeStretch: 'Spot and fix subtle "low-contrast traps" (e.g., muted placeholder text, translucent glass over bright accents, or thin neon text on dark surfaces).',
-    insightHarvest: 'Cross-check Step 31\'s palette and Step 34\'s glass/blur surfaces against Step 8\'s WCAG standards.',
-    criticalDeliverables: '1) Foreground-Background Contrast Verification Table; 2) Non-Color Redundant Cue Checklist; 3) Adjusted Token Fixes if needed.',
-    dynamicSignals: ['visual-system', 'platform-ergonomics'],
-    directive: 'Beauty never comes at the expense of readability. Fix every low-contrast pair right here.',
-    qualityGate: "Every foreground/background pair is computed at >= AA (4.5 normal, 3.0 large) in every state.",
-    adaptiveFocus: {
-      app: "For apps: audit placeholder, disabled, and muted-metadata text specifically.",
-      tool: "For tools: results must stay readable in bright daylight.",
-      game: "For games: audit HUD vs playfield contrast during explosions and shake.",
-      experimental: "For sandboxes: text-over-canvas needs a guaranteed scrim or badge background.",
-      free: "For hybrids: audit both worlds' worst-case backgrounds."
-    }
-
-  },
-  {
-    num: 37, stage: 4, stageName: 'Visual Craft', section: '4C: Motion & Craft',
-    role: 'Motion Choreography & Reduced-Motion Director',
-    mainTask: 'Define easing curves (`cubic-bezier`), View Transitions / panel entrances, staggered reveals, and strictly GPU-composited (`transform`, `opacity`) animations',
-    supportTask: 'Specify comprehensive `@media (prefers-reduced-motion: reduce)` overrides that preserve instant clarity without disorienting motion',
-    upstreamInputs: 'Steps 17, 24 + A11y/Motion & CSS3 Config',
-    downstreamTarget: 'Steps 38, 43, 49 (style.css)',
-    creativeStretch: 'Choreograph one signature transition (e.g., smooth card morph, springy drawer slide, or crisp stage reveal) that makes navigating feel physical and fluid.',
-    insightHarvest: 'Align animation durations (120ms–260ms snappy UI vs. fluid canvas) with Step 7\'s rapid core loop so motion never slows down power users.',
-    criticalDeliverables: '1) Motion Timing & Easing Tokens; 2) Keyframe & Transition Inventory; 3) Complete `prefers-reduced-motion` Fallback Rules.',
-    dynamicSignals: ['sensory-motion', 'tech-stack'],
-    directive: 'Motion should guide the eye and feel crisp—never sluggish, never animating layout-thrashing properties like width/top/left.',
-    qualityGate: "All motion is transform/opacity only; reduced-motion fallbacks exist for every animation.",
-    adaptiveFocus: {
-      app: "For apps: view transitions run 180-240ms and never block the next click.",
-      tool: "For tools: number updates tween under 150ms or not at all.",
-      game: "For games: juice animations are cancelable by the next input \u2014 input beats animation.",
-      experimental: "For sandboxes: the simulation is not UI animation \u2014 keep it running under reduced-motion, only tone down UI transitions.",
-      free: "For hybrids: the world-switch transition is THE signature move \u2014 perfect it."
-    }
-
-  },
-  {
-    num: 38, stage: 4, stageName: 'Visual Craft', section: '4C: Motion & Craft',
-    role: 'Tactile Micro-Interactions & Control Craft Specialist',
-    mainTask: 'Craft bespoke CSS for every interactive control: buttons (`:hover` lift, `:active` press), custom range sliders, toggles, pills, inputs, and `:focus-visible` rings',
-    supportTask: 'Design clear drag-over, selected, loading, and disabled states that respond instantaneously to pointer and keyboard input',
-    upstreamInputs: 'Steps 25, 35, 37 + Element Style Config',
-    downstreamTarget: 'Steps 43, 49 (style.css)',
-    creativeStretch: 'Use `:has()` and smooth micro-transforms so hovering or focusing a card or input illuminates its parent container subtly.',
-    insightHarvest: 'Connect Step 17\'s feedback matrix and Step 35\'s lighting tokens directly into interactive hover/active states.',
-    criticalDeliverables: '1) Interactive Control State Matrix (Rest, Hover, Active, Focus-Visible, Disabled); 2) Custom Slider/Toggle/Input CSS Spec.',
-    dynamicSignals: ['visual-system', 'sensory-motion', 'tech-stack'],
-    directive: 'Make every button, slider, and card feel wonderfully tactile under the user\'s finger or cursor.',
-    qualityGate: "Every control has all 5 states designed: rest, hover, active, focus-visible, disabled.",
-    adaptiveFocus: {
-      app: "For apps: destructive buttons get a confirm step and a distinct danger surface.",
-      tool: "For tools: sliders get exact-value tooltips; toggles get instant visual state.",
-      game: "For games: mid-play there are no buttons \u2014 only keys and touches; document them all.",
-      experimental: "For sandboxes: the canvas is the control \u2014 cursor states (brush/grab/pan) are designed.",
-      free: "For hybrids: control language adapts per world without forcing a relearn."
-    }
-
-  },
-  {
-    num: 39, stage: 4, stageName: 'Visual Craft', section: '4C: Motion & Craft',
-    role: 'Bespoke Vector SVG & Canvas Visual Artist',
-    mainTask: 'Design cohesive inline `<svg>` icons, brand mark/emblem, and custom empty-state illustrations with uniform stroke weights and `currentColor` theming',
-    supportTask: 'Specify `<canvas>` rendering artistry (particles, trails, crisp `devicePixelRatio` HiDPI scaling, glow composites, or data visualizations) if applicable',
-    upstreamInputs: 'Steps 15, 23, 31, 35 + HTML5 & JS Libs Config',
-    downstreamTarget: 'Steps 45, 48, 50',
-    creativeStretch: 'Design a custom inline SVG app logo/mark and an expressive empty-state illustration that look hand-crafted for this exact app.',
-    insightHarvest: 'Ensure all visual assets honor Step 31\'s palette and Step 35\'s lighting direction with zero broken external image URLs.',
-    criticalDeliverables: '1) Custom Inline SVG Icon & Emblem Inventory; 2) Empty-State Illustration Spec; 3) HiDPI Canvas / Chart Visual Styling Spec.',
-    dynamicSignals: ['visual-system', 'tech-stack', 'mode-lens'],
-    directive: 'Zero broken image links, zero mismatched icon weights. Every vector graphic should look native to the design system.',
-    qualityGate: "An icon inventory with consistent stroke weight; the empty-state illustration is spec'd; a HiDPI canvas plan is written.",
-    adaptiveFocus: {
-      app: "For apps: icons stay semantic (check != plus != arrow); the empty state teaches.",
-      tool: "For tools: include a tiny app logo/emblem for the export header.",
-      game: "For games: every game entity reads as a silhouette first.",
-      experimental: "For sandboxes: a DPR-aware resize contract with tested min/max sizes.",
-      free: "For hybrids: one bridging visual motif used by both worlds."
-    }
-
-  },
-  {
-    num: 40, stage: 4, stageName: 'Visual Craft', section: '4C: Motion & Craft',
-    role: 'Living States, Polish & Celebration Experience Designer',
-    mainTask: 'Design inviting empty states, smooth skeleton/loading shimmers, live status pulses, and subtle ambient background life',
-    supportTask: 'Choreograph rewarding milestone/completion celebrations (particle bursts, floating score/status badges, warm audio chimes) calibrated to the app\'s tone',
-    upstreamInputs: 'Steps 6, 17, 30, 37, 39',
-    downstreamTarget: 'Steps 45, 48, 50',
-    creativeStretch: 'Create a memorable "Peak Moment" celebration when the user finishes a task, exports a project, or hits a high score—never cheesy, always satisfying.',
-    insightHarvest: 'Unite Stage 4\'s visual craft with Stage 1\'s Signature Moment (Step 1) and First-5-Seconds experience (Step 6).',
-    criticalDeliverables: '1) Empty / Loading / Live-Pulse State Specs; 2) Milestone Celebration Choreography; 3) Final 10% Polish Checklist.',
-    dynamicSignals: ['mode-lens', 'sensory-motion', 'visual-system'],
-    directive: 'This is the final layer of studio magic that transforms a solid app into something people genuinely enjoy showing to friends.',
-    qualityGate: "Empty/loading/error/live states are specified for EVERY screen; one peak-moment celebration is designed.",
-    adaptiveFocus: {
-      app: "For apps: skeleton loaders for the board; celebration at a 100%-done day.",
-      tool: "For tools: no shimmer under 80ms \u2014 instant or honest, never fake-fast.",
-      game: "For games: level-up and new-best moments get the full juice budget.",
-      experimental: "For sandboxes: idle drift keeps the page alive without stealing attention.",
-      free: "For hybrids: cross-world achievements celebrate the blend itself."
-    }
-
-  },
-
-  // STAGE 5: PRE-BUILD AUDIT & PRODUCTION CODE SYNTHESIS (Steps 41–50)
-  {
-    num: 41, stage: 5, stageName: 'Build & Code', section: '5A: Contracts',
-    role: 'Holistic Completeness & Cross-Stage Upgrade Auditor',
-    mainTask: 'Audit all 40 preceding steps against the Initial Prompt and every Pre-Prompt Studio option to uncover any gaps, contradictions, or missed synergies',
-    supportTask: 'Actively upgrade any weak link using the deepest insights accumulated across Discovery, Systems, Blueprint, and Visual Craft',
-    upstreamInputs: 'All Stages 1–4 (Steps 1–40) + Full Blueprint',
-    downstreamTarget: 'Steps 42–50 (Locked Contracts & Code)',
-    creativeStretch: 'Ask: "If a demanding user tested this for 5 minutes, what single missing detail would disappoint them?"—and add that fix to the locked plan right now.',
-    insightHarvest: 'Reconcile every change or refinement discovered between Step 1 and Step 40 so there are zero contradictions entering contract lock.',
-    criticalDeliverables: '1) Pre-Prompt Coverage Audit (100% of selected options verified); 2) Contradiction & Gap Resolution Log; 3) Final Feature & Polish Upgrades.',
-    dynamicSignals: ['mode-lens', 'platform-ergonomics', 'visual-system', 'tech-stack', 'persistence-io', 'sensory-motion', 'constraints-anti'],
-    directive: 'Be ruthless. Catch every missing edge case, mismatched selector idea, or forgotten constraint before locking the code contracts.',
-    qualityGate: "100% of selected options are traced to an implementation decision; the contradiction count is zero.",
-    adaptiveFocus: {
-      app: "For apps: every essential feature appears on a named screen.",
-      tool: "For tools: the precision mode is consistent across EVERY control.",
-      game: "For games: the control scheme and juice settings agree everywhere.",
-      experimental: "For sandboxes: export exists whenever any save-related option is on.",
-      free: "For hybrids: both worlds survive the audit with equal depth."
-    }
-
-  },
-  {
-    num: 42, stage: 5, stageName: 'Build & Code', section: '5A: Contracts',
-    role: 'Canonical DOM, ID, Template & Selector Contract Lock',
-    mainTask: 'Publish the exact, immutable manifest of every HTML landmark, `<dialog>`, `<template>`, `id`, `data-action`, `data-*` hook, and ARIA attribute',
-    supportTask: 'Lock all shared CSS/JS state classes (`.is-active`, `.is-hidden`, `.is-open`, `.is-loading`, `.is-error`, `.is-dragging`) for 100% 3-file parity',
-    upstreamInputs: 'Steps 23, 26, 41',
-    downstreamTarget: 'Steps 48, 49, 50 (Zero Selector Mismatch)',
-    creativeStretch: 'Include a clear Parent-Child Hierarchy & Template Slot map so CSS layout selectors and JS `querySelector` calls never miss.',
-    insightHarvest: 'Verify every feature upgraded in Step 41 has its exact DOM hooks, IDs, and ARIA attributes locked in this manifest.',
-    criticalDeliverables: '1) Canonical ID & `data-action` Manifest; 2) `<template>` & `<dialog>` Slot Contract; 3) Canonical State Class Dictionary.',
-    dynamicSignals: ['tech-stack', 'platform-ergonomics'],
-    directive: 'This manifest is law for Steps 48, 49, and 50. Every ID and class name must be exact and unambiguous.',
-    qualityGate: "The ID/class/data-action manifest is final \u2014 no renames after this step.",
-    adaptiveFocus: {
-      app: "For apps: template ids and per-item action names locked.",
-      tool: "For tools: every input's id + label-for pair locked.",
-      game: "For games: canvas id, HUD ids, and overlay classes locked.",
-      experimental: "For sandboxes: canvas and HUD hook names locked.",
-      free: "For hybrids: world container ids locked."
-    }
-
-  },
-  {
-    num: 43, stage: 5, stageName: 'Build & Code', section: '5A: Contracts',
-    role: 'Final CSS Token, Layout, Lighting & Motion Contract Lock',
-    mainTask: 'Lock exact `:root` variables, `@layer` order, fluid `clamp()` typography, Grid/Flexbox/Container rules, and responsive breakpoints',
-    supportTask: 'Lock surface materiality, lighting shadows, specular rims, nested radii, tactile hover/focus states, custom scrollbars, and `prefers-reduced-motion` rules',
-    upstreamInputs: 'Steps 24, 31–38, 41, 42',
-    downstreamTarget: 'Step 49 (style.css)',
-    creativeStretch: 'Double-check every Step 42 state class and modal/dialog/toast styling rule so Step 49 writes complete, zero-gap CSS.',
-    insightHarvest: 'Ensure all contrast fixes (Step 36) and mobile spacing rules (Step 33) are baked into the locked CSS tokens.',
-    criticalDeliverables: '1) Locked `:root` Token List; 2) Locked Layout & Breakpoint Rules; 3) Locked Lighting, Surface & State Styling Spec.',
-    dynamicSignals: ['visual-system', 'tech-stack', 'sensory-motion'],
-    directive: 'Leave zero styling guesswork for Step 49—every visual token and state rule should be crystal clear.',
-    qualityGate: "The token list is final; the breakpoint list is final; every state class from Step 42 is styled.",
-    adaptiveFocus: {
-      app: "For apps: drag-over, dropping, and reordering transition classes locked.",
-      tool: "For tools: valid/invalid input styles locked.",
-      game: "For games: hit-flash, damage, and pickup flash classes locked.",
-      experimental: "For sandboxes: recording/live/dormant canvas states locked.",
-      free: "For hybrids: world-active vs world-dormant classes locked."
-    }
-
-  },
-  {
-    num: 44, stage: 5, stageName: 'Build & Code', section: '5A: Contracts',
-    role: 'Cross-Device Ergonomics, Input & A11y Contract Lock',
-    mainTask: 'Lock mobile safe-area padding (`env(safe-area-inset-*)`), >=44px tap targets, `touch-action` rules, and unified PointerEvent handlers',
-    supportTask: 'Lock complete keyboard shortcut bindings, input-focus guards, modal focus trapping, Escape dismissal, and ARIA live announcements',
-    upstreamInputs: 'Steps 8, 25, 33, 41, 42',
-    downstreamTarget: 'Steps 48, 49, 50',
-    creativeStretch: 'Verify that every desktop-only hover tooltip or shortcut has a seamless, discoverable touch equivalent on mobile.',
-    insightHarvest: 'Cross-verify Step 25\'s input plan against Step 42\'s final DOM IDs and `data-action` hooks.',
-    criticalDeliverables: '1) Locked Keyboard Shortcut & Guard Map; 2) Locked Touch & Pointer Ergonomics Rules; 3) Focus & ARIA Live Contract.',
-    dynamicSignals: ['platform-ergonomics', 'sensory-motion'],
-    directive: 'Guarantee desktop power users and mobile touch users both get an effortless, native-feeling experience.',
-    qualityGate: "The keyboard map is complete, including shortcuts, input guards, and focus-trap rules.",
-    adaptiveFocus: {
-      app: "For apps: the undo shortcut and capture-focus behavior are locked.",
-      tool: "For tools: nudge steps and the reset key are locked.",
-      game: "For games: pause and restart keys are locked and never re-bound.",
-      experimental: "For sandboxes: the zen-mode key and modifier conventions are locked.",
-      free: "For hybrids: the world-switch key is locked."
-    }
-
-  },
-  {
-    num: 45, stage: 5, stageName: 'Build & Code', section: '5A: Contracts',
-    role: 'Visual Assets, Web Audio, Canvas & CDN Library Contract Lock',
-    mainTask: 'Finalize exact inline `<svg>` icon/emblem paths, `<canvas>` HiDPI draw/particle routines, and Web Audio synthesizer patch parameters',
-    supportTask: 'Lock exact CDN `<script>`/`<link>` tags (if selected) and defensive initialization/fallback guards in JS',
-    upstreamInputs: 'Steps 15, 30, 39, 40, 41, 42 + Selected JS Libs',
-    downstreamTarget: 'Steps 48 & 50',
-    creativeStretch: 'Confirm every SVG icon matches the exact `data-action` buttons in Step 42 and every celebration/feedback trigger fires cleanly.',
-    insightHarvest: 'Ensure audio mute state, reduced-motion checks, and HiDPI canvas resizing are wired together seamlessly.',
-    criticalDeliverables: '1) Final SVG & Illustration Asset Spec; 2) Canvas / Animation / Celebration Spec; 3) Web Audio & CDN Init Contract.',
-    dynamicSignals: ['tech-stack', 'sensory-motion', 'visual-system'],
-    directive: 'Zero broken icons, zero undefined CDN globals, zero un-unlocked AudioContext warnings.',
-    qualityGate: "Every icon is countable; audio patches are parameterized; CDN initialization is guarded.",
-    adaptiveFocus: {
-      app: "For apps: the export header logo and favicon are decided.",
-      tool: "For tools: copy-confirm and success sound parameters are locked.",
-      game: "For games: all 4+ SFX patches have exact frequencies and envelopes.",
-      experimental: "For sandboxes: the snapshot pipeline and any beat-detect guards are locked.",
-      free: "For hybrids: the shared celebration asset is locked."
-    }
-
-  },
-  {
-    num: 46, stage: 5, stageName: 'Build & Code', section: '5A: Contracts',
-    role: 'Core Logic, State Engine & Persistence Contract Lock',
-    mainTask: 'Lock the complete state schema, core domain algorithms/formulas, delegated `ACTION_HANDLERS`, and XSS-safe batched DOM renderers',
-    supportTask: 'Lock storage keys, `saveState()`/`loadState()`/`migrateState()`, starter-data seeding, JSON/CSV/PNG export/import, and `resetAll()`',
-    upstreamInputs: 'Steps 21, 22, 26–29, 41, 42',
-    downstreamTarget: 'Step 50 (script.js)',
-    creativeStretch: 'Trace through the boot sequence (`DOMContentLoaded` -> load/seed -> bind events -> initial render) step by step to verify zero race conditions.',
-    insightHarvest: 'Verify every edge case from Step 14 and every feature from Step 41 has a complete, stub-free implementation plan.',
-    criticalDeliverables: '1) Locked State & Algorithm Spec; 2) Locked Event & Render Flow; 3) Locked Persistence, Export/Import & Boot Sequence.',
-    dynamicSignals: ['mode-lens', 'persistence-io', 'tech-stack'],
-    directive: 'Every single button, slider, filter, modal, and export in Step 42 must have complete, concrete logic locked here.',
-    qualityGate: "Every data-action has a locked handler; the boot sequence is traced end-to-end; resetAll is defined.",
-    adaptiveFocus: {
-      app: "For apps: CRUD, import/export, and search handlers locked.",
-      tool: "For tools: the calc core, validation, and preset handlers locked.",
-      game: "For games: spawn, loop, collision, and score handlers locked.",
-      experimental: "For sandboxes: step/paint/attract and palette handlers locked.",
-      free: "For hybrids: world bootstrap and shared-state handlers locked."
-    }
-
-  },
-  {
-    num: 47, stage: 5, stageName: 'Build & Code', section: '5A: Contracts',
-    role: 'Final Pre-Code Harmony & Zero-Defect Gatekeeper',
-    mainTask: 'Perform a final 3-way parity check across Steps 41–46 against the Initial Prompt and every Pre-Prompt Studio selection',
-    supportTask: 'Verify zero TODOs, zero placeholder copy, zero selector drift, and 100% readiness for Steps 48, 49, and 50',
-    upstreamInputs: 'Steps 41–46 + Full Blueprint',
-    downstreamTarget: 'Steps 48 (index.html), 49 (style.css), 50 (script.js)',
-    creativeStretch: 'Write a concise "Code Generation Battle Plan" listing the top 10 subtle bugs to avoid during HTML, CSS, and JS emission.',
-    insightHarvest: 'Catch any last-second mismatch between HTML IDs (Step 42), CSS classes (Step 43), and JS logic (Step 46).',
-    criticalDeliverables: '1) 3-Way Parity Sign-Off; 2) Pre-Prompt Fidelity Confirmation; 3) Top-10 Bug-Prevention Checklist for Steps 48–50.',
-    dynamicSignals: ['mode-lens', 'platform-ergonomics', 'visual-system', 'tech-stack', 'persistence-io', 'sensory-motion', 'constraints-anti'],
-    directive: 'Clear the runway completely so Steps 48, 49, and 50 emit clean, harmonious, studio-grade production code.',
-    qualityGate: "The 3-way parity table is complete; the top-10 bug list names THIS app's risks, not generic ones.",
-    adaptiveFocus: {
-      app: "For apps: the bug list includes 'save fires before validation' and 'search steals focus'.",
-      tool: "For tools: the bug list includes 'NaN propagation' and 'stale preset after edit'.",
-      game: "For games: the bug list includes 'dt spike after tab return' and 'stuck key repeat'.",
-      experimental: "For sandboxes: the bug list includes 'DPR change on window move' and 'seed drift'.",
-      free: "For hybrids: the bug list includes 'state bleed between worlds'."
-    }
-
-  },
-  {
-    num: 48, stage: 5, stageName: 'Build & Code', section: '5B: Code Output',
-    targetFile: 'html',
-    role: 'Principal HTML5 Engineer (index.html)',
-    mainTask: 'Emit the complete, production-ready `index.html` implementing 100% of Steps 42, 44, 45, and 47 contracts',
-    supportTask: 'Include `viewport-fit=cover`, semantic landmarks, accessible ARIA hooks, inline SVGs, `<template>`/`<dialog>` elements, CDN tags (only if selected), `./style.css`, and `./script.js`',
-    upstreamInputs: 'Steps 42, 44, 45, 47 + Blueprint CDN Tags',
-    downstreamTarget: 'index.html Deliverable & Steps 49–50',
-    creativeStretch: 'Ensure clean indentation, crisp inline vector graphics, helpful domain microcopy, and zero unused or placeholder markup.',
-    insightHarvest: 'Follow Step 42\'s exact ID/data-action manifest and Step 47\'s bug-prevention checklist character-for-character.',
-    criticalDeliverables: 'Raw, complete, valid index.html only.',
-    dynamicSignals: ['tech-stack', 'platform-ergonomics', 'visual-system', 'constraints-anti'],
-    directive: 'Output ONLY valid, complete index.html code—no markdown fences, no commentary, no omitted sections, no placeholders.',
-    qualityGate: "The file passes the Step-42 manifest check with zero orphans; it is valid and complete.",
-    adaptiveFocus: {
-      app: "For apps: templates for every repeating component are present.",
-      tool: "For tools: form semantics plus datalists where useful.",
-      game: "For games: canvas, HUD, and overlays sit in the exact planned DOM order.",
-      experimental: "For sandboxes: the first canvas paint is instant.",
-      free: "For hybrids: both world containers present with correct landmark structure."
-    }
-
-  },
-  {
-    num: 49, stage: 5, stageName: 'Build & Code', section: '5B: Code Output',
-    targetFile: 'css',
-    role: 'Principal CSS3 & Visual Engineer (style.css)',
-    mainTask: 'Emit the complete, production-ready `style.css` matching 100% of the live generated `index.html` and Steps 43–44 contracts',
-    supportTask: 'Implement all `:root` tokens, `@layer` structure, Design/Element/Lighting styles, responsive Grid/Flexbox/Container rules, tactile states, and `prefers-reduced-motion`',
-    upstreamInputs: 'Live Generated index.html (Step 48) + Steps 43, 44, 47',
-    downstreamTarget: 'style.css Deliverable & Step 50',
-    creativeStretch: 'Craft luminous lighting, crisp nested corners, fluid clamp() typography, and buttery hover/focus/active states that make the UI look unforgettable.',
-    insightHarvest: 'Inspect the live generated index.html provided below so every single ID, class, data-state, dialog, and template element is styled completely.',
-    criticalDeliverables: 'Raw, complete, valid style.css only.',
-    dynamicSignals: ['visual-system', 'tech-stack', 'platform-ergonomics', 'sensory-motion'],
-    directive: 'Output ONLY valid, complete style.css code—no markdown fences, no commentary, no omitted rules, no placeholders.',
-    qualityGate: "Every id/class/data-state in the manifest has a style; zero !important escapes.",
-    adaptiveFocus: {
-      app: "For apps: the print layout completes the design when print is selected.",
-      tool: "For tools: focus-visible rings on EVERY interactive control.",
-      game: "For games: reduced-motion keeps the game fully playable (state intact, motion calmed).",
-      experimental: "For sandboxes: fullscreen canvas with no scroll at any DPR.",
-      free: "For hybrids: the world-switch animation is defined and performant."
-    }
-
-  },
-  {
-    num: 50, stage: 5, stageName: 'Build & Code', section: '5B: Code Output',
-    targetFile: 'js',
-    role: 'Principal JavaScript Engineer (script.js)',
-    mainTask: 'Emit the complete, production-ready `script.js` matching 100% of the live generated `index.html` and `style.css`',
-    supportTask: 'Implement full state management, storage resilience, starter data, delegated events, XSS-safe rendering, audio/canvas/CDN hooks, error boundaries, and `init()`',
-    upstreamInputs: 'Live Generated index.html (Step 48) + Live Generated style.css (Step 49) + Steps 45, 46, 47',
-    downstreamTarget: 'script.js Deliverable & Live Preview',
-    creativeStretch: 'Ensure every single button, filter, shortcut, export, undo/redo, and celebration works out-of-the-box on first load with zero console errors.',
-    insightHarvest: 'Cross-reference every selector and CSS state class against the live generated index.html and style.css provided below so parity is 100% exact.',
-    criticalDeliverables: 'Raw, complete, valid script.js only.',
-    dynamicSignals: ['mode-lens', 'tech-stack', 'persistence-io', 'sensory-motion', 'platform-ergonomics', 'constraints-anti'],
-    directive: 'Output ONLY valid, complete script.js code—no markdown fences, no commentary, zero TODOs, zero stubs, zero truncated functions.',
-    qualityGate: "Boots with zero console errors; every handler fires; save/load round-trips; works offline.",
-    adaptiveFocus: {
-      app: "For apps: a full CRUD + undo + export session is verified.",
-      tool: "For tools: recalc < 50ms and copy/export are verified.",
-      game: "For games: a full run + high-score persist + restart are verified.",
-      experimental: "For sandboxes: randomize + preset save/load + snapshot are verified.",
-      free: "For hybrids: both worlds are verified plus the seam between them."
-    }
-
-  }
-];
-
-// =========================================================================
-// 50-STEP DEEP UPDATE PIPELINE v2 — takes the CURRENTLY ACTIVE index.html,
-// style.css and script.js (plus the original prompt, notes.txt and the
-// update goal) through 5 expertly-phased update stages:
-//   U1–U10   Phase 1: Research & Codebase Intelligence
-//   U11–U20  Phase 2: Update Architecture & Evolution Design
-//   U21–U30  Phase 3: Implementation Blueprint
-//   U31–U40  Phase 4: Integration, Quality & Safety Verification
-//   U41–U50  Phase 5: Build & Deliver the Updated Files
-// The ACTIVE FILES + notes.txt are attached to EVERY step so the AI is
-// always working from the live, up-to-date codebase.
-// =========================================================================
-const UPDATE_PIPELINE_STEPS = [
-  // PHASE 1: RESEARCH & CODEBASE INTELLIGENCE (U1–U10)
-  {
-    num: 1, stage: 1, stageName: 'Research', section: '1A: Update Intent',
-    role: 'Update Intent Decoder & Goal Archaeologist',
-    mainTask: 'Decode the update goal across multiple competing interpretations (bug fix, feature add, visual refresh, performance pass, or full evolution) and surface the unstated desires behind it',
-    supportTask: 'Translate vague update language ("make it better", "more modern") into a numbered, testable list of explicit update theses ranked by user-visible impact',
-    upstreamInputs: 'Original Prompt + Update Goal + AI Update Ideas (if kept) + Q&A Answers (if any)',
-    downstreamTarget: 'U2–U5 (Codebase Cartography, Feature Inventory, Convention Codification, Health Audit)',
-    creativeStretch: 'Propose 3 distinct "update personalities" (Conservative Polish, Balanced Evolution, Bold Reinvention), evaluate the risk/benefit of each against the existing app, and recommend one with justification.',
-    insightHarvest: 'Read the Initial Prompt and the Update Goal together: identify which original promises are being amended, which are being extended, and which silent new expectations have appeared.',
-    criticalDeliverables: '1) Decoded Update Thesis (one sentence); 2) Explicit Update Goal Matrix (Goal -> User-Visible Change -> Testable Success Criterion); 3) Update Personality recommendation with rationale; 4) Ambiguity Resolution list.',
-    dynamicSignals: ['mode-lens', 'constraints-anti'],
-    directive: 'Refuse generic "add features" thinking. Every decoded goal must name WHO feels WHAT change within seconds of using the updated app.',
-    qualityGate: 'Each decoded goal is testable by a single manual action in the updated app.',
-    adaptiveFocus: {
-      app: "For apps: distinguish data-model changes from pure presentation changes — they have very different blast radius.",
-      tool: "For tools: name whether accuracy/precision semantics change (breaking) or only presentation does.",
-      game: "For games: separate feel-tuning updates from content/mechanic updates — players notice each differently.",
-      experimental: "For sandboxes: name whether the generative core changes or only its presentation/controls.",
-      free: "For hybrids: state which blended world each update touches — and which must stay untouched."
-    }
-  },
-  {
-    num: 2, stage: 1, stageName: 'Research', section: '1A: Update Intent',
-    role: 'Codebase Cartographer & Architecture Surveyor',
-    mainTask: 'Map the ENTIRE active codebase into a precise architecture map: every HTML landmark, template, dialog and data-action hook; every CSS layer, token and component class; every JS module, state slice, handler and render function',
-    supportTask: 'Produce exact ID/class/selector inventories with line-area references so later steps can target changes without breaking untouched neighbours',
-    upstreamInputs: 'Live index.html + style.css + script.js + Step U1 Update Thesis',
-    downstreamTarget: 'U3–U7, U21–U26 (Inventory, Health, Blast Radius, Implementation Specs)',
-    creativeStretch: 'Draw an ASCII component-and-dataflow diagram of the app showing how a user action travels from DOM event through state to render — the map every later step navigates by.',
-    insightHarvest: 'While mapping, flag every place where the implementation already differs from what the notes.txt notebook promised — those gaps are update opportunities.',
-    criticalDeliverables: '1) HTML Landmark & Hook Inventory (id, class, data-action, template, dialog); 2) CSS Architecture Map (tokens, layers, component classes, state classes); 3) JS Module Map (state shape, functions, listeners, render entry points); 4) ASCII Dataflow Diagram.',
-    dynamicSignals: ['tech-stack', 'mode-lens'],
-    directive: 'Be exhaustive and literal — cite real names from the live files, never invented generic ones. This map is the update\'s ground truth.',
-    qualityGate: 'Every interactive element in index.html appears in the inventory; every state class in style.css appears in the map.',
-    adaptiveFocus: {
-      app: "For apps: emphasize view/routing structure and save/load paths.",
-      tool: "For tools: emphasize input -> calculation -> output pipeline and unit boundaries.",
-      game: "For games: emphasize game-loop, FSM states and spawn/destroy paths.",
-      experimental: "For sandboxes: emphasize the render loop, parameter model and pointer input path.",
-      free: "For hybrids: emphasize both worlds plus the bridge/seam between them."
-    }
-  },
-  {
-    num: 3, stage: 1, stageName: 'Research', section: '1A: Update Intent',
-    role: 'Feature & Capability Inventory Analyst',
-    mainTask: 'Catalogue every user-facing feature currently working in the app with its trigger, result, state effect and storage footprint — the complete behavioural baseline the update must not silently break',
-    supportTask: 'Mark each feature Fresh / Stable / Tired / Hidden-Gem so the update knows what to protect, what to polish, and what to retire',
-    upstreamInputs: 'Live codebase + Step U2 Architecture Map + Original notes.txt feature contracts',
-    downstreamTarget: 'U8 (Habit Continuity), U11 (Update Architecture)',
-    creativeStretch: 'Identify one Hidden-Gem feature that deserves promotion (better placement, better discoverability) as part of this update.',
-    insightHarvest: 'Compare the built feature set against the original notes.txt promises: list Delivered, Partially-Delivered and Never-Built features — partial deliveries are prime update candidates.',
-    criticalDeliverables: '1) Feature Inventory Table (Feature -> Trigger -> Result -> State/Storage -> Freshness); 2) Delivered vs Promised gap list; 3) Hidden-Gem promotion candidate.',
-    dynamicSignals: ['mode-lens', 'persistence-io'],
-    directive: 'Inventory behaviour, not code. Describe each feature the way a user would demo it to a friend.',
-    qualityGate: 'A user reading the table could regression-test the whole app feature by feature.',
-    adaptiveFocus: {
-      app: "For apps: include the full CRUD + undo + export loop statuses.",
-      tool: "For tools: include live-recalc responsiveness and copy/export paths.",
-      game: "For games: include the full run -> score -> restart loop and difficulty ramp.",
-      experimental: "For sandboxes: include randomize, presets and snapshot export.",
-      free: "For hybrids: include the seam flow between the two blended worlds."
-    }
-  },
-  {
-    num: 4, stage: 1, stageName: 'Research', section: '1A: Update Intent',
-    role: 'Convention & Pattern Codifier',
-    mainTask: 'Extract the living style guide of the current codebase: naming conventions, token names, class patterns, handler signatures, comment style, spacing rhythm and code idioms — the rules the update MUST follow to feel native',
-    supportTask: 'Publish a "Voice of the Codebase" contract so every new line added by this update reads like it was written by the original author',
-    upstreamInputs: 'Live codebase + Step U2 Architecture Map',
-    downstreamTarget: 'U21–U26, U39 (Implementation Specs, Convention Audit)',
-    creativeStretch: 'Note one existing convention that is actually a subtle trap (e.g., ambiguous event namespace, magic token), and propose a safe migration path for the update to fix it without a rewrite.',
-    insightHarvest: 'Harvest the naming patterns from the most recently written, highest-quality section of the codebase — that is the direction the author was evolving toward.',
-    criticalDeliverables: '1) Convention Contract (naming, tokens, structure, comments); 2) Idiom Examples (3 canonical before/after snippets); 3) Trap List with safe migration proposals.',
-    dynamicSignals: ['tech-stack'],
-    directive: 'Never let updated code fight the original architecture. New code should be indistinguishable in style from the code around it.',
-    qualityGate: 'Given a new feature spec, any engineer could write it in-codebase-style using only this contract.',
-    adaptiveFocus: {
-      app: "For apps: codify view naming and data-action grammar.",
-      tool: "For tools: codify input-control naming and unit formatting.",
-      game: "For games: codify FSM state naming and entity/spawn idioms.",
-      experimental: "For sandboxes: codify parameter/seed naming and HUD conventions.",
-      free: "For hybrids: codify how both worlds share (or separate) their conventions."
-    }
-  },
-  {
-    num: 5, stage: 1, stageName: 'Research', section: '1B: Codebase Intelligence',
-    role: 'Code Health, Debt & Fragility Auditor',
-    mainTask: 'Audit the active codebase for tech debt, fragile couplings, dead code, duplicated logic, error-swallowing catch blocks, and brittle patterns the update must not inherit or worsen',
-    supportTask: 'Score overall health (A–F) per file with a prioritised debt list: each item gets a Fix-Now / Fix-During-Update / Leave-For-Later verdict',
-    upstreamInputs: 'Live codebase + Step U2 Architecture Map + Step U1 Update Thesis',
-    downstreamTarget: 'U7 (Blast Radius), U18 (Resilience Upgrades), U31–U39 (Verification suite)',
-    creativeStretch: 'Find the single "load-bearing wall" of the codebase — the one function/structure everything depends on — and propose a reinforcement that makes the update structurally safer.',
-    insightHarvest: 'Cross-reference each debt item against the update goals: any goal that touches a fragile area gets a mandatory reinforcement precondition.',
-    criticalDeliverables: '1) Per-file Health Scorecard (A–F + one-line reason); 2) Prioritised Debt Register (severity, location, verdict); 3) Load-Bearing Wall reinforcement plan.',
-    dynamicSignals: ['tech-stack', 'mode-lens'],
-    directive: 'Judge debt by risk to THIS update, not abstract purity. A stable ugly function that the update never touches is not a problem.',
-    qualityGate: 'Every debt item near the update goals has an explicit verdict and a concrete repair directive.',
-    adaptiveFocus: {
-      app: "For apps: scrutinize save/load and undo integrity paths hardest.",
-      tool: "For tools: scrutinize calculation edge cases and precision handling.",
-      game: "For games: scrutinize loop stability, pause/blur handling and state leaks between runs.",
-      experimental: "For sandboxes: scrutinize pointer capture, RAF lifecycle and resize handling.",
-      free: "For hybrids: scrutinize the seam — where both worlds meet is usually the most fragile spot."
-    }
-  },
-  {
-    num: 6, stage: 1, stageName: 'Research', section: '1B: Codebase Intelligence',
-    role: 'Data, Storage & Migration Impact Analyst',
-    mainTask: 'Map every persisted key, schema and data shape the current app writes, then determine exactly how each proposed update goal affects existing saved user data',
-    supportTask: 'Design versioned migration rules so a user opening the updated app finds their old data intact, upgraded in place, and never silently wiped',
-    upstreamInputs: 'Live codebase + Step U3 Feature Inventory + Update Goals',
-    downstreamTarget: 'U12 (Data Evolution Design), U25 (Migration Implementation Spec), U37 (Migration Rehearsal)',
-    creativeStretch: 'Design the "grandmother test": a migration flow where even the most confused legacy data lands in a safe, recoverable state with a friendly explanation.',
-    insightHarvest: 'List every localStorage/IndexedDB key with its current shape, then mark each as Keep-As-Is / Extend-Backwards-Compatibly / Migrate / Retire.',
-    criticalDeliverables: '1) Persisted Data Map (key -> shape -> owner feature); 2) Per-goal Data Impact verdicts; 3) Migration Strategy per affected key; 4) Grandmother-Test recovery flow.',
-    dynamicSignals: ['persistence-io', 'mode-lens'],
-    directive: 'Treat user data as sacred cargo. Any update that can corrupt, orphan or silently discard existing data is rejected at this step.',
-    qualityGate: 'Every storage key has an explicit migration verdict; zero keys are left "accidental".',
-    adaptiveFocus: {
-      app: "For apps: multi-item collections with ids get explicit id-stability rules.",
-      tool: "For tools: saved presets/settings get forward-compat defaults for new fields.",
-      game: "For games: high scores and unlocks get preserved-or-merged rules, never reset.",
-      experimental: "For sandboxes: saved artworks/seeds survive with their parameters.",
-      free: "For hybrids: data from BOTH worlds migrates in one atomic pass."
-    }
-  },
-  {
-    num: 7, stage: 1, stageName: 'Research', section: '1B: Codebase Intelligence',
-    role: 'Update Impact & Blast-Radius Forecaster',
-    mainTask: 'For every update goal, compute the precise blast radius: which HTML sections, CSS rules, JS modules, data keys and event contracts are touched, modified or at collateral risk',
-    supportTask: 'Produce a Touch Map per goal with a blast-radius score (1–5) so the update can be sequenced safest-first',
-    upstreamInputs: 'Steps U1–U6 + Live codebase',
-    downstreamTarget: 'U11 (Sequencing), U32 (Regression Sentinels)',
-    creativeStretch: 'Identify any "two goals that fight" (each makes the other harder) and propose a reconciliation order or a merge design before implementation begins.',
-    insightHarvest: 'Any element touched by 2+ goals becomes an Integration Hotspot — flag it now so U26 can design its final state explicitly.',
-    criticalDeliverables: '1) Per-Goal Touch Map (file -> region -> change type); 2) Blast-Radius scores; 3) Integration Hotspot list; 4) Goal-conflict reconciliations.',
-    dynamicSignals: ['tech-stack'],
-    directive: 'Predict the future bug: every hotspot you fail to name here becomes a regression in the updated build. Name them all now.',
-    qualityGate: 'Sum of per-goal touch maps covers 100% of the change surface with no unattributed regions.',
-    adaptiveFocus: {
-      app: "For apps: shared list-rendering templates are the usual silent hotspot.",
-      tool: "For tools: the output panel is usually touched by every goal at once.",
-      game: "For games: the HUD and the loop tick are the usual hotspots.",
-      experimental: "For sandboxes: the parameter HUD touches every visual goal.",
-      free: "For hybrids: the world-switch seam is the guaranteed hotspot."
-    }
-  },
-  {
-    num: 8, stage: 1, stageName: 'Research', section: '1B: Codebase Intelligence',
-    role: 'User Habit & Workflow Continuity Analyst',
-    mainTask: 'Model the muscle memory of existing users: their exact keystrokes, taps, orderings and rhythms they have built, and verify the update preserves every one of them or consciously upgrades it with a transition',
-    supportTask: 'Classify each behavioural change as Invisible (nothing shifts), Additive (new optional path), or Breaking (old path changes) — and design a bridge for every Breaking one',
-    upstreamInputs: 'Steps U3, U7 + Update Goals',
-    downstreamTarget: 'U15 (Interaction Updates), U28 (Copy & Empty States)',
-    creativeStretch: 'Design one delightful "we remembered you" moment the updated app shows returning users (restored scroll, resumed draft, anniversary greeting) that builds trust instantly.',
-    insightHarvest: 'Walk the top 3 user workflows end-to-end against the planned changes; mark the exact step numbers where behaviour changes.',
-    criticalDeliverables: '1) Habit Inventory (top 10 muscle-memory paths); 2) Change Classification (Invisible/Additive/Breaking); 3) Bridges for every Breaking change; 4) Returning-User delight moment design.',
-    dynamicSignals: ['mode-lens', 'platform-ergonomics'],
-    directive: 'A returning user should feel the app got better while they were away — never that someone rearranged the furniture.',
-    qualityGate: 'Zero unbridged Breaking changes; the delight moment is spec\'d concretely enough to build.',
-    adaptiveFocus: {
-      app: "For apps: keyboard shortcuts and bulk-action paths get the bridge treatment.",
-      tool: "For tools: exact-value input habits and preset recall must not shift unexpectedly.",
-      game: "For games: control mappings and scoring rules changing must be announced in-app.",
-      experimental: "For sandboxes: saved presets must still load and still look right.",
-      free: "For hybrids: whichever world a user favors must feel untouched by the other's updates."
-    }
-  },
-  {
-    num: 9, stage: 1, stageName: 'Research', section: '1B: Codebase Intelligence',
-    role: 'Update Opportunity & Quick-Win Radar',
-    mainTask: 'Scan beyond the literal update goal for high-value adjacent improvements the codebase is naturally begging for: cheap wins, obvious polish, sleeping potential, and one ambitious stretch idea',
-    supportTask: 'Score every opportunity on Impact vs Effort (2x2) and label Each: Include (serves the goal), Defer (park with reason), or Reject (out of scope — protect focus)',
-    upstreamInputs: 'Steps U1–U8 + Update Goals + Original Prompt',
-    downstreamTarget: 'U10 (Update Charter), U11 (Architecture)',
-    creativeStretch: 'Name one "10x whisper" — a tiny change (under 10 lines) that would make users say "whoa, it does THAT now?!" — and slot it into the update.',
-    insightHarvest: 'Re-read the original notes.txt wishlist items that never shipped; any that can ride along with the current goals cheaply become Include candidates.',
-    criticalDeliverables: '1) Opportunity Radar (10+ candidates with 2x2 scores); 2) Include/Defer/Reject verdicts; 3) The 10x whisper design; 4) Focus-protection rationale for every Reject.',
-    dynamicSignals: ['mode-lens', 'constraints-anti'],
-    directive: 'Scope discipline is the art: the best update includes what serves the goal and loudly rejects what dilutes it.',
-    qualityGate: 'Every Include opportunity traces to a user-visible improvement; the update stays within the goal\'s logical neighborhood.',
-    adaptiveFocus: {
-      app: "For apps: quick wins usually hide in empty states and export polish.",
-      tool: "For tools: quick wins usually hide in keyboard precision and preset previews.",
-      game: "For games: quick wins usually hide in juice (screenshake, combos, celebrations).",
-      experimental: "For sandboxes: quick wins usually hide in randomize quality and snapshot crispness.",
-      free: "For hybrids: quick wins usually hide at the seam — small bridges that feel magical."
-    }
-  },
-  {
-    num: 10, stage: 1, stageName: 'Research', section: '1B: Codebase Intelligence',
-    role: 'Update Charter & Non-Negotiables Locksmith',
-    mainTask: 'Synthesize U1–U9 into the single authoritative Update Charter: in-scope goals, ordered priorities, protect-list (things that must NOT change), bridge-list, and the definition of done',
-    supportTask: 'Publish the Non-Negotiables (data safety, regression limits, convention compliance, performance floors) that every later step must respect absolutely',
-    upstreamInputs: 'All of Phase 1',
-    downstreamTarget: 'All of Phase 2 (Update Architecture & Design)',
-    creativeStretch: 'Write the 3-sentence "Update Manifesto" that a tired implementer at U48 can read and instantly make the right call on any ambiguous edge.',
-    insightHarvest: 'Resolve every contradiction found in Phase 1 here — an unresolved contradiction becomes a corrupted file at emission time.',
-    criticalDeliverables: '1) Update Charter (scope, priorities, sequence); 2) Non-Negotiables list (hard floors); 3) Protect-List (explicit no-touch zones); 4) Update Manifesto (3 sentences).',
-    dynamicSignals: ['mode-lens', 'constraints-anti', 'persistence-io'],
-    directive: 'This charter is the update\'s constitution. Later steps may refine HOW, never WHAT or WHY.',
-    qualityGate: 'Any engineer could implement the update from the charter alone without re-reading Phase 1.',
-    adaptiveFocus: {
-      app: "For apps: the charter names the data-integrity floor as non-negotiable #1.",
-      tool: "For tools: the charter names calculation-correctness as non-negotiable #1.",
-      game: "For games: the charter names playability of the full loop as non-negotiable #1.",
-      experimental: "For sandboxes: the charter names artwork-integrity (no lost creations) as #1.",
-      free: "For hybrids: the charter names both-worlds-working as non-negotiable #1."
-    }
-  },
-
-  // PHASE 2: UPDATE ARCHITECTURE & EVOLUTION DESIGN (U11–U20)
-  {
-    num: 11, stage: 2, stageName: 'Design', section: '2A: Update Architecture',
-    role: 'Update Architecture & Module Evolution Strategist',
-    mainTask: 'Design how the existing architecture absorbs every charter goal: which modules extend, which split, which gain new siblings — with exact before/after module boundaries',
-    supportTask: 'Sequence the changes safest-first into ordered implementation waves, each wave leaving the app fully working (no broken intermediate states)',
-    upstreamInputs: 'Step U10 Charter + Step U2 Architecture Map + Step U7 Touch Maps',
-    downstreamTarget: 'U21–U26 (Implementation Specs), U30 (Contract Lock)',
-    creativeStretch: 'Apply the "strangler fig" pattern where possible: new structure grows around and then replaces old structure, so at no point is the app broken.',
-    insightHarvest: 'Re-verify each proposed boundary against Step U4\'s Convention Contract — evolution must feel native, not grafted.',
-    criticalDeliverables: '1) Module Evolution Plan (before/after boundaries); 2) Safest-first Wave Sequence; 3) Strangler-fig strategy per big change; 4) Architecture Decision Record (3 key choices + alternatives rejected).',
-    dynamicSignals: ['tech-stack', 'mode-lens'],
-    directive: 'Evolve the skeleton, never break it. Every wave must end with a fully bootable, fully working app.',
-    qualityGate: 'Each wave is independently shippable; no wave depends on a later wave to function.',
-    adaptiveFocus: {
-      app: "For apps: views/state evolve without orphaning saved data even mid-sequence.",
-      tool: "For tools: the calc pipeline extends without a single wrong intermediate result.",
-      game: "For games: the loop and FSM survive every wave; the game stays playable throughout.",
-      experimental: "For sandboxes: the render loop never drops a frame boundary during module swaps.",
-      free: "For hybrids: each wave keeps both worlds and their seam alive."
-    }
-  },
-  {
-    num: 12, stage: 2, stageName: 'Design', section: '2A: Update Architecture',
-    role: 'State & Data Evolution Designer',
-    mainTask: 'Design the target state schema (vNext) and its migration path from the live schema, including default-filling for new fields, deprecation handling for removed fields, and rollback safety',
-    supportTask: 'Write the exact migration pseudocode (version detection -> transform -> validate -> persist) that U25 will turn into final code',
-    upstreamInputs: 'Step U6 Data Impact + Step U10 Charter + Live codebase',
-    downstreamTarget: 'U25 (Migration Implementation Spec), U37 (Migration Rehearsal)',
-    creativeStretch: 'Design a self-healing touch: if migration encounters data it does not recognize, it preserves it verbatim in a legacy pocket instead of discarding it.',
-    insightHarvest: 'Align every new field with the naming conventions from U4 so the vNext schema reads native from day one.',
-    criticalDeliverables: '1) vNext State Schema (full shape + field-by-field rationale); 2) Migration Pseudocode (detect/transform/validate/persist); 3) Default-filling & deprecation rules; 4) Legacy-pocket self-healing design.',
-    dynamicSignals: ['persistence-io', 'mode-lens'],
-    directive: 'No user ever loses data to an update. The migration is designed, tested and reversible — or the goal is rejected.',
-    qualityGate: 'Migration pseudocode handles clean, legacy, corrupted and empty storage cases explicitly.',
-    adaptiveFocus: {
-      app: "For apps: item id stability and collection merge rules are explicit.",
-      tool: "For tools: user presets gain new fields with safe defaults, old presets stay loadable.",
-      game: "For games: scores/unlocks merge, never reset; new stats start at zero without hiding old ones.",
-      experimental: "For sandboxes: saved seeds/presets load into the new parameter model losslessly.",
-      free: "For hybrids: one atomic migration covers both worlds' data."
-    }
-  },
-  {
-    num: 13, stage: 2, stageName: 'Design', section: '2A: Update Architecture',
-    role: 'DOM, Semantics & Landmark Evolution Planner',
-    mainTask: 'Design the updated DOM tree: which landmarks stay, move, appear or retire; how semantic structure, ARIA hooks and tab order evolve; and how every planned UI change lands as a concrete DOM edit list',
-    supportTask: 'Guarantee accessibility parity or improvement: focus order never regresses, landmarks remain valid, and every new control is reachable and labeled',
-    upstreamInputs: 'Steps U2, U7, U10 + Live index.html',
-    downstreamTarget: 'U21 (HTML Change Spec), U35 (A11y Verification)',
-    creativeStretch: 'Turn one previously-visual-only element into a semantic upgrade (e.g., a div row becoming a list, a custom popup becoming <dialog>) — the invisible update that quietly levels the app up.',
-    insightHarvest: 'Every hook the script.js depends on (ids, data-*) is named here as Keep / Rename (with both old and new) / Add / Remove, so U23 can plan handler parity precisely.',
-    criticalDeliverables: '1) Updated DOM tree blueprint; 2) Landmark & hook edit list (Keep/Rename/Add/Remove); 3) Tab-order & focus map; 4) Semantic upgrade opportunities taken.',
-    dynamicSignals: ['mode-lens', 'platform-ergonomics'],
-    directive: 'The DOM is a public contract. Every hook change here is mirrored in U22 (CSS) and U23 (JS) — no unilateral edits later.',
-    qualityGate: 'Every id/data-action used by live script.js has an explicit disposition; focus order map is complete.',
-    adaptiveFocus: {
-      app: "For apps: list/template structures evolve without breaking keyboard navigation.",
-      tool: "For tools: form semantics extend with correct labels and datalists.",
-      game: "For games: HUD elements keep their roles and live regions announce state changes.",
-      experimental: "For sandboxes: canvas + control HUD structure stays sound across resize.",
-      free: "For hybrids: both worlds keep distinct landmarks — screen readers can tell them apart."
-    }
-  },
-  {
-    num: 14, stage: 2, stageName: 'Design', section: '2A: Update Architecture',
-    role: 'Visual Language & Design-System Evolution Designer',
-    mainTask: 'Design how the visual language evolves to serve the update: token additions/retunes, new component states, and how any new visual options (textures, back-lighting, light behaviour, live backgrounds from the Blueprint) integrate into the existing look without a jarring style shift',
-    supportTask: 'Produce an exact token diff (added/changed/retired custom properties with final values) plus the CSS recipe for each new visual layer the Blueprint demands',
-    upstreamInputs: 'Blueprint Visual Options + Live style.css + Steps U4, U10',
-    downstreamTarget: 'U22 (CSS Change Spec), U27 (Micro-interactions)',
-    creativeStretch: 'Design one visual signature upgrade — a single detail (corner rhythm, glow behavior, texture, motion accent) refined to perfection — that makes the update feel designed, not patched.',
-    insightHarvest: 'Harvest the existing token vocabulary so new tokens compose with old ones (same scale, same naming) rather than starting a second dialect.',
-    criticalDeliverables: '1) Token Diff (add/change/retire + final values); 2) New-component visual specs; 3) Exact CSS recipes for new visual layers (texture/backlight/light behaviour/live background per Blueprint); 4) Visual signature upgrade design.',
-    dynamicSignals: ['visual-system', 'sensory-motion'],
-    directive: 'Evolution, not revolution: every new visual element must share DNA with what already exists.',
-    qualityGate: 'Every changed token has a before/after value and a migration-safe fallback; new layers degrade gracefully.',
-    adaptiveFocus: {
-      app: "For apps: density and readability levels stay pleasant during any visual change.",
-      tool: "For tools: contrast of data vs chrome never drops below the current level.",
-      game: "For games: juice additions never obscure gameplay-critical information.",
-      experimental: "For sandboxes: new visual layers never cap the canvas frame rate.",
-      free: "For hybrids: both worlds stay visually cohesive — one shared token dialect."
-    }
-  },
-  {
-    num: 15, stage: 2, stageName: 'Design', section: '2B: Evolution Design',
-    role: 'Interaction, Motion & Feedback Update Designer',
-    mainTask: 'Design every interaction change: new gestures/shortcuts, changed timings, updated feedback (visual, motion, audio) — each mapped to its habit-bridge from U8',
-    supportTask: 'Define motion/delay budgets (hover <=150ms, panels <=300ms, celebrations <=900ms) and ensure prefers-reduced-motion parity for every new effect',
-    upstreamInputs: 'Steps U8 (Habit Bridges), U10 Charter + Blueprint Motion/Audio settings',
-    downstreamTarget: 'U27 (Micro-Interaction Spec), U31 (Parity Audit)',
-    creativeStretch: 'Design one "hero interaction" for the update — the change users will show their friends — with full choreography (trigger, easing curve, feedback layers).',
-    insightHarvest: 'Every changed timing is listed old -> new so U32 can regression-check that nothing users rely on got slower or quieter by accident.',
-    criticalDeliverables: '1) Interaction Change Catalog (trigger -> behavior -> bridge); 2) Motion & timing budgets; 3) Reduced-motion parity plan; 4) Hero interaction choreography.',
-    dynamicSignals: ['sensory-motion', 'platform-ergonomics'],
-    directive: 'Interaction is where users FEEL the update. Make every change intentional, budgeted and reversible.',
-    qualityGate: 'No interaction exceeds its budget; every new motion has a reduced-motion twin.',
-    adaptiveFocus: {
-      app: "For apps: drag/reorder and multi-select feel even more trustworthy than before.",
-      tool: "For tools: input responsiveness (recalc <50ms) is protected as a hard floor.",
-      game: "For games: input latency is sacred — juice never adds a single frame of delay.",
-      experimental: "For sandboxes: pointer capture and pressure feel richer, never laggier.",
-      free: "For hybrids: interactions feel identical in both worlds — one shared muscle memory."
-    }
-  },
-  {
-    num: 16, stage: 2, stageName: 'Design', section: '2B: Evolution Design',
-    role: 'Internal API & Event Contract Evolution Planner',
-    mainTask: 'Design the updated internal contracts: function signatures (added/changed params + defaults), event names/payloads, state-action grammar, and module boundaries — with explicit backward-compatibility rules',
-    supportTask: 'Write the exact before/after signature table for every touched function so U23 can implement without re-deciding interfaces',
-    upstreamInputs: 'Steps U2, U7, U11 + Live script.js',
-    downstreamTarget: 'U23 (JS Change Spec), U31 (Parity Audit)',
-    creativeStretch: 'Find one internal contract that was implicit and dangerous (undocumented invariants, stringly-typed events) and promote it to an explicit, documented, validated contract.',
-    insightHarvest: 'Every renamed/retired internal call site is enumerated here (function -> call sites) so U23 leaves zero dangling references.',
-    criticalDeliverables: '1) Signature Diff Table (before/after/defaults); 2) Event & payload contract diff; 3) Call-site enumeration for every change; 4) Promoted implicit-contract documentation.',
-    dynamicSignals: ['tech-stack'],
-    directive: 'Internal or not, contracts are contracts. The updated app must boot with zero undefined-function and zero unknown-event references.',
-    qualityGate: 'Every changed signature has a compatibility default or a complete call-site update plan.',
-    adaptiveFocus: {
-      app: "For apps: render(state) and save/load contracts stay single-source-of-truth.",
-      tool: "For tools: the calculate(input) pipeline contract stays pure and testable.",
-      game: "For games: update(dt)/render(dt) and FSM transition contracts stay strict.",
-      experimental: "For sandboxes: parameter-set and seed contracts stay serializable.",
-      free: "For hybrids: the world-switch API stays atomic and reversible."
-    }
-  },
-  {
-    num: 17, stage: 2, stageName: 'Design', section: '2B: Evolution Design',
-    role: 'Performance & Resource Evolution Planner',
-    mainTask: 'Set performance floors for the updated app (first paint, interaction latency, sustained frame rate, memory ceiling) and design every goal to meet or beat the current app\'s numbers',
-    supportTask: 'Budget each new feature\'s cost (DOM nodes, listeners, per-frame work) and design its lazy/deferred/cancellable strategy before implementation',
-    upstreamInputs: 'Live codebase + Step U10 Charter + Blueprint platform settings',
-    downstreamTarget: 'U34 (Perf Verification), U21–U26 (specs get budgets inline)',
-    creativeStretch: 'Design one performance gift: find something the old app did wastefully (re-render storms, layout thrash, leak-prone listeners) and fix it so the update leaves the app faster than it found it.',
-    insightHarvest: 'Every RAF/interval/listener in the live codebase is inventoried with its lifecycle owner (who starts it, who stops it) — leaks found here become the perf gift list.',
-    criticalDeliverables: '1) Performance Floor Contract (per platform target); 2) Per-feature cost budgets + lazy strategies; 3) RAF/interval/listener lifecycle inventory; 4) Performance-gift fix design.',
-    dynamicSignals: ['platform-ergonomics', 'sensory-motion'],
-    directive: 'The updated app must feel at least as fast as the old one on its WEAKEST target device — that is the floor, not the desktop.',
-    qualityGate: 'Every new feature has a cost budget and a degradation path on weak hardware.',
-    adaptiveFocus: {
-      app: "For apps: list rendering of 200+ items stays smooth after the update.",
-      tool: "For tools: live recalc stays <50ms even with the new features attached.",
-      game: "For games: sustained 60fps with the new juice at 2x entity counts.",
-      experimental: "For sandboxes: canvas + any new live background layer coexist within the frame budget.",
-      free: "For hybrids: switching worlds never triggers a frame-rate cliff."
-    }
-  },
-  {
-    num: 18, stage: 2, stageName: 'Design', section: '2B: Evolution Design',
-    role: 'Error Handling, Resilience & Recovery Upgrader',
-    mainTask: 'Design the updated error-handling architecture: user-facing failure messages in plain language, input validation states, storage failure recovery, and network/capability fallbacks',
-    supportTask: 'Replace every silent catch, undefined-swallowing fallback and console-only error in the blast radius with a designed recovery path',
-    upstreamInputs: 'Step U5 Debt Register + Steps U6, U10',
-    downstreamTarget: 'U24 (Feature Specs), U33 (Failure Testing)',
-    creativeStretch: 'Design the "graceful degradation ladder": for the app\'s most advanced new capability, define progressively simpler fallbacks so the feature works for EVERYONE, just less richly.',
-    insightHarvest: 'Harvest every existing try/catch in the blast radius; each gets an explicit verdict: keep / redesign / remove (because the failure became impossible).',
-    criticalDeliverables: '1) Error UX catalogue (failure -> message -> recovery action); 2) Validation state designs per input; 3) Storage & capability fallback paths; 4) Graceful degradation ladder for flagship new features.',
-    dynamicSignals: ['mode-lens', 'persistence-io'],
-    directive: 'Errors are UX too. No updated feature ships without knowing exactly how it fails, what it says, and how it recovers.',
-    qualityGate: 'Every failure mode in the update\'s blast radius has a designed, human-readable response.',
-    adaptiveFocus: {
-      app: "For apps: quota-exceeded and corrupted-save both recover without data loss.",
-      tool: "For tools: invalid input never produces silently wrong output anymore.",
-      game: "For games: even a corrupted save lands in a playable fresh state with scores explained.",
-      experimental: "For sandboxes: WebGL/canvas failures fall back to a working simplified renderer.",
-      free: "For hybrids: one world failing never takes the other down with it."
-    }
-  },
-  {
-    num: 19, stage: 2, stageName: 'Design', section: '2B: Evolution Design',
-    role: 'Accessibility & Inclusive Update Auditor',
-    mainTask: 'Audit every planned change for accessibility impact: contrast, focus, keyboard operability, screen-reader announcements, touch-target sizes, motion safety — and design the a11y spec for each new UI element',
-    supportTask: 'Define the updated app\'s a11y floor (WCAG level, contrast minimums, target sizes, announcement rules) as a hard non-negotiable for implementation',
-    upstreamInputs: 'Steps U13, U15 + Blueprint A11y/Motion settings',
-    downstreamTarget: 'U21–U23 (specs), U35 (A11y Verification)',
-    creativeStretch: 'Find one interaction that was keyboard-hostile in the old app and design the update to make it a keyboard showcase.',
-    insightHarvest: 'List every aria-live region, focus trap and skip link in the live app — each must survive the update with its behavior intact or improved.',
-    criticalDeliverables: '1) Per-change a11y impact verdicts; 2) New-element a11y specs (roles, labels, announcements); 3) Updated a11y floor contract; 4) Keyboard-showcase upgrade design.',
-    dynamicSignals: ['platform-ergonomics', 'sensory-motion'],
-    directive: 'Accessibility is not a checklist — it is the update\'s promise that nobody gets locked out of the improvement.',
-    qualityGate: 'Zero regressions vs the old app; every new element operable by keyboard alone.',
-    adaptiveFocus: {
-      app: "For apps: bulk actions and dialogs keep focus management correct.",
-      tool: "For tools: every control reachable + operable by keyboard, values announced.",
-      game: "For games: one-switch / low-mobility play paths preserved or added.",
-      experimental: "For sandboxes: parameter controls remain screen-reader operable.",
-      free: "For hybrids: the world switch itself is keyboard operable with clear announcements."
-    }
-  },
-  {
-    num: 20, stage: 2, stageName: 'Design', section: '2B: Evolution Design',
-    role: 'Master Update Blueprint & Change Contract Lock',
-    mainTask: 'Consolidate U11–U19 into the single Master Update Blueprint: final architecture, final data model, final DOM/hooks plan, final visual language, final interaction set, final contracts — with zero unresolved options',
-    supportTask: 'Lock the Change Contract: a complete, ordered list of every atomic change (file, region, old -> new) that Phases 3–5 implement without re-deciding anything',
-    upstreamInputs: 'All of Phase 2',
-    downstreamTarget: 'All of Phase 3 (Implementation Blueprint)',
-    creativeStretch: 'Write the "Update README": a short user-facing summary of what changed and why — the changelog the update will eventually show its users.',
-    insightHarvest: 'Cross-check the locked blueprint against the U10 Charter: every charter goal is present, every protect-list item untouched, every bridge from U8 included.',
-    criticalDeliverables: '1) Master Update Blueprint (all decisions final); 2) Atomic Change Contract (ordered, exhaustive); 3) Charter-compliance cross-check; 4) User-facing Update README draft.',
-    dynamicSignals: ['mode-lens', 'tech-stack', 'persistence-io', 'visual-system'],
-    directive: 'From here, implementation steps EXECUTE the blueprint — they do not re-argue it. Ambiguity found later is resolved in favor of the Charter.',
-    qualityGate: 'Zero open questions; every change in the contract traces to a charter goal or a protect-list guarantee.',
-    adaptiveFocus: {
-      app: "For apps: the contract preserves the full data-safety chain end-to-end.",
-      tool: "For tools: the contract preserves calculation correctness end-to-end.",
-      game: "For games: the contract preserves the full playable loop end-to-end.",
-      experimental: "For sandboxes: the contract preserves render integrity end-to-end.",
-      free: "For hybrids: the contract preserves both worlds and their seam end-to-end."
-    }
-  },
-
-  // PHASE 3: IMPLEMENTATION BLUEPRINT (U21–U30)
-  {
-    num: 21, stage: 3, stageName: 'Blueprint', section: '3A: Implementation Specs',
-    role: 'HTML Structure Change Specification Engineer',
-    mainTask: 'Write the exact updated index.html change specification: for every touched region, the complete final markup (not diffs — the actual final code for changed regions), so emission is assembly, not invention',
-    supportTask: 'Verify every change against the hook disposition list from U13 so ids, data-actions and templates match what CSS/JS will be told to expect',
-    upstreamInputs: 'Step U20 Change Contract + Live index.html + Step U13 DOM Plan',
-    downstreamTarget: 'U22–U23 (CSS/JS specs), U41 (HTML Manifest), U48 (Emission)',
-    creativeStretch: 'Wherever new markup is added, author it at the same polish level as the app\'s best existing markup — indentation, comments and semantic care included.',
-    insightHarvest: 'Each specified region lists what it replaces and why — so U46 can verify nothing was dropped silently at emission time.',
-    criticalDeliverables: '1) Region-by-region final markup spec (complete code for every changed block); 2) Hook disposition cross-check table; 3) New-template/dialog specs; 4) Verification checklist for U46.',
-    dynamicSignals: ['mode-lens', 'platform-ergonomics'],
-    directive: 'Write the code NOW, in this step, in final form — later steps assemble and verify, they never re-invent markup under pressure.',
-    qualityGate: 'A cold reader could assemble the updated index.html from this spec alone with zero guesswork.',
-    adaptiveFocus: {
-      app: "For apps: list templates get the complete repeated-item markup.",
-      tool: "For tools: every new control ships with label, help text and error slot.",
-      game: "For games: HUD/overlay markup ships complete with ARIA live wiring.",
-      experimental: "For sandboxes: new HUD parameters ship with accessible control markup.",
-      free: "For hybrids: both worlds\' new regions are fully specified."
-    }
-  },
-  {
-    num: 22, stage: 3, stageName: 'Blueprint', section: '3A: Implementation Specs',
-    role: 'CSS Token & Rule Change Specification Engineer',
-    mainTask: 'Write the exact updated style.css change specification: final code for every new/changed token, component rule, state class, responsive branch, and every new visual layer (texture, back-lighting, light behaviour, live background) demanded by the Blueprint',
-    supportTask: 'Ensure 100% selector parity with the U21 HTML spec and 100% state-class parity with the U23 JS spec — zero styled-but-dead and zero used-but-unstyled selectors',
-    upstreamInputs: 'Steps U14 (Visual Evolution), U20 Contract, U21 HTML Spec',
-    downstreamTarget: 'U42 (CSS Manifest), U49 (Emission)',
-    creativeStretch: 'Craft the exact CSS for the update\'s visual signature moment at a level a master designer would sign — final values, easing curves, glow recipes, no approximations.',
-    insightHarvest: 'Every rule that changes behavior (not just values) is flagged so U32 can regression-check the interactions it powers.',
-    criticalDeliverables: '1) Final token definitions (complete :root block); 2) Final code for every new/changed rule; 3) Exact recipes for texture/backlight/light-behaviour/live-background layers per Blueprint; 4) Selector parity table.',
-    dynamicSignals: ['visual-system', 'sensory-motion'],
-    directive: 'No "add appropriate styling" hand-waving. This step writes the actual final CSS that goes in the file.',
-    qualityGate: 'Every selector in the updated app has its full rule written here; zero approximations.',
-    adaptiveFocus: {
-      app: "For apps: dense-state layouts (many items) stay beautiful in the spec.",
-      tool: "For tools: input states (focus/error/disabled) fully specified with high-contrast focus rings.",
-      game: "For games: HUD readability at all juice levels is specified with values.",
-      experimental: "For sandboxes: canvas edge cases (resize, DPR) have specified layout rules.",
-      free: "For hybrids: the world-switch transition has its complete keyframes written."
-    }
-  },
-  {
-    num: 23, stage: 3, stageName: 'Blueprint', section: '3A: Implementation Specs',
-    role: 'JavaScript Module Change Specification Engineer',
-    mainTask: 'Write the exact updated script.js change specification: final code for every new/changed function, handler, state slice and listener — assembled to match the U16 contract table exactly',
-    supportTask: 'Guarantee handler parity: every data-action/id the U21 HTML spec exposes has a working handler, and every handler the JS ships has real markup to catch',
-    upstreamInputs: 'Steps U16 (Contracts), U20 Contract, U21 HTML Spec, U12 Data Model',
-    downstreamTarget: 'U43 (JS Manifest), U50 (Emission)',
-    creativeStretch: 'Write the flagship new feature\'s core function at production quality NOW — the most-used code path of the whole update deserves its best craftsmanship here.',
-    insightHarvest: 'Each specified function lists its U16 signature, its call sites, and the test scenario from U29 that will verify it.',
-    criticalDeliverables: '1) Final code for every new/changed function & handler; 2) Handler-parity cross-check table; 3) State-slice diff with migration hooks marked; 4) Per-function test-scenario reference.',
-    dynamicSignals: ['tech-stack', 'persistence-io', 'mode-lens'],
-    directive: 'Write the real JS in this step. Emission (U50) is assembly + verification, never invention under token pressure.',
-    qualityGate: 'A cold reader could assemble the updated script.js from this spec with zero guesswork.',
-    adaptiveFocus: {
-      app: "For apps: CRUD + undo + export paths get final code for every changed branch.",
-      tool: "For tools: the calc pipeline changes ship as final, unit-annotated code.",
-      game: "For games: loop/FSM changes ship as final code with dt-safety built in.",
-      experimental: "For sandboxes: parameter/randomize changes ship as final, serializable code.",
-      free: "For hybrids: the seam API changes ship as final atomic code."
-    }
-  },
-  {
-    num: 24, stage: 3, stageName: 'Blueprint', section: '3A: Implementation Specs',
-    role: 'New Feature Deep-Implementation Specification Lead',
-    mainTask: 'For each genuinely NEW feature in the update: the complete behavioral spec — every input, every state, every edge, every feedback channel, every failure — written so completely that no implementation decision remains',
-    supportTask: 'Design each feature\'s integration: where it docks in the UI, how it announces itself to returning users, and how it stays out of the way of the old flows',
-    upstreamInputs: 'Step U20 Contract + Steps U21–U23 Specs',
-    downstreamTarget: 'U26 (Integration), U29 (Test Matrix)',
-    creativeStretch: 'For the flagship new feature, design the 10-second wow: what a user does, sees and feels in the first ten seconds of discovering it.',
-    insightHarvest: 'Each new feature lists its "quiet mode" — how it behaves for users who never touch it — so additions never tax people who just want the old app, better.',
-    criticalDeliverables: '1) Per-feature behavioral spec (inputs/states/edges/feedback/failures); 2) Integration & discoverability design; 3) The 10-second wow choreography; 4) Quiet-mode behavior per feature.',
-    dynamicSignals: ['mode-lens', 'sensory-motion'],
-    directive: 'A new feature is only "specified" when its worst day is designed, not just its demo path.',
-    qualityGate: 'Every feature has its failure, empty and first-run states fully designed.',
-    adaptiveFocus: {
-      app: "For apps: new features respect the undo and search paradigms of the host app.",
-      tool: "For tools: new features respect the precision and copy/export paradigms.",
-      game: "For games: new features respect the loop — nothing pauses the fun to explain itself.",
-      experimental: "For sandboxes: new features respect the direct-manipulation feel.",
-      free: "For hybrids: new features declare which world they belong to — or bridge both."
-    }
-  },
-  {
-    num: 25, stage: 3, stageName: 'Blueprint', section: '3A: Implementation Specs',
-    role: 'Data Migration Implementation Specialist',
-    mainTask: 'Turn U12\'s migration design into the exact final migration code (version detect -> transform -> validate -> persist, with legacy-pocket self-healing) ready to drop into script.js',
-    supportTask: 'Define the dry-run mode: the migration logs what it WOULD change for the first run, giving paranoid users trust and developers a debug window',
-    upstreamInputs: 'Step U12 Migration Design + U23 JS Spec',
-    downstreamTarget: 'U37 (Migration Rehearsal), U50 (Emission)',
-    creativeStretch: 'Design the migration\'s user-visible confirmation moment: a small, warm toast ("Your 47 items travelled safely to the new version") that turns an invisible triumph into felt trust.',
-    insightHarvest: 'Enumerate every data shape the LIVE codebase can possibly have written (including older versions found in notes.txt history) — the migration handles them all explicitly.',
-    criticalDeliverables: '1) Final migration code (complete); 2) Version-detection & branching logic; 3) Dry-run logging design; 4) Safe-travel confirmation UX.',
-    dynamicSignals: ['persistence-io'],
-    directive: 'The migration runs ONCE, on real user data, with no second chances. Write it like the parachute it is.',
-    qualityGate: 'Migration code handles clean, legacy, corrupted and empty stores; it never throws uncaught.',
-    adaptiveFocus: {
-      app: "For apps: id collisions and merge duplicates have explicit resolution rules.",
-      tool: "For tools: presets migrate with their parameters intact and typed.",
-      game: "For games: personal bests migrate with dates; new stats start fresh.",
-      experimental: "For sandboxes: seeds/presets migrate with full parameter fidelity.",
-      free: "For hybrids: both worlds\' data migrates in one transaction-like pass."
-    }
-  },
-  {
-    num: 26, stage: 3, stageName: 'Blueprint', section: '3B: Integration & Safety',
-    role: 'Cross-File Selector & Handler Parity Integrator',
-    mainTask: 'Reconcile U21+U22+U23 into one integrated parity map: every hook -> its rule(s) -> its handler(s) -> its state effects, proving the three files will agree with each other in the updated build',
-    supportTask: 'Kill every orphan found: dead selectors, unbound handlers, unused templates — and resolve every hotspot from U7 with its final integrated design',
-    upstreamInputs: 'Steps U21, U22, U23',
-    downstreamTarget: 'U30 (Contract Lock), U31 (Consistency Audit)',
-    creativeStretch: 'Build the "three-way trace": follow ONE user journey (the flagship new feature) across HTML -> CSS -> JS and back, proving the chain is unbroken at every hop.',
-    insightHarvest: 'Every integration hotspot gets a mini-integration-diagram: which files meet there and what each side expects from the others.',
-    criticalDeliverables: '1) Full Hook-Handler-Rule parity map; 2) Orphan elimination list; 3) Hotspot final designs; 4) Three-way trace of the flagship journey.',
-    dynamicSignals: ['tech-stack'],
-    directive: 'The updated app is ONE system in three files. This step proves they shake hands everywhere.',
-    qualityGate: 'Zero orphans, zero hotspots without final designs, flagship trace unbroken.',
-    adaptiveFocus: {
-      app: "For apps: the trace follows a full add -> edit -> undo -> export journey.",
-      tool: "For tools: the trace follows input -> calc -> error -> copy journey.",
-      game: "For games: the trace follows run -> score -> save -> restart journey.",
-      experimental: "For sandboxes: the trace follows randomize -> tweak -> save -> reload journey.",
-      free: "For hybrids: the trace crosses the world seam in both directions."
-    }
-  },
-  {
-    num: 27, stage: 3, stageName: 'Blueprint', section: '3B: Integration & Safety',
-    role: 'Micro-Interaction & Motion Update Specialist',
-    mainTask: 'Specify the final implementation of every changed/new micro-interaction: exact easing curves, durations, transforms, chained effects, audio cues and haptics — with reduced-motion twins for all',
-    supportTask: 'Define the feedback choreography for the update\'s hero interaction and each new feature\'s success/error/empty moments',
-    upstreamInputs: 'Step U15 Interaction Design + U22 CSS Spec + Blueprint motion settings',
-    downstreamTarget: 'U31 (Parity Audit), U48–U50 (Emissions)',
-    creativeStretch: 'Design the update\'s "signature transition": the one new motion users will remember the app by (and its reduced-motion soul).',
-    insightHarvest: 'Every motion that changes from the old app is listed old-timing -> new-timing so habit bridges stay honest.',
-    criticalDeliverables: '1) Final micro-interaction code specs (curves, durations, transforms); 2) Reduced-motion twins; 3) Hero + feature choreography; 4) Old->new timing change list.',
-    dynamicSignals: ['sensory-motion', 'visual-system'],
-    directive: 'Motion is communication. Every animation must answer: what just happened, and is anything still loading?',
-    qualityGate: 'Every interaction has final values; every motion has a reduced-motion twin; budget from U15 respected.',
-    adaptiveFocus: {
-      app: "For apps: completion feedback (saved/done) is unmistakable but never naggy.",
-      tool: "For tools: recalcs animate in <80ms or not at all — no blurry in-betweens.",
-      game: "For games: juice layers add feel without stealing frame budget from input.",
-      experimental: "For sandboxes: parameter changes ripple at exactly the same latency as before.",
-      free: "For hybrids: the signature transition becomes the world-switch itself."
-    }
-  },
-  {
-    num: 28, stage: 3, stageName: 'Blueprint', section: '3B: Integration & Safety',
-    role: 'Copy, Content & Empty-State Update Wordsmith',
-    mainTask: 'Write every piece of user-facing copy the update touches: new-feature microcopy, changed labels, tooltips, empty states, error messages, and the update announcement for returning users — in the app\'s established voice',
-    supportTask: 'Audit every string in the blast radius for clarity and warmth; rewrite anything that reads like an error message from a compiler',
-    upstreamInputs: 'Steps U18 (Error UX), U24 (Feature Specs) + live copy',
-    downstreamTarget: 'U48 (Emission), U29 (Test scenarios reference copy)',
-    creativeStretch: 'Write the update\'s one-line haiku: a single sentence, shown once, that makes the returning user smile about the update.',
-    insightHarvest: 'Match the app\'s existing tone (harvest 5 example strings from the live app first) so new copy sounds native, not marketing.',
-    criticalDeliverables: '1) Complete copy sheet for all touched strings (final text, placement); 2) Error-message rewrites in plain language; 3) Empty/loading states copy; 4) The one-line update haiku.',
-    dynamicSignals: ['mode-lens'],
-    directive: 'Users read at a glance at best. Six honest words beat thirty clever ones, every time.',
-    qualityGate: 'Every string in the blast radius is final; no Lorem, no TODO, no jargon without a plain-language gloss.',
-    adaptiveFocus: {
-      app: "For apps: empty states invite the next action in the app\'s own tone.",
-      tool: "For tools: errors always name the exact field and the fix.",
-      game: "For games: HUD labels stay short and glanceable mid-play.",
-      experimental: "For sandboxes: parameter names stay poetic-but-clear.",
-      free: "For hybrids: copy maintains one voice across both worlds."
-    }
-  },
-  {
-    num: 29, stage: 3, stageName: 'Blueprint', section: '3B: Integration & Safety',
-    role: 'Verification Scenario Matrix Author',
-    mainTask: 'Author the complete manual test matrix for the updated app: per-feature happy paths, every habit-bridge path, every migration path, every failure state, and cross-device sweeps — each as a numbered, executable scenario',
-    supportTask: 'Mark each scenario Critical (must pass before emission) or Extended (post-emission confidence sweep), and trace each to the charter goal it protects',
-    upstreamInputs: 'Steps U20 Contract, U24 Specs, U25 Migration, U8 Habit Bridges',
-    downstreamTarget: 'U31–U40 (the entire verification phase executes this matrix)',
-    creativeStretch: 'Design the "angry user suite": 5 scenarios modeling a tired, impatient user (double-clicks everything, back-buttons mid-flow, rotates the device, goes offline mid-save) — the update must survive all of them smiling.',
-    insightHarvest: 'Every regression risk flagged in U5, U7 and U32-precursors becomes an explicit scenario here — nothing flagged earlier escapes testing.',
-    criticalDeliverables: '1) Numbered scenario matrix (Critical/Extended); 2) Angry-user suite (5 scenarios); 3) Charter-goal traceability table; 4) Cross-device sweep checklist.',
-    dynamicSignals: ['mode-lens', 'platform-ergonomics', 'persistence-io'],
-    directive: 'Write scenarios a human can actually execute in 30 seconds each — a test nobody runs protects nothing.',
-    qualityGate: 'Every charter goal + every bridge + every migration has at least one Critical scenario.',
-    adaptiveFocus: {
-      app: "For apps: scenarios cover full CRUD, undo and export round-trips.",
-      tool: "For tools: scenarios cover precision edges and copy/export paths.",
-      game: "For games: scenarios cover full runs, deaths, saves and restarts.",
-      experimental: "For sandboxes: scenarios cover save/reload and snapshot fidelity.",
-      free: "For hybrids: scenarios cross the world seam repeatedly, in both directions."
-    }
-  },
-  {
-    num: 30, stage: 3, stageName: 'Blueprint', section: '3B: Integration & Safety',
-    role: 'Final Implementation Contract Locksmith',
-    mainTask: 'Consolidate U21–U29 into the locked Final Implementation Contract: the complete, ordered, file-tagged manifest of every atomic change with its final code reference — the single source the emission steps assemble from',
-    supportTask: 'Run the pre-verification triad: (a) every charter goal has its implementation located, (b) every protect-list item has its guard scenario, (c) every U29 Critical scenario has a named code path — zero gaps allowed',
-    upstreamInputs: 'All of Phase 3',
-    downstreamTarget: 'U31–U47 (Verification + Consolidation + Emission)',
-    creativeStretch: 'Write the emission-readiness oath: the one-paragraph standard any emitted file must meet, which U47 will enforce ruthlessly.',
-    insightHarvest: 'Freeze every remaining "nice to have" into the Defer list from U9 — emission discipline starts here.',
-    criticalDeliverables: '1) Locked Implementation Contract (atomic, ordered, file-tagged); 2) Pre-verification triad results; 3) Emission-readiness standard; 4) Frozen defer list.',
-    dynamicSignals: ['tech-stack', 'mode-lens', 'persistence-io', 'visual-system'],
-    directive: 'From this step on, the update is a build, not a debate. Everything decided; everything located; nothing invented.',
-    qualityGate: 'Triad passes with zero gaps; contract covers 100% of the change surface.',
-    adaptiveFocus: {
-      app: "For apps: the contract preserves the data-safety chain with named code paths.",
-      tool: "For tools: the contract preserves calculation correctness with named code paths.",
-      game: "For games: the contract preserves the playable loop with named code paths.",
-      experimental: "For sandboxes: the contract preserves render integrity with named code paths.",
-      free: "For hybrids: the contract preserves both worlds + seam with named code paths."
-    }
-  },
-
-  // PHASE 4: INTEGRATION, QUALITY & SAFETY VERIFICATION (U31–U40)
-  {
-    num: 31, stage: 4, stageName: 'Verify', section: '4A: Quality Gates',
-    role: 'Cross-File Consistency & Parity Auditor',
-    mainTask: 'Execute the consistency audit: every hook/style/handler named in the Implementation Contract reconciles across all three files; every selector styled, every handler bound, every template used, every announcement wired',
-    supportTask: 'Simulate the updated app\'s boot sequence mentally line-by-line and flag any reference that resolves to nothing (the classic zero-console-error guarantee check)',
-    upstreamInputs: 'Steps U26 Parity Map + U30 Locked Contract',
-    downstreamTarget: 'U32–U33 (Regression & Stress), U40 (Harmony Gate)',
-    creativeStretch: 'Build the "parity proof": a three-column table (HTML hook | CSS rule | JS handler) for the entire updated app, proving no cell is empty.',
-    insightHarvest: 'Every disagreement found is logged with its fix — these fixes join the contract as amendments before emission.',
-    criticalDeliverables: '1) Executed parity audit results (pass/fix per row); 2) Boot-sequence simulation trace; 3) Amendment list for the contract; 4) Parity proof table.',
-    dynamicSignals: ['tech-stack'],
-    directive: 'Consistency is not a vibe — it is a table with no empty cells.',
-    qualityGate: 'Parity proof table complete; boot simulation reaches init() with zero unresolved references.',
-    adaptiveFocus: {
-      app: "For apps: view-switch parity (every view reachable, every view renderable) is proven.",
-      tool: "For tools: input-state parity (focus/error/disabled) is proven across every control.",
-      game: "For games: FSM transition parity is proven (every state reachable + exitable).",
-      experimental: "For sandboxes: parameter-UI parity is proven (every knob wired both ways).",
-      free: "For hybrids: seam parity is proven in both directions."
-    }
-  },
-  {
-    num: 32, stage: 4, stageName: 'Verify', section: '4A: Quality Gates',
-    role: 'Regression & Backward-Compatibility Sentinel',
-    mainTask: 'Execute the regression audit against the OLD app\'s behavior: every protect-list item, every habit bridge, every timing change from U15, and every U29 Critical scenario is checked to behave exactly as the contract promises',
-    supportTask: 'Produce the Old-vs-New behavior comparison table for every user-visible path that the update touches at all',
-    upstreamInputs: 'Steps U8 Habit Bridges, U15 Timing Changes, U30 Contract, U29 Matrix',
-    downstreamTarget: 'U40 (Harmony Gate), U46 (Final Anti-Regression Sweep)',
-    creativeStretch: 'Hunt the "silent regression" class: changes nobody ordered (focus order drifting, sounds getting quieter, timings stretching by 100ms) — the regressions users feel but never report.',
-    insightHarvest: 'Every protect-list guard from U30 is traced to its test scenario and marked enforced.',
-    criticalDeliverables: '1) Regression audit results (per protect-item + bridge); 2) Old-vs-New behavior table; 3) Silent-regression hunt findings; 4) Enforced guard trace.',
-    dynamicSignals: ['mode-lens', 'sensory-motion', 'persistence-io'],
-    directive: 'The update improves the app; it does not quietly rearrange what users already loved.',
-    qualityGate: 'Zero unbridged regressions; every guard enforced; silent-regression hunt complete.',
-    adaptiveFocus: {
-      app: "For apps: undo depth and export formats are verified unchanged-or-better.",
-      tool: "For tools: recalc latency and copy formats verified unchanged-or-better.",
-      game: "For games: input latency and scoring fairness verified unchanged-or-better.",
-      experimental: "For sandboxes: pointer precision and snapshot quality verified unchanged-or-better.",
-      free: "For hybrids: both worlds verified unchanged-or-better — especially the untouched one."
-    }
-  },
-  {
-    num: 33, stage: 4, stageName: 'Verify', section: '4A: Quality Gates',
-    role: 'Edge Case & Failure Mode Stress Tester',
-    mainTask: 'Execute the failure-mode audit on the updated design: every input at its extremes, every state at its boundaries, every timing race, every storage failure — each with its designed response from U18',
-    supportTask: 'Run the angry-user suite from U29 against the contract and design any missing recovery that surfaces',
-    upstreamInputs: 'Steps U18 Error UX, U24 Feature Specs, U29 Matrix',
-    downstreamTarget: 'U34–U35, U40 (remaining gates)',
-    creativeStretch: 'Design the chaos monkey pass: list the 3 most absurd-but-possible user actions (paste 50k chars, click during migration, hold 8 keys) and prove the updated app survives each gracefully.',
-    insightHarvest: 'Every failure found without a designed response becomes an amendment — this is the last cheap moment to catch them.',
-    criticalDeliverables: '1) Edge/extreme input audit; 2) Timing & race audit; 3) Storage failure audit; 4) Chaos-monkey pass results + amendments.',
-    dynamicSignals: ['mode-lens', 'persistence-io'],
-    directive: 'The updated app must fail like a professional: loudly enough to be understood, softly enough to be forgiven.',
-    qualityGate: 'Every tested failure lands in a designed, human-readable state — no crashes, no freezes, no silent corruption.',
-    adaptiveFocus: {
-      app: "For apps: rapid multi-add + immediate undo + reload mid-save is stress-proven.",
-      tool: "For tools: extreme values, empty input and paste-bombs produce designed responses.",
-      game: "For games: tab-blur mid-run, device rotate mid-play and death-at-same-frame-as-save are proven.",
-      experimental: "For sandboxes: resize mid-render and randomize-mid-drag are proven.",
-      free: "For hybrids: world-switch during any in-flight action is proven atomic."
-    }
-  },
-  {
-    num: 34, stage: 4, stageName: 'Verify', section: '4A: Quality Gates',
-    role: 'Performance & Memory Guard Auditor',
-    mainTask: 'Audit the updated design against the U17 Performance Floor Contract: per-interaction latency, sustained frame rate with the update\'s new layers active, listener/RAF lifecycle closure, and memory ceiling on the weakest target platform',
-    supportTask: 'Design the degradation ladder activation points: exactly when (and how) the app sheds load on weak devices — including how the new visual layers (live background, backlight physics) step down',
-    upstreamInputs: 'Step U17 Floors + U22 CSS Spec + U23 JS Spec',
-    downstreamTarget: 'U40 (Harmony Gate), U49–U50 (Emission must honor ladders)',
-    creativeStretch: 'Verify the update\'s performance gift from U17 actually ships: the wasteful pattern the update fixes stays fixed, with a named code path.',
-    insightHarvest: 'Every new RAF/interval/listener introduced by the update is inventoried with its stop condition — the anti-leak ledger.',
-    criticalDeliverables: '1) Floor-contract audit per platform target; 2) Degradation ladder activation design; 3) Anti-leak ledger (every cycle has a stop); 4) Performance-gift verification.',
-    dynamicSignals: ['platform-ergonomics', 'sensory-motion'],
-    directive: 'New beauty must never tax the weakest device the old app served well.',
-    qualityGate: 'All floors pass on the weakest target; every cycle in the ledger stops; the gift ships.',
-    adaptiveFocus: {
-      app: "For apps: 200-item lists stay smooth with all new layers active.",
-      tool: "For tools: recalc <50ms holds with the new features attached.",
-      game: "For games: 60fps holds at 2x entities with new juice layers on.",
-      experimental: "For sandboxes: canvas + live background coexist inside the frame budget.",
-      free: "For hybrids: world switching stays frame-stable with all layers active."
-    }
-  },
-  {
-    num: 35, stage: 4, stageName: 'Verify', section: '4A: Quality Gates',
-    role: 'Accessibility & Keyboard Flow Verifier',
-    mainTask: 'Execute the a11y audit of the updated design: every new element reachable and operable by keyboard, contrast ratios computed (not eyeballed), focus order mapped, announcements scripted, touch targets measured',
-    supportTask: 'Verify the keyboard showcase from U19 actually outperforms the old app, and that reduced-motion parity holds for every new effect',
-    upstreamInputs: 'Step U19 A11y Specs + U27 Motion Specs + U21 HTML Spec',
-    downstreamTarget: 'U40 (Harmony Gate), U48 (Emission)',
-    creativeStretch: 'Compute and document the exact contrast values for the update\'s new colors — numbers in the notes, not adjectives.',
-    insightHarvest: 'Every focus-visible ring specified in U22 is traced to its real interactive element — no invisible focus anywhere.',
-    criticalDeliverables: '1) Keyboard operability map (every new control); 2) Computed contrast table; 3) Screen-reader script for flagship feature; 4) Reduced-motion parity confirmation.',
-    dynamicSignals: ['platform-ergonomics', 'sensory-motion'],
-    directive: 'The update is for everyone who used the old app — including everyone who uses it differently.',
-    qualityGate: 'Zero a11y regressions vs the old app; flagship feature fully keyboard-operable with clear announcements.',
-    adaptiveFocus: {
-      app: "For apps: new dialogs/modals trap and restore focus correctly.",
-      tool: "For tools: every new control operable + values announced by keyboard alone.",
-      game: "For games: new features reachable in one-switch mode too.",
-      experimental: "For sandboxes: new parameters operable without pointer precision.",
-      free: "For hybrids: the world switch announces its state change to screen readers."
-    }
-  },
-  {
-    num: 36, stage: 4, stageName: 'Verify', section: '4A: Quality Gates',
-    role: 'Mobile & Cross-Device Update Verifier',
-    mainTask: 'Verify the updated design across the platform spectrum: phone-thumb ergonomics, tablet split layouts, desktop density, safe-area insets, orientation changes and dynamic viewport units — with every new UI element\'s responsive behavior specified',
-    supportTask: 'Prove the update\'s new features are not desktop-only accidents: each new control gets a mobile-native interaction design (thumb reach, target size, gesture mapping)',
-    upstreamInputs: 'Blueprint Platform Settings + U21 HTML Spec + U22 CSS Spec',
-    downstreamTarget: 'U40 (Harmony Gate), U48–U49 (Emissions)',
-    creativeStretch: 'Design the update\'s one-handed mobile win: how the flagship feature becomes even BETTER on a phone than on desktop.',
-    insightHarvest: 'Every breakpoint in the updated CSS spec is verified against a real device class from the Blueprint platform selection.',
-    criticalDeliverables: '1) Per-device-class verification results; 2) Mobile-native design per new control; 3) Breakpoint audit; 4) The one-handed mobile win design.',
-    dynamicSignals: ['platform-ergonomics'],
-    directive: 'If the update feels desktop-first, it is half an update. Phone users are first-class citizens.',
-    qualityGate: 'Every new control has a working mobile interaction; zero horizontal scroll at 320px.',
-    adaptiveFocus: {
-      app: "For apps: new bulk actions get a mobile-native alternative (long-press or select mode).",
-      tool: "For tools: new precision controls get mobile-friendly steppers + big handles.",
-      game: "For games: new features map to taps/holds — never to nonexistent keys.",
-      experimental: "For sandboxes: parameter HUD collapses gracefully to a phone drawer.",
-      free: "For hybrids: the seam gesture works one-handed on phones."
-    }
-  },
-  {
-    num: 37, stage: 4, stageName: 'Verify', section: '4A: Quality Gates',
-    role: 'Data Safety & Migration Rehearsal Director',
-    mainTask: 'Rehearse the migration from U25 against every data shape the old app could have produced: dry-run first, then full rehearsal, verifying the legacy-pocket self-healing and the safe-travel confirmation UX end-to-end',
-    supportTask: 'Verify rollback safety: if migration half-fails, prove exactly what the user sees and that their data survives in the legacy pocket',
-    upstreamInputs: 'Steps U25 Migration Code, U6 Data Map, U12 Design',
-    downstreamTarget: 'U40 (Harmony Gate), U50 (Emission)',
-    creativeStretch: 'Design the migration\'s "second patient" rule: migrating the SAME data twice must be perfectly idempotent — no doubles, no loss, no drift.',
-    insightHarvest: 'Each rehearsal outcome is logged per data shape — the rehearsal record becomes the emission checklist item for migration.',
-    criticalDeliverables: '1) Dry-run rehearsal results per data shape; 2) Full rehearsal results; 3) Idempotency proof; 4) Rollback-safety verification + confirmation UX check.',
-    dynamicSignals: ['persistence-io'],
-    directive: 'Rehearse until the migration is boring. Boring migrations are what safe data feels like.',
-    qualityGate: 'All data shapes migrate cleanly, idempotently, with zero loss and a friendly confirmation.',
-    adaptiveFocus: {
-      app: "For apps: 3 collections (empty/50/1000 items) all rehearsed.",
-      tool: "For tools: presets (default/custom/extreme) all rehearsed.",
-      game: "For games: score tables (empty/veteran/corrupted) all rehearsed.",
-      experimental: "For sandboxes: saved artworks/seeds (default/rich) all rehearsed.",
-      free: "For hybrids: data from BOTH worlds rehearsed in one pass, twice."
-    }
-  },
-  {
-    num: 38, stage: 4, stageName: 'Verify', section: '4A: Quality Gates',
-    role: 'Security, Input & XSS Re-Auditor',
-    mainTask: 'Re-audit the updated attack surface: every string the app renders from user input, every innerHTML-adjacent path, every file import/export, every eval-adjacent pattern in the blast radius',
-    supportTask: 'Verify the updated export/import paths (including any new upload/download features) validate their inputs strictly and fail closed',
-    upstreamInputs: 'Steps U23 JS Spec, U25 Migration + live codebase',
-    downstreamTarget: 'U40 (Harmony Gate), U50 (Emission)',
-    creativeStretch: 'Add one trust-visibility touch: where the app handles user files or data, make the safety visible (a small badge or wording that shows the app validated what it loaded).',
-    insightHarvest: 'Any pre-existing unsafe pattern discovered in the blast radius gets an amendment — leave the app safer than the update found it.',
-    criticalDeliverables: '1) Input-path audit (every render of user data); 2) Import/export validation verification; 3) Amendment list for unsafe patterns found; 4) Trust-visibility touch design.',
-    dynamicSignals: ['tech-stack'],
-    directive: 'Every user string is hostile until escaped. Every imported file is foreign until validated.',
-    qualityGate: 'Zero unescaped user-data renders in the blast radius; imports fail closed; trust touch designed.',
-    adaptiveFocus: {
-      app: "For apps: item titles/tags render through the safe path everywhere, including exports.",
-      tool: "For tools: pasted raw input (JSON/CSV) is validated before ANY parse executes.",
-      game: "For games: player names/initials on the high-score board render safely.",
-      experimental: "For sandboxes: imported seeds/presets are schema-checked before use.",
-      free: "For hybrids: shared-state links decode defensively in both worlds."
-    }
-  },
-  {
-    num: 39, stage: 4, stageName: 'Verify', section: '4A: Quality Gates',
-    role: 'Code Quality & Convention Compliance Auditor',
-    mainTask: 'Audit the assembled update code against the U4 Convention Contract: naming, structure, comment style, error style — verifying the new code is indistinguishable in quality from the codebase\'s best existing sections',
-    supportTask: 'Sweep for update-smell: dead code from removed features, commented-out experiments, stale comments that no longer match code, and leftover debug logging',
-    upstreamInputs: 'Steps U4 Contract, U23 JS Spec, U22 CSS Spec, U21 HTML Spec',
-    downstreamTarget: 'U40 (Harmony Gate), U46 (Final Sweep)',
-    creativeStretch: 'Passion-detail pass: find 5 comment/structure touch-ups that would make the original author smile — the update leaves the campsite cleaner.',
-    insightHarvest: 'Every file\'s final state is sanity-checked against its spec — any drift found here is corrected in the contract before emission.',
-    criticalDeliverables: '1) Convention compliance results; 2) Update-smell sweep findings; 3) Campsite touch-ups (5); 4) Spec-vs-final drift corrections.',
-    dynamicSignals: ['tech-stack'],
-    directive: 'Ship code the codebase would have written itself, on its best day.',
-    qualityGate: 'Compliance passes; zero update-smell; drift corrected back to spec.',
-    adaptiveFocus: {
-      app: "For apps: view modules read as cleanly as the original ones.",
-      tool: "For tools: calculation code reads like a well-documented formula sheet.",
-      game: "For games: the loop reads as cleanly as the original tick.",
-      experimental: "For sandboxes: parameter code reads like poetry with types.",
-      free: "For hybrids: the seam code is exemplary — it is the newest thing everyone will read."
-    }
-  },
-  {
-    num: 40, stage: 4, stageName: 'Verify', section: '4A: Quality Gates',
-    role: 'Pre-Emission Harmony Gatekeeper',
-    mainTask: 'Run the final gate across U31–U39: every audit passed or amended, every amendment itself re-audited, the Implementation Contract updated to its truly-final state, and the emission-readiness oath from U30 declared PASSED',
-    supportTask: 'Produce the Emission Order of Operations: the exact sequence U41–U50 will follow, with the verification data each emission step must cross-check as it writes',
-    upstreamInputs: 'All of Phase 4',
-    downstreamTarget: 'U41–U50 (Consolidation + Emission)',
-    creativeStretch: 'Write the "if-anything-breaks" card: the 3 most likely emission failure modes and the pre-planned response for each — so emission never improvises.',
-    insightHarvest: 'Every phase-4 finding is resolved or consciously accepted with a written reason — nothing is swept under the emission carpet.',
-    criticalDeliverables: '1) Gate results summary (all audits); 2) Final-final Implementation Contract; 3) Emission Order of Operations; 4) If-anything-breaks card.',
-    dynamicSignals: ['mode-lens', 'tech-stack', 'persistence-io', 'visual-system', 'platform-ergonomics'],
-    directive: 'Emission is a privilege the update earns here. If the gate fails, the fix goes upstream — never into the emitted file.',
-    qualityGate: 'All gates green or accepted-with-reason; oath declared PASSED; emission order unambiguous.',
-    adaptiveFocus: {
-      app: "For apps: data-safety chain from U6 to U37 is traced green end-to-end.",
-      tool: "For tools: calculation-correctness chain from U1 to U39 is traced green end-to-end.",
-      game: "For games: playable-loop chain from U3 to U36 is traced green end-to-end.",
-      experimental: "For sandboxes: render-integrity chain from U2 to U34 is traced green end-to-end.",
-      free: "For hybrids: both-worlds + seam chain is traced green end-to-end."
-    }
-  },
-
-  // PHASE 5: BUILD & DELIVER THE UPDATED FILES (U41–U50)
-  {
-    num: 41, stage: 5, stageName: 'Deliver', section: '5A: Emission',
-    role: 'HTML Change Manifest Consolidator',
-    mainTask: 'Assemble the complete, final index.html: the untouched regions taken verbatim from the live file + the changed regions from the U21 spec + all U31–U40 amendments — reconciled into one ordered build plan',
-    supportTask: 'Build the region-by-region assembly list (keep-verbatim / replace-with / insert-after) that U48 will execute mechanically',
-    upstreamInputs: 'Live index.html + Steps U21, U31, U40',
-    downstreamTarget: 'U48 (index.html Emission)',
-    creativeStretch: 'Pre-verify the emitted file\'s "diff elegance": the final index.html diff vs the old file contains ONLY contract changes — zero accidental reformats to pollute the update.',
-    insightHarvest: 'Every region from the U7 Touch Map appears in the assembly list exactly once — completeness is proven before any code is emitted.',
-    criticalDeliverables: '1) Ordered region assembly list; 2) Keep-verbatim region inventory; 3) Diff-elegance pre-verification; 4) Region completeness proof.',
-    dynamicSignals: ['mode-lens', 'platform-ergonomics'],
-    directive: 'Prepare the emission so precisely that U48 becomes transcription, not authorship.',
-    qualityGate: 'Every region dispositioned exactly once; keep-regions untouched; diff contains only contract changes.',
-    adaptiveFocus: {
-      app: "For apps: view containers and list templates are dispositioned explicitly.",
-      tool: "For tools: form fieldsets and output panels are dispositioned explicitly.",
-      game: "For games: canvas, HUD and overlay regions are dispositioned explicitly.",
-      experimental: "For sandboxes: canvas + parameter HUD regions are dispositioned explicitly.",
-      free: "For hybrids: both world containers + the seam element are dispositioned explicitly."
-    }
-  },
-  {
-    num: 42, stage: 5, stageName: 'Deliver', section: '5A: Emission',
-    role: 'CSS Change Manifest Consolidator',
-    mainTask: 'Assemble the complete, final style.css build plan: verbatim sections, replaced/retuned rules from U22, new layers (texture, back-lighting, light behaviour, live background) with their exact final code, and the token block diff',
-    supportTask: 'Order the rules for maintainability: tokens first, then base, then components, then features, then responsive branches — matching the original file\'s organization',
-    upstreamInputs: 'Live style.css + Steps U14, U22, U27, U34, U40',
-    downstreamTarget: 'U49 (style.css Emission)',
-    creativeStretch: 'Design the CSS diff elegance: grouping and comments arranged so the update\'s changes read as a story in the diff, not a scramble.',
-    insightHarvest: 'Every selector from the U31 parity table appears in exactly one disposition (kept/replaced/added) — parity is pre-proven.',
-    criticalDeliverables: '1) Ordered rule assembly plan; 2) Token block diff (final values); 3) New-layer code pack (complete); 4) Selector disposition proof.',
-    dynamicSignals: ['visual-system', 'sensory-motion'],
-    directive: 'The updated stylesheet should read like the original author came back a better designer.',
-    qualityGate: 'All selectors dispositioned; new layers have final code; degradation ladders included for heavy effects.',
-    adaptiveFocus: {
-      app: "For apps: state classes for all item/view states are in the plan.",
-      tool: "For tools: input states (focus/error/disabled) all dispositioned.",
-      game: "For games: HUD + juice state classes all dispositioned.",
-      experimental: "For sandboxes: canvas + parameter states all dispositioned.",
-      free: "For hybrids: world-switch classes + both worlds' states dispositioned."
-    }
-  },
-  {
-    num: 43, stage: 5, stageName: 'Deliver', section: '5A: Emission',
-    role: 'JavaScript Change Manifest Consolidator',
-    mainTask: 'Assemble the complete, final script.js build plan: verbatim modules, changed functions with their final code from U23, the migration module from U25, new-feature modules from U24, and init() updates',
-    supportTask: 'Order the assembly to match the original file\'s structure and verify every U16 contract change lands with all its call sites updated',
-    upstreamInputs: 'Live script.js + Steps U16, U23, U24, U25, U40',
-    downstreamTarget: 'U50 (script.js Emission)',
-    creativeStretch: 'Plan the "zero-dead-reference" emission: list every function/variable the update removes, and prove every reference to each is also removed or updated in the same emission.',
-    insightHarvest: 'The anti-leak ledger from U34 is embedded in the plan: every new cycle\'s start/stop pair is placed in its final home.',
-    criticalDeliverables: '1) Ordered module assembly plan; 2) Final code pack for every changed/new function; 3) Zero-dead-reference removal proof; 4) Cycle lifecycle placements.',
-    dynamicSignals: ['tech-stack', 'persistence-io', 'mode-lens'],
-    directive: 'Prepare the script so precisely that U50 is assembly with verification, never authorship under pressure.',
-    qualityGate: 'Every function dispositioned; every removed symbol has zero remaining references; migration module fully placed.',
-    adaptiveFocus: {
-      app: "For apps: render/save/undo module changes all carry final code.",
-      tool: "For tools: calc pipeline changes carry final code with unit checks.",
-      game: "For games: loop/FSM changes carry final code with dt-safety.",
-      experimental: "For sandboxes: parameter/seed changes carry final serializable code.",
-      free: "For hybrids: the seam API changes carry final atomic code."
-    }
-  },
-  {
-    num: 44, stage: 5, stageName: 'Deliver', section: '5A: Emission',
-    role: 'Element-by-Element Visual Parity Planner',
-    mainTask: 'Walk every element type in the updated app (buttons, toggles, inputs, cards, tabs, dialogs, toasts, HUD chips) and verify its final visual treatment: state classes, focus rings, backlight treatment per the Back-Light Studio config, texture placement per the Texture settings, and light treatment per the Light Behaviour settings',
-    supportTask: 'Produce the Element Treatment Matrix: element type x states (default/hover/active/focus/disabled/loading) x files responsible — every cell filled',
-    upstreamInputs: 'Steps U22 CSS Plan, Blueprint (Texture/Backlight/Light/LiveBG), U35 A11y',
-    downstreamTarget: 'U48–U50 (Emissions must satisfy the matrix)',
-    creativeStretch: 'Verify the update\'s visual signature detail from U14 lands on every element it should — consistency is the difference between "designed" and "patched".',
-    insightHarvest: 'The per-element backlight settings (toggle/button/card/input/tab enabled + colors + intensity) from the Blueprint are translated into their exact final CSS/JS treatments here.',
-    criticalDeliverables: '1) Element Treatment Matrix (complete); 2) Backlight per-element final treatments; 3) Texture/Light placement final rules; 4) Visual-signature consistency verification.',
-    dynamicSignals: ['visual-system', 'sensory-motion'],
-    directive: 'Every element type must feel like it came from the same update, on the same day, by the same hand.',
-    qualityGate: 'Matrix has zero empty cells; all Blueprint visual settings realized with exact treatments.',
-    adaptiveFocus: {
-      app: "For apps: list-item cards in all their states are matrix-complete.",
-      tool: "For tools: precision inputs and steppers are matrix-complete.",
-      game: "For games: HUD elements across all juice levels are matrix-complete.",
-      experimental: "For sandboxes: parameter controls are matrix-complete.",
-      free: "For hybrids: elements of BOTH worlds are matrix-complete."
-    }
-  },
-  {
-    num: 45, stage: 5, stageName: 'Deliver', section: '5A: Emission',
-    role: 'Save, Load & Settings Parity Planner',
-    mainTask: 'Verify the complete data round-trip of the updated app: save -> reload -> migrate -> load -> edit -> save, with the new features\' data slots, the old features\' preserved slots, and the settings\' backward compatibility',
-    supportTask: 'Reconcile the three files\' responsibilities in the round-trip: who writes, who migrates, who reads, who validates — one owner per key, no orphans',
-    upstreamInputs: 'Steps U12, U25, U37 + U43 Plan',
-    downstreamTarget: 'U46 (Anti-Regression Sweep), U50 (Emission)',
-    creativeStretch: 'Design the "time-traveler test": data saved by the OLD app version, loaded by the NEW one, edited, saved again, then loaded by the new one again — perfect at every hop.',
-    insightHarvest: 'The storage-key ownership map from U6 is finalized: every key, every version, one owner each.',
-    criticalDeliverables: '1) Round-trip verification plan; 2) Key ownership map (final); 3) Time-traveler test design; 4) Settings compatibility rules (old settings + new settings coexist).',
-    dynamicSignals: ['persistence-io'],
-    directive: 'Old data is a guest of honor in the new app — treat it with ceremony.',
-    qualityGate: 'Round-trip is provable key-by-key; time-traveler test fully designed; zero orphan keys.',
-    adaptiveFocus: {
-      app: "For apps: item collections survive the round-trip with ids intact.",
-      tool: "For tools: presets round-trip with full fidelity + new defaults for new fields.",
-      game: "For games: scores/unlocks round-trip; new stats initialize without hiding old ones.",
-      experimental: "For sandboxes: artworks/seeds round-trip pixel-perfect.",
-      free: "For hybrids: both worlds\' data round-trips atomically."
-    }
-  },
-  {
-    num: 46, stage: 5, stageName: 'Deliver', section: '5A: Emission',
-    role: 'Final Anti-Regression & Dead-Code Sweep Operator',
-    mainTask: 'Execute the last full-body sweep of the assembled update: every protect-list guard re-verified, every U29 Critical scenario mapped to its final code path, every dead reference/dead selector/dead handler eliminated, and every defer-list item confirmed deferred',
-    supportTask: 'Run the U21/U42/U43 verification checklists written by the spec authors — the checklists exist exactly for this moment',
-    upstreamInputs: 'Steps U21, U42, U43 checklists + U29 Matrix + U30 Contract',
-    downstreamTarget: 'U47 (Zero-Defect Gate)',
-    creativeStretch: 'The one-hour-user simulation: mentally use the updated app as a real user for one hour (open, play, edit, save, leave, return) and catch whatever the checklists missed.',
-    insightHarvest: 'Every sweep finding is either fixed into a manifest or explicitly accepted with a reason recorded in the contract.',
-    criticalDeliverables: '1) Sweep results (guards, scenarios, dead code); 2) One-hour-user simulation findings; 3) Manifest fixes applied; 4) Accepted-with-reason register.',
-    dynamicSignals: ['tech-stack', 'mode-lens', 'persistence-io'],
-    directive: 'This sweep is the last line of defense before the files are born. Leave nothing for the preview console to discover.',
-    qualityGate: 'Zero unexplained findings; all Critical scenarios code-verified; dead code at zero.',
-    adaptiveFocus: {
-      app: "For apps: the full user hour includes a reload mid-edit and a quota-exceeded save attempt.",
-      tool: "For tools: the user hour includes every input edge and a copy at each stage.",
-      game: "For games: the user hour includes 3 full runs and a score submission.",
-      experimental: "For sandboxes: the user hour includes save/reload and a snapshot export.",
-      free: "For hybrids: the user hour crosses the seam in both directions repeatedly."
-    }
-  },
-  {
-    num: 47, stage: 5, stageName: 'Deliver', section: '5A: Emission',
-    role: 'Zero-Defect Emission Gatekeeper',
-    mainTask: 'Declare the emission triple-check PASSED: (1) every manifest has final code for every change, (2) every audit from U31–U46 is green or accepted, (3) the three manifests (U41/U42/U43) together cover 100% of the U30 Implementation Contract — then authorize emission',
-    supportTask: 'Freeze the emission briefs: the exact context summaries each emission engineer (U48–U50) receives, containing the manifest, the guard checklists, and the verification data relevant to its file',
-    upstreamInputs: 'U41, U42, U43 manifests + U44, U45, U46 sweeps + U40 Gate',
-    downstreamTarget: 'U48–U50 (Emissions)',
-    creativeStretch: 'Write the emission dedication: one sentence naming WHO this update serves — the tired implementer at U48 reads it and emits with purpose.',
-    insightHarvest: 'Any contract item that never surfaced in a manifest is hunted down NOW — a silent dropout here is a silent regression in the built app.',
-    criticalDeliverables: '1) Triple-check declaration; 2) Frozen emission briefs (3); 3) Contract-coverage proof (100%); 4) Emission dedication.',
-    dynamicSignals: ['mode-lens', 'tech-stack', 'persistence-io', 'visual-system'],
-    directive: 'Nothing emits from memory. Everything emits from the frozen briefs. No exceptions, no heroics.',
-    qualityGate: 'Triple-check passed; coverage 100%; briefs frozen; emission authorized.',
-    adaptiveFocus: {
-      app: "For apps: the data-safety chain appears in all three briefs.",
-      tool: "For tools: the correctness chain appears in all three briefs.",
-      game: "For games: the playable-loop chain appears in all three briefs.",
-      experimental: "For sandboxes: the render-integrity chain appears in all three briefs.",
-      free: "For hybrids: the both-worlds chain appears in all three briefs."
-    }
-  },
-  {
-    num: 48, stage: 5, stageName: 'Deliver', section: '5B: Code Output',
-    targetFile: 'html',
-    role: 'Principal Update Engineer (index.html)',
-    mainTask: 'Emit the complete, production-ready UPDATED index.html: the live file with every manifest change applied verbatim — preserving all untouched regions byte-for-byte',
-    supportTask: 'Apply every U41 assembly instruction, satisfy the U44 Element Matrix for markup, keep every hook exactly as U13/U21 specified, and preserve semantic structure, ARIA and tab order',
-    upstreamInputs: 'Live index.html + U41 Manifest + U47 Frozen Brief',
-    downstreamTarget: 'index.html Deliverable (Version N+1) & U49',
-    creativeStretch: 'The emitted file is not "old file plus patches" — it reads as one freshly-authored, confident document.',
-    insightHarvest: 'Cross-check the emitted markup against the U21 hook disposition one final time as you write.',
-    criticalDeliverables: 'Raw, complete, valid UPDATED index.html only.',
-    dynamicSignals: ['mode-lens', 'platform-ergonomics', 'visual-system', 'constraints-anti'],
-    directive: 'Output ONLY the complete updated index.html — no markdown fences, no commentary, no omitted sections, no placeholders, nothing truncated.',
-    qualityGate: 'Every hook from the manifest present; every untouched region preserved; document is complete and valid.',
-    adaptiveFocus: {
-      app: "For apps: every view container and list template survives with its hooks.",
-      tool: "For tools: every control keeps labels, help text and error slots.",
-      game: "For games: canvas + HUD + overlays sit in the planned DOM order.",
-      experimental: "For sandboxes: canvas + parameter HUD preserved and extended correctly.",
-      free: "For hybrids: both worlds' containers + the seam element all present."
-    }
-  },
-  {
-    num: 49, stage: 5, stageName: 'Deliver', section: '5B: Code Output',
-    targetFile: 'css',
-    role: 'Principal Update Engineer (style.css)',
-    mainTask: 'Emit the complete, production-ready UPDATED style.css: the live file with every manifest change applied — preserving untouched sections, applying all token diffs, and integrating the new visual layers (texture, back-lighting, light behaviour, live background) with their exact final code',
-    supportTask: 'Match 100% of the updated index.html hooks and the U44 Element Matrix; include degradation ladders for heavy effects and reduced-motion twins for every new motion',
-    upstreamInputs: 'Updated index.html (U48) + U42 Manifest + U47 Frozen Brief',
-    downstreamTarget: 'style.css Deliverable (Version N+1) & U50',
-    creativeStretch: 'The emitted stylesheet should make the update\'s visual signature feel inevitable — as if the app was always meant to look this way.',
-    insightHarvest: 'Verify against the U31 parity table as you write: every hook styled, every state class real.',
-    criticalDeliverables: 'Raw, complete, valid UPDATED style.css only.',
-    dynamicSignals: ['visual-system', 'sensory-motion', 'tech-stack', 'platform-ergonomics'],
-    directive: 'Output ONLY the complete updated style.css — no markdown fences, no commentary, no omitted rules, nothing truncated.',
-    qualityGate: 'Every selector parity-checked against updated index.html; token diff complete; zero !important escapes.',
-    adaptiveFocus: {
-      app: "For apps: all item/view state classes present for the updated markup.",
-      tool: "For tools: input states with high-contrast focus rings all present.",
-      game: "For games: HUD + juice classes with reduced-motion twins present.",
-      experimental: "For sandboxes: canvas layout + parameter states present.",
-      free: "For hybrids: world-switch transitions with reduced-motion twins present."
-    }
-  },
-  {
-    num: 50, stage: 5, stageName: 'Deliver', section: '5B: Code Output',
-    targetFile: 'js',
-    role: 'Principal Update Engineer (script.js)',
-    mainTask: 'Emit the complete, production-ready UPDATED script.js: the live file with every manifest change applied — preserving untouched modules, integrating the migration module, new-feature modules and updated contracts, and matching 100% of the updated index.html and style.css',
-    supportTask: 'Implement the round-trip save/load/migrate chain from U45, every handler from the parity table, the anti-leak ledger (every cycle stops), and the U34 degradation ladders',
-    upstreamInputs: 'Updated index.html (U48) + Updated style.css (U49) + U43 Manifest + U47 Frozen Brief',
-    downstreamTarget: 'script.js Deliverable (Version N+1) + Live Preview',
-    creativeStretch: 'The first load of the updated app must feel like a homecoming: old data greets you, new features reveal themselves naturally, and everything simply works — zero console errors.',
-    insightHarvest: 'Cross-check every selector and state class against the two live emitted files as you write — parity is 100% or it is 0%.',
-    criticalDeliverables: 'Raw, complete, valid UPDATED script.js only.',
-    dynamicSignals: ['mode-lens', 'tech-stack', 'persistence-io', 'sensory-motion', 'platform-ergonomics', 'constraints-anti'],
-    directive: 'Output ONLY the complete updated script.js — no markdown fences, no commentary, zero TODOs, zero stubs, zero truncated functions.',
-    qualityGate: 'Boots with zero console errors; migration runs safely; every handler fires; old data round-trips; works offline.',
-    adaptiveFocus: {
-      app: "For apps: a full add -> edit -> undo -> export session is verified in code.",
-      tool: "For tools: recalc <50ms with new features verified in code.",
-      game: "For games: a full run -> score -> save -> restart is verified in code.",
-      experimental: "For sandboxes: randomize -> tweak -> save -> reload is verified in code.",
-      free: "For hybrids: both worlds + the seam are verified in code."
-    }
-  }
-];
-
-// =========================================================================
-// 10-STEP GRAPHIC DESIGN POLISH PIPELINE — refinement, not reinvention.
-// Finds every graphic design element in the active files that can be
-// polished, tidied and perfected (added DETAIL, never big redesign),
-// then emits the fully polished files.
-// =========================================================================
 const POLISH_PIPELINE_STEPS = [
   {
     num: 1, stage: 1, stageName: 'Census & Space', section: 'P1: Element Census',
@@ -4439,10 +2244,7 @@ function renderNotesFromIR(ir) {
   return lines.join('\n');
 }
 
-const state = {
-  apiKeys: [],
-  activeKeyIndex: 0,
-  nextKeyIndex: 0,
+const DEFAULT_APP_SETTINGS = Object.freeze({
   model: 'gemini-4-hydrogen',
   thinkingLevel: 'xhigh',
   maxOutputTokens: 65536,
@@ -4453,6 +2255,17 @@ const state = {
   bgKeepAliveEnabled: true,
   osNotifEnabled: true,
   autoResumeOnReload: true,
+  githubRepo: '',
+  autoCheckUpdates: true,
+  tpmLimit: 45000,
+  tpmSafetyMargin: 0.85
+});
+
+const state = {
+  ...DEFAULT_APP_SETTINGS,
+  apiKeys: [],
+  activeKeyIndex: 0,
+  nextKeyIndex: 0,
   storagePersisted: false,
   studioConfig: createDefaultStudioConfig('app'),
   activeBpTab: 'essentials',
@@ -4470,16 +2283,12 @@ const state = {
     enhance: { level: 'standard', tone: 'keep', loading: false, result: '' }
   },
   // GitHub update checker state (for this app itself)
-  githubRepo: '',
-  autoCheckUpdates: true,
   updateStatus: null,
   lastUpdateCheck: null,
   userPrompt: '',
   notesText: '',
   appIR: createEmptyAppIR(),
   evoIR: createEmptyAppIR(),
-  tpmLimit: 45000,
-  tpmSafetyMargin: 0.85,
   tpmWindow: [],
   htmlCode: '',
   cssCode: '',
@@ -4523,7 +2332,7 @@ const state = {
   fileHandle: null,
   previewErrors: [],
   buildMetadata: {
-    studioVersion: '8.1.3',
+    studioVersion: '9.1.0',
     createdAt: null,
     model: null,
     projectType: null,
@@ -4580,6 +2389,7 @@ const el = {
   settingsModal: document.getElementById('settingsModal'),
   closeSettingsBtn: document.getElementById('closeSettingsBtn'),
   saveSettingsBtn: document.getElementById('saveSettingsBtn'),
+  resetSettingsBtn: document.getElementById('resetSettingsBtn'),
   modelInput: document.getElementById('modelInput'),
   thinkingLevelSelect: document.getElementById('thinkingLevelSelect'),
   maxTokensInput: document.getElementById('maxTokensInput'),
@@ -8809,7 +6619,7 @@ function updateMediaSessionMetadata(title, detail) {
     const batText = getBatteryShortString();
 
     navigator.mediaSession.metadata = new MediaMetadata({
-      title: title || '50-Point Web App Studio',
+      title: title || 'A.I Dev Studio',
       artist: `${detail || 'Background Build Active'} • ${doneCount}/50 (${pct}%) • ${keyLabel}`,
       album: `${state.model}${batText ? ` • ${batText}` : ''}`,
       artwork: [
@@ -9427,14 +7237,19 @@ function updateProgressUI(activeStepNum = 0, retryState = false) {
   stagePills.forEach((pill) => {
     const sNum = Number(pill.dataset.stageFilter);
     const dot = pill.querySelector('.stage-dot');
-    const startStep = (sNum - 1) * 10 + 1;
-    const endStep = sNum * 10;
+    const stageSteps = getActiveSteps().filter((st) => st.stage === sNum);
+    const startStep = stageSteps.length ? stageSteps[0].num : (sNum - 1) * 10 + 1;
+    const endStep = stageSteps.length ? stageSteps[stageSteps.length - 1].num : sNum * 10;
 
     let stageDone = true;
-    for (let i = startStep; i <= endStep; i++) {
-      if (!state.completedSteps[i]) {
-        stageDone = false;
-        break;
+    if (stageSteps.length) {
+      stageDone = stageSteps.every((st) => state.completedSteps[st.qid] || state.completedSteps[st.num]);
+    } else {
+      for (let i = startStep; i <= endStep; i++) {
+        if (!state.completedSteps[i]) {
+          stageDone = false;
+          break;
+        }
       }
     }
     const stageActive = activeStepNum >= startStep && activeStepNum <= endStep;
@@ -9459,7 +7274,7 @@ function updateProgressUI(activeStepNum = 0, retryState = false) {
 }
 
 function updateControlButtons() {
-  const canResume = !state.isRunning && state.nextStepIndex > 0 && state.nextStepIndex < 50 && state.userPrompt.trim().length > 0;
+  const canResume = !state.isRunning && state.nextStepIndex > 0 && state.nextStepIndex < (window.__v9QueueTotal ? window.__v9QueueTotal() : 50) && state.userPrompt.trim().length > 0;
   el.startBuildBtn.disabled = state.isRunning;
   el.promptInput.disabled = state.isRunning;
   if (el.openImproverBtn) {
@@ -9775,7 +7590,7 @@ function runDeterministicVerification() {
   state.verificationFindings = findings;
   state.buildMetadata = {
     ...state.buildMetadata,
-    studioVersion: '8.1.3',
+    studioVersion: '9.1.0',
     model: state.model,
     projectType: state.studioConfig.projectType,
     verifiedAt: new Date().toISOString(),
@@ -10089,6 +7904,23 @@ async function callPrimaryModelRespectful(systemPrompt, userPrompt, stepObj, opt
   const statusLabel = opts.statusLabel || 'AI request';
   let transientAttempt = 0;
   let forceOmitThinking = false;
+  let activeModel = opts.modelOverride || state.model;
+  if (!opts.modelOverride && opts.useTeamRouting !== false && window.V9Team && typeof window.V9Team.acquireRouteForTask === 'function') {
+    const teamRoute = window.V9Team.acquireRouteForTask({
+      isCodeWrite: Boolean(opts.isCodeWrite),
+      skillTag: opts.skillTag || (opts.isCodeWrite ? 'code-editing' : 'r-and-d-research'),
+      estimatedInputTokens: Math.ceil(((systemPrompt || '').length + (userPrompt || '').length) / 4)
+    }, state.keyPool, state.model);
+    if (teamRoute && teamRoute.modelId) {
+      activeModel = teamRoute.modelId;
+    }
+    if (teamRoute && teamRoute.wait && teamRoute.isCodeWrite) {
+      const waitMs = Math.max(1500, (teamRoute.waitUntil || (Date.now() + 30000)) - Date.now());
+      el.pipelineStatusText.textContent = teamRoute.reason || ('Waiting for Best-AI Code Editor (' + activeModel + ') cooldown...');
+      await sleepWithAbort(waitMs, state.abortController?.signal, null, null);
+      refreshExpiredCooldowns();
+    }
+  }
 
   while (true) {
     if (state.abortController?.signal.aborted) {
@@ -10170,9 +8002,10 @@ async function callPrimaryModelRespectful(systemPrompt, userPrompt, stepObj, opt
       });
     }
 
-    const endpoint = `${GEMINI_API_BASE}/${encodeURIComponent(state.model)}:generateContent`;
-    const generationConfig = { maxOutputTokens: state.maxOutputTokens };
-    const thinkingCfg = getThinkingConfigForModel(state.model, state.thinkingLevel, forceOmitThinking);
+    const targetModel = opts.modelOverride || activeModel || state.model;
+    const endpoint = `${GEMINI_API_BASE}/${encodeURIComponent(targetModel)}:generateContent`;
+    const generationConfig = { maxOutputTokens: opts.maxOutputTokensOverride || state.maxOutputTokens };
+    const thinkingCfg = opts.thinkingConfigOverride !== undefined ? opts.thinkingConfigOverride : getThinkingConfigForModel(targetModel, state.thinkingLevel, forceOmitThinking);
     if (thinkingCfg) generationConfig.thinkingConfig = thinkingCfg;
 
     try {
@@ -10206,6 +8039,10 @@ async function callPrimaryModelRespectful(systemPrompt, userPrompt, stepObj, opt
         updateKeyPoolUI();
 
         const data = await response.json();
+
+        if (typeof window.__v9ObserveGeminiResponse === 'function') {
+          try { window.__v9ObserveGeminiResponse(data, stepObj, { model: state.model }); } catch (_) {}
+        }
 
         if (data?.promptFeedback?.blockReason) {
           throw new Error(formatGenerationBlock(
@@ -10410,6 +8247,8 @@ async function rerunFromStep(stepNum) {
 }
 
 async function runPipeline(startFresh = true) {
+  if (startFresh && typeof window.__v9StartBuild === 'function') return window.__v9StartBuild(true);
+  if (!startFresh && typeof window.__v9ResumeBuild === 'function') return window.__v9ResumeBuild();
   const stats = getKeyPoolStats();
   if (stats.total === 0) {
     showToast('Please add at least one Google AI Studio API key first.', 'warn');
@@ -10504,8 +8343,8 @@ async function runPipeline(startFresh = true) {
 
   const executeLoop = async () => {
     try {
-      for (let idx = state.nextStepIndex; idx < PIPELINE_STEPS.length; idx++) {
-        const step = PIPELINE_STEPS[idx];
+      const _dynSteps = []; for (let idx = state.nextStepIndex; idx < _dynSteps.length; idx++) {
+        const step = _dynSteps[idx];
         const stepStartTs = Date.now();
 
         el.pipelineStatusText.textContent = `Step ${step.num}/50 (${step.stageName}): ${step.role}...`;
@@ -10586,7 +8425,7 @@ async function runPipeline(startFresh = true) {
         updateProgressUI(step.num, false);
         renderChecklist(step.num, false);
 
-        if (idx < PIPELINE_STEPS.length - 1) {
+        if (idx < _dynSteps.length - 1) {
           await sleepWithAbort(state.delayMs, state.abortController.signal, (rem) => {
             const msg = `Completed Step ${step.num}/50 — next step in ${(rem / 1000).toFixed(1)}s...`;
             el.pipelineStatusText.textContent = msg;
@@ -10806,7 +8645,7 @@ function getActiveNotepadData() {
 // installed PWA in place. Set the repo in Settings.
 // =========================================================================
 
-let APP_VERSION = '8.0.0';
+let APP_VERSION = '9.1.0';
 
 function parseGithubRepoInput(raw, branchHint) {
   let s = String(raw || '').trim();
@@ -11459,9 +9298,8 @@ async function handleUploadedFiles(fileList) {
 // stepper adapt to whichever pipeline is (or was last) running.
 // =========================================================================
 function getActiveSteps() {
-  if (state.pipelineMode === 'update') return UPDATE_PIPELINE_STEPS;
   if (state.pipelineMode === 'polish') return POLISH_PIPELINE_STEPS;
-  return PIPELINE_STEPS;
+  return [];
 }
 
 function getActiveCompleted() {
@@ -12795,7 +10633,7 @@ function renderUpdateRunning() {
     renderUpdateStudio();
     return;
   }
-  const steps = UPDATE_PIPELINE_STEPS;
+  const steps = (window.V9 && window.V9.queue) ? window.V9.queue.buildInitial('update') : [];
   const doneCount = Object.keys(evo.completedSteps || {}).length;
   const running = Boolean(evo.isRunning);
   const nextStep = steps[Math.min(evo.nextStepIndex, steps.length - 1)];
@@ -13019,7 +10857,10 @@ async function runEvoPipeline(kind, resume = false) {
 
   ensureVersionSystem();
   syncActiveVersionFromEditors();
-  const steps = kind === 'update' ? UPDATE_PIPELINE_STEPS : POLISH_PIPELINE_STEPS;
+  if (kind === 'update' && typeof window.__v9StartUpdate === 'function') {
+    return window.__v9StartUpdate({ resume: Boolean(resume) });
+  }
+  const steps = POLISH_PIPELINE_STEPS;
 
   let evo;
   if (resume && state.evoRun && state.evoRun.kind === kind && state.evoRun.nextStepIndex < steps.length) {
@@ -14208,12 +12049,14 @@ el.notifResumeBtn.addEventListener('click', () => {
     runEvoPipeline('update', true);
   } else if (state.pipelineMode === 'polish' && state.evoRun && state.evoRun.kind === 'polish') {
     runEvoPipeline('polish', true);
+  } else if (window.__v9ResumeBuild) {
+    window.__v9ResumeBuild();
   } else {
     runPipeline(false);
   }
 });
 
-el.settingsBtn.addEventListener('click', () => {
+function syncSettingsFormFromState() {
   el.modelInput.value = state.model;
   el.thinkingLevelSelect.value = state.thinkingLevel;
   el.maxTokensInput.value = state.maxOutputTokens;
@@ -14226,11 +12069,35 @@ el.settingsBtn.addEventListener('click', () => {
   el.bgKeepAliveToggle.checked = state.bgKeepAliveEnabled;
   el.osNotifToggle.checked = state.osNotifEnabled;
   if (el.autoResumeOnReloadToggle) el.autoResumeOnReloadToggle.checked = state.autoResumeOnReload;
-  el.settingsModal.classList.remove('hidden');
   renderUpdateSection();
+}
+
+el.settingsBtn.addEventListener('click', () => {
+  syncSettingsFormFromState();
+  el.settingsModal.classList.remove('hidden');
 });
 
 el.closeSettingsBtn.addEventListener('click', () => el.settingsModal.classList.add('hidden'));
+
+function resetAppSettingsToDefaults() {
+  if (state.isRunning) {
+    showToast('Pause the current run before resetting app settings.', 'warn');
+    return;
+  }
+
+  Object.assign(state, DEFAULT_APP_SETTINGS);
+  state.updateStatus = null;
+  safeSet('wbs_github_repo', state.githubRepo);
+  safeSet('wbs_auto_check_updates', state.autoCheckUpdates ? '1' : '0');
+  safeSet('wbs_last_update_result', 'null');
+  saveSettingsSnapshot();
+  syncSettingsFormFromState();
+  el.modelBadge.textContent = `${state.model} • ${state.thinkingLevel}`;
+  updateKeepAliveBadges();
+  showToast('App settings restored to defaults. API keys, prompts, and project data were kept.', 'success');
+}
+
+el.resetSettingsBtn.addEventListener('click', resetAppSettingsToDefaults);
 
 el.saveSettingsBtn.addEventListener('click', () => {
   state.model = el.modelInput.value.trim() || 'gemini-4-hydrogen';
@@ -14388,7 +12255,7 @@ window.addEventListener('resize', () => {
 el.buildForm.addEventListener('submit', (e) => {
   e.preventDefault();
   if (state.isRunning) return;
-  runPipeline(true);
+  if (window.__v9StartBuild) window.__v9StartBuild(true); else runPipeline(true);
 });
 
 el.pauseBtn.addEventListener('click', () => {
@@ -14397,7 +12264,7 @@ el.pauseBtn.addEventListener('click', () => {
 
 el.resumeBtn.addEventListener('click', () => {
   if (state.isRunning) return;
-  runPipeline(false);
+  if (window.__v9ResumeBuild) window.__v9ResumeBuild(); else runPipeline(false);
 });
 
 el.resetRunBtn.addEventListener('click', () => {
@@ -14567,7 +12434,7 @@ el.collapsedPauseBtn.addEventListener('click', () => {
   if (state.abortController) state.abortController.abort();
 });
 el.collapsedResumeBtn.addEventListener('click', () => {
-  if (!state.isRunning) runPipeline(false);
+  if (!state.isRunning) { if (window.__v9ResumeBuild) window.__v9ResumeBuild(); else runPipeline(false); }
 });
 
 let lastMobileCodeTab = 'html';
@@ -14774,7 +12641,7 @@ if (el.backToBuildBtn) el.backToBuildBtn.addEventListener('click', () => {
       savedEvo.isRunning = false;
       state.evoRun = savedEvo;
       if (savedEvo.ir) state.evoIR = deepMergeIR(createEmptyAppIR(), savedEvo.ir);
-      const evoSteps = savedEvo.kind === 'update' ? UPDATE_PIPELINE_STEPS : POLISH_PIPELINE_STEPS;
+      const evoSteps = savedEvo.kind === 'update' ? ((window.V9 && window.V9.queue) ? window.V9.queue.buildInitial('update') : []) : POLISH_PIPELINE_STEPS;
       setPipelineMode(savedEvo.kind === 'update' ? 'update' : 'polish');
       const nextIdx = Math.min(savedEvo.nextStepIndex || 0, evoSteps.length);
       if (nextIdx > 0 && nextIdx < evoSteps.length) {
@@ -14802,7 +12669,7 @@ if (el.backToBuildBtn) el.backToBuildBtn.addEventListener('click', () => {
   renderChecklist(0, false);
   updateControlButtons();
 
-  if (state.nextStepIndex > 0 && state.nextStepIndex < 50) {
+  if (state.nextStepIndex > 0 && state.nextStepIndex < (window.__v9QueueTotal ? window.__v9QueueTotal() : 50)) {
     if (wasRunning && state.autoResumeOnReload && state.apiKeys.length > 0 && state.userPrompt) {
       el.pipelineStatusText.textContent = `Auto-resuming Step ${state.nextStepIndex + 1}/50...`;
       updateLiveNotificationBar({
@@ -14812,7 +12679,7 @@ if (el.backToBuildBtn) el.backToBuildBtn.addEventListener('click', () => {
         stepNum: state.nextStepIndex + 1
       });
       setTimeout(() => {
-        if (!state.isRunning) runPipeline(false);
+        if (!state.isRunning) { if (window.__v9ResumeBuild) window.__v9ResumeBuild(); else runPipeline(false); }
       }, 800);
     } else {
       el.pipelineStatusText.textContent = `Saved session at Step ${state.nextStepIndex}/50 — ready to Resume`;
@@ -14823,7 +12690,7 @@ if (el.backToBuildBtn) el.backToBuildBtn.addEventListener('click', () => {
         stepNum: state.nextStepIndex
       });
     }
-  } else if (state.nextStepIndex >= 50) {
+  } else if (state.nextStepIndex >= (window.__v9QueueTotal ? window.__v9QueueTotal() : 50)) {
     el.pipelineStatusText.textContent = 'Previous 50-Step Build Loaded';
     updateLiveNotificationBar({
       mode: 'complete',
@@ -14833,6 +12700,16 @@ if (el.backToBuildBtn) el.backToBuildBtn.addEventListener('click', () => {
     });
   }
 
+  window.__v8KeyPoolHooks = {
+    getKeys: () => state.keyPool,
+    getModel: () => state.model,
+    saveKeyPool,
+    updateKeyPoolUI,
+    setModel: (m) => { state.model = m; if (el.modelSelect) el.modelSelect.value = m; saveSettings(); }
+  };
+  if (window.V9 && window.V9.db && typeof window.V9.db.migrateV8LocalStorageToIDB === 'function') {
+    window.V9.db.migrateV8LocalStorageToIDB().catch(() => {});
+  }
   if (!state.timerWorker) setInterval(onHeartbeatTick, 1000);
   refreshIcons();
 })();

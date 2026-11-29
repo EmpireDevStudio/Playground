@@ -1245,3 +1245,518 @@ textarea.tab-panel {
     animation: none !important;
   }
 }
+
+/* =========================================================================
+   v9.0 — DYNAMIC MULTI-FILE ARCHITECTURE STYLES
+   Navigation rail, full-width screens, VFS tree, project cards, phase map,
+   checkpoint popup, token charts, nav hub. Appended to the full v8.2.2
+   stylesheet (which is preserved above, untouched).
+   ========================================================================= */
+
+/* ---------- global: mobile bottom nav superseded by Navigation Hub -------- */
+#mobileBottomNav { display: none !important; }
+
+/* ---------- Navigation Rail (desktop) ---------- */
+#v9NavRail { width: 176px; }
+body.v9-rail-collapsed #v9NavRail { width: 58px; }
+
+.v9-rail-btn {
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  width: 100%;
+  padding: 0.55rem 0.65rem;
+  border-radius: 0.65rem;
+  border: 1px solid transparent;
+  background: transparent;
+  color: #94a3b8;
+  font-size: 11px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background-color 0.15s ease, color 0.15s ease, border-color 0.15s ease;
+  white-space: nowrap;
+  flex-shrink: 0;
+}
+
+.v9-rail-btn:hover { background: rgba(30, 41, 59, 0.55); color: #e2e8f0; }
+
+.v9-rail-btn.is-active {
+  background: rgba(99, 102, 241, 0.18);
+  border-color: rgba(99, 102, 241, 0.45);
+  color: #c7d2fe;
+  box-shadow: 0 4px 14px -8px rgba(99, 102, 241, 0.55);
+}
+
+body.v9-rail-collapsed .v9-rail-btn { justify-content: center; padding: 0.55rem 0; }
+body.v9-rail-collapsed .v9-rail-label { display: none; }
+
+/* ---------- Screen switching (single vs split arrangements) ---------- */
+.v9-screen-part { min-height: 0; }
+
+/* Single arrangement — desktop */
+@media (min-width: 1024px) {
+  body[data-v9-arr="single"][data-v9-screen="studio"] #leftPane,
+  body[data-v9-arr="single"][data-v9-screen="pipeline"] #leftPane { display: flex; width: 100%; border-right: none; }
+  body[data-v9-arr="single"][data-v9-screen="studio"] #rightPane,
+  body[data-v9-arr="single"][data-v9-screen="pipeline"] #rightPane { display: none; }
+  body[data-v9-arr="single"][data-v9-screen="files"] #rightPane,
+  body[data-v9-arr="single"][data-v9-screen="preview"] #rightPane { display: flex; flex: 1; width: 100%; }
+  body[data-v9-arr="single"][data-v9-screen="files"] #leftPane,
+  body[data-v9-arr="single"][data-v9-screen="preview"] #leftPane { display: none; }
+
+  /* Split arrangement — both panes visible (classic v8 workspace) */
+  body[data-v9-arr="split"] #leftPane { display: flex; width: 46%; border-right: 1px solid rgba(30, 41, 59, 0.8); }
+  body[data-v9-arr="split"] #rightPane { display: flex; flex: 1; }
+  body[data-v9-arr="split"] #v9StudioScreen { display: flex; }
+  body[data-v9-arr="split"] #v9PipelineScreen { display: flex; }
+}
+
+/* Full-width dedicated screens always take over (any arrangement) */
+body[data-v9-screen="projects"] #leftPane,
+body[data-v9-screen="projects"] #rightPane,
+body[data-v9-screen="diagnostics"] #leftPane,
+body[data-v9-screen="diagnostics"] #rightPane,
+body[data-v9-screen="tokens"] #leftPane,
+body[data-v9-screen="tokens"] #rightPane { display: none; }
+
+body[data-v9-screen="projects"] #v9ProjectsScreen,
+body[data-v9-screen="diagnostics"] #v9DiagnosticsScreen,
+body[data-v9-screen="tokens"] #v9TokensScreen { display: flex; }
+
+.v9-screen-full { position: absolute; inset: 0; }
+
+/* Screen parts inside the left pane */
+body[data-v9-screen="studio"] #v9StudioScreen { display: flex; }
+body[data-v9-screen="studio"] #v9PipelineScreen { display: none; }
+body[data-v9-screen="pipeline"] #v9StudioScreen { display: none; }
+body[data-v9-screen="pipeline"] #v9PipelineScreen { display: flex; }
+
+/* Mobile: panes always full width, single screen */
+@media (max-width: 1023px) {
+  #leftPane { display: none; width: 100% !important; border-right: none; }
+  #rightPane { display: none; width: 100% !important; }
+  body[data-v9-screen="studio"] #leftPane,
+  body[data-v9-screen="pipeline"] #leftPane { display: flex; }
+  body[data-v9-screen="files"] #rightPane,
+  body[data-v9-screen="preview"] #rightPane { display: flex; }
+  body[data-v9-screen="studio"] #v9PipelineScreen,
+  body[data-v9-screen="pipeline"] #v9StudioScreen { display: none; }
+  #v9FilesToolbar { flex-wrap: nowrap; }
+}
+
+/* Preview screen: full-bleed (hide chrome, keep the preview sub-bar + console) */
+body[data-v9-screen="preview"] #workspaceTabsRow,
+body[data-v9-screen="preview"] #versionStrip,
+body[data-v9-screen="preview"] #notesSubBar,
+body[data-v9-screen="preview"] #v9FilesToolbar { display: none !important; }
+
+/* ---------- v9 action / tool / budget cards ---------- */
+.v9-action-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  text-align: left;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(30, 41, 59, 0.95);
+  background: #0d131f;
+  padding: 0.85rem;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
+}
+
+.v9-action-card:hover { border-color: rgba(99, 102, 241, 0.55); background: #101828; transform: translateY(-1px); }
+.v9-action-card:active { transform: scale(0.99); }
+
+.v9-action-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.1rem;
+  height: 2.1rem;
+  border-radius: 0.75rem;
+  border: 1px solid;
+  flex-shrink: 0;
+}
+
+.v9-tool-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+  width: 100%;
+  text-align: left;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(30, 41, 59, 0.95);
+  background: #0d131f;
+  padding: 0.95rem;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
+}
+
+.v9-tool-card:hover { border-color: rgba(34, 211, 238, 0.55); background: #0c1322; transform: translateY(-1px); }
+
+.v9-budget-card {
+  display: block;
+  width: 100%;
+  text-align: left;
+  border-radius: 0.75rem;
+  border: 1px solid rgba(30, 41, 59, 0.95);
+  background: #090d14;
+  padding: 0.75rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+.v9-budget-card:hover { border-color: rgba(99, 102, 241, 0.5); }
+
+.v9-budget-card.is-active {
+  border-color: rgba(34, 211, 238, 0.7);
+  background: rgba(14, 116, 144, 0.14);
+  box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.3);
+}
+
+/* ---------- Idea gallery (studio screen) ---------- */
+.v9-idea-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4rem;
+  text-align: left;
+  border-radius: 0.85rem;
+  border: 1px solid rgba(30, 41, 59, 0.95);
+  background: #090d14;
+  padding: 0.85rem;
+  cursor: pointer;
+  transition: border-color 0.16s ease, background-color 0.16s ease, transform 0.14s ease;
+  min-height: 0;
+}
+
+.v9-idea-card:hover { border-color: rgba(16, 185, 129, 0.5); background: #0b1420; transform: translateY(-1px); }
+.v9-idea-card:active { transform: scale(0.99); }
+
+/* ---------- Phase map (pipeline screen) ---------- */
+.v9-phase-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.3rem 0.7rem;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  border: 1px solid rgba(30, 41, 59, 0.9);
+  background: #090d14;
+  color: #94a3b8;
+  flex-shrink: 0;
+  white-space: nowrap;
+}
+
+.v9-phase-chip .v9-phase-count { font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 10px; opacity: 0.85; }
+.v9-phase-chip.is-done { border-color: rgba(16, 185, 129, 0.45); background: rgba(16, 185, 129, 0.1); color: #6ee7b7; }
+.v9-phase-chip.is-active { border-color: rgba(99, 102, 241, 0.6); background: rgba(99, 102, 241, 0.16); color: #c7d2fe; }
+.v9-phase-chip.v9-phase-begin { border-color: rgba(99, 102, 241, 0.4); }
+.v9-phase-chip.v9-phase-middle { border-color: rgba(34, 211, 238, 0.4); }
+.v9-phase-chip.v9-phase-check { border-color: rgba(245, 158, 11, 0.4); }
+.v9-phase-chip.v9-phase-finale { border-color: rgba(52, 211, 153, 0.4); }
+.v9-phase-arrow { color: #334155; flex-shrink: 0; }
+
+/* Dynamic step cards */
+.v9-step-card { border-radius: 0.75rem; border: 1px solid rgba(30, 41, 59, 0.8); background: rgba(13, 19, 31, 0.7); padding: 0.7rem 0.8rem; transition: border-color 0.15s ease, background-color 0.15s ease; }
+.v9-step-card.v9-done { border-color: rgba(16, 185, 129, 0.3); background: rgba(2, 44, 34, 0.1); }
+.v9-step-card.v9-active { border-color: rgba(99, 102, 241, 0.6); background: rgba(30, 27, 75, 0.2); }
+.v9-step-card.v9-retry { border-color: rgba(245, 158, 11, 0.6); background: rgba(69, 26, 3, 0.2); }
+.v9-step-card.v9-checkpoint { border-style: dashed; border-color: rgba(245, 158, 11, 0.4); }
+.v9-step-card.v9-split { border-color: rgba(167, 139, 250, 0.45); }
+
+/* ---------- VFS File tree ---------- */
+#v9FileTree.is-open { display: flex; }
+
+.v9-tree-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  width: 100%;
+  padding: 0.3rem 0.45rem;
+  border-radius: 0.45rem;
+  color: #94a3b8;
+  cursor: pointer;
+  background: transparent;
+  border: 1px solid transparent;
+  text-align: left;
+  transition: background-color 0.12s ease, color 0.12s ease;
+  white-space: nowrap;
+}
+
+.v9-tree-row:hover { background: rgba(30, 41, 59, 0.5); color: #e2e8f0; }
+
+.v9-tree-row.is-active {
+  background: rgba(99, 102, 241, 0.16);
+  border-color: rgba(99, 102, 241, 0.4);
+  color: #c7d2fe;
+}
+
+.v9-tree-row .v9-tree-name { overflow: hidden; text-overflow: ellipsis; }
+.v9-tree-row .v9-tree-size { margin-left: auto; font-family: 'JetBrains Mono', ui-monospace, monospace; font-size: 9px; color: #475569; flex-shrink: 0; }
+.v9-tree-folder > .v9-tree-name { color: #e2e8f0; font-weight: 600; }
+.v9-tree-kids { margin-left: 0.85rem; border-left: 1px solid rgba(30, 41, 59, 0.7); padding-left: 0.25rem; }
+.v9-tree-empty { color: #475569; font-size: 10px; padding: 0.5rem; }
+
+.v9-notice-dot {
+  width: 6px; height: 6px; border-radius: 999px;
+  background: #22d3ee;
+  box-shadow: 0 0 6px rgba(34, 211, 238, 0.7);
+  flex-shrink: 0;
+}
+
+/* dynamic file tabs */
+.ws-tab .v9-tab-x { display: inline-flex; align-items: center; justify-content: center; width: 14px; height: 14px; border-radius: 4px; color: #64748b; transition: color 0.12s ease, background-color 0.12s ease; }
+.ws-tab .v9-tab-x:hover { color: #fda4af; background: rgba(244, 63, 94, 0.15); }
+
+/* asset viewer */
+.v9-asset-view { display: flex; flex-direction: column; gap: 0.75rem; align-items: center; justify-content: center; height: 100%; padding: 1.5rem; text-align: center; }
+.v9-asset-view img { max-width: 100%; max-height: 60vh; border-radius: 0.75rem; border: 1px solid rgba(51, 65, 85, 0.7); background: repeating-conic-gradient(#0d131f 0% 25%, #111827 0% 50%) 50% / 16px 16px; }
+
+/* ---------- Project cards ---------- */
+.v9-proj-card {
+  display: flex;
+  flex-direction: column;
+  gap: 0.65rem;
+  border-radius: 0.9rem;
+  border: 1px solid rgba(30, 41, 59, 0.95);
+  background: #0d131f;
+  padding: 0.95rem;
+  transition: border-color 0.16s ease, transform 0.14s ease, box-shadow 0.16s ease;
+}
+
+.v9-proj-card:hover { border-color: rgba(99, 102, 241, 0.5); transform: translateY(-2px); box-shadow: 0 12px 28px -16px rgba(99, 102, 241, 0.45); }
+.v9-proj-card.is-active { border-color: rgba(34, 211, 238, 0.6); box-shadow: 0 0 0 1px rgba(34, 211, 238, 0.25); }
+.v9-proj-tag { display: inline-flex; padding: 0.1rem 0.5rem; border-radius: 999px; font-size: 9px; font-weight: 600; background: rgba(99, 102, 241, 0.14); border: 1px solid rgba(99, 102, 241, 0.3); color: #c7d2fe; }
+.v9-proj-meta { display: flex; align-items: center; gap: 0.45rem; font-size: 10px; color: #64748b; font-family: 'JetBrains Mono', ui-monospace, monospace; flex-wrap: wrap; }
+.v9-proj-actions { display: flex; gap: 0.4rem; flex-wrap: wrap; }
+
+/* ---------- Token tables & bars ---------- */
+.v9-token-table { width: 100%; border-collapse: collapse; font-size: 11px; }
+.v9-token-table th { text-align: left; font-weight: 600; color: #94a3b8; padding: 0.4rem 0.6rem; border-bottom: 1px solid rgba(30, 41, 59, 0.9); white-space: nowrap; }
+.v9-token-table td { padding: 0.4rem 0.6rem; border-bottom: 1px solid rgba(30, 41, 59, 0.5); color: #cbd5e1; white-space: nowrap; }
+.v9-token-table tr:hover td { background: rgba(30, 41, 59, 0.35); }
+.v9-bar-track { height: 6px; border-radius: 999px; background: #1e293b; overflow: hidden; min-width: 70px; }
+.v9-bar-fill { height: 100%; border-radius: 999px; background: linear-gradient(90deg, #6366f1, #22d3ee); transition: width 0.3s ease; }
+
+/* ---------- Integrity / zero-loss rows ---------- */
+.v9-finding-row { display: flex; align-items: flex-start; gap: 0.55rem; padding: 0.5rem 0.65rem; border-radius: 0.6rem; border: 1px solid rgba(30, 41, 59, 0.8); background: #090d14; }
+.v9-finding-row.v9-ok { border-color: rgba(16, 185, 129, 0.35); }
+.v9-finding-row.v9-warn { border-color: rgba(245, 158, 11, 0.4); }
+.v9-finding-row.v9-err { border-color: rgba(244, 63, 94, 0.45); }
+
+/* ---------- Version compare ---------- */
+.v9-cmp-table { width: 100%; border-collapse: collapse; }
+.v9-cmp-table th, .v9-cmp-table td { padding: 0.35rem 0.6rem; border-bottom: 1px solid rgba(30, 41, 59, 0.6); font-size: 11px; text-align: left; white-space: nowrap; }
+.v9-cmp-table th { color: #94a3b8; font-weight: 600; }
+.v9-cmp-delta-pos { color: #6ee7b7; font-family: 'JetBrains Mono', ui-monospace, monospace; }
+.v9-cmp-delta-neg { color: #fda4af; font-family: 'JetBrains Mono', ui-monospace, monospace; }
+
+/* ---------- Checkpoint modal countdown ---------- */
+#v9CheckpointCountdown.v9-count-urgent { color: #fda4af; animation: v9CountPulse 1s ease-in-out infinite; }
+
+@keyframes v9CountPulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.45; }
+}
+
+/* ---------- Info popup ---------- */
+#v9InfoPopup { animation: v9InfoIn 0.22s cubic-bezier(0.22, 1, 0.36, 1); }
+
+@keyframes v9InfoIn {
+  from { opacity: 0; transform: translateY(10px) scale(0.98); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* ---------- Nav hub cards (mobile) ---------- */
+.v9-hub-card {
+  display: flex;
+  align-items: center;
+  gap: 0.9rem;
+  width: 100%;
+  text-align: left;
+  border-radius: 1rem;
+  border: 1px solid rgba(30, 41, 59, 0.95);
+  background: #0d131f;
+  padding: 1rem;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.13s ease;
+}
+
+.v9-hub-card:hover { border-color: rgba(99, 102, 241, 0.55); background: #101828; }
+.v9-hub-card:active { transform: scale(0.99); }
+.v9-hub-card.is-active { border-color: rgba(99, 102, 241, 0.55); background: rgba(99, 102, 241, 0.12); }
+
+.v9-hub-icon {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.6rem;
+  height: 2.6rem;
+  border-radius: 0.9rem;
+  background: #131c2e;
+  border: 1px solid #334155;
+  color: #94a3b8;
+  flex-shrink: 0;
+}
+
+.v9-hub-card.is-active .v9-hub-icon { background: rgba(99, 102, 241, 0.2); border-color: rgba(99, 102, 241, 0.5); color: #c7d2fe; }
+
+/* ---------- Compiler output / diff-ish blocks ---------- */
+.v9-code-block {
+  font-family: 'JetBrains Mono', ui-monospace, monospace;
+  font-size: 11px;
+  line-height: 1.55;
+  background: #070a10;
+  border: 1px solid rgba(30, 41, 59, 0.9);
+  border-radius: 0.6rem;
+  padding: 0.75rem;
+  overflow: auto;
+  max-height: 48vh;
+  white-space: pre;
+  color: #cbd5e1;
+}
+
+/* ---------- checkpoint mode knob ---------- */
+#v9CheckpointModeBtn.v9-knob-off { background: rgba(71, 85, 105, 0.8); }
+#v9CheckpointModeBtn.v9-knob-off #v9CheckpointModeKnob { transform: translateX(0); }
+#v9CheckpointModeBtn.v9-knob-on #v9CheckpointModeKnob { transform: translateX(16px); }
+
+/* ---------- misc ---------- */
+.v9-import-opt {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 0.6rem;
+  border: 1px solid rgba(14, 165, 233, 0.35);
+  background: rgba(8, 51, 68, 0.25);
+  color: #bae6fd;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color 0.14s ease, border-color 0.14s ease;
+}
+
+.v9-import-opt:hover { background: rgba(8, 51, 68, 0.5); border-color: rgba(14, 165, 233, 0.6); }
+
+/* ---------- reduced motion ---------- */
+@media (prefers-reduced-motion: reduce) {
+  #v9InfoPopup,
+  #v9CheckpointCountdown.v9-count-urgent,
+  .v9-action-card,
+  .v9-tool-card,
+  .v9-proj-card,
+  .v9-idea-card,
+  .v9-hub-card,
+  .v9-bar-fill {
+    animation: none !important;
+    transition: none !important;
+  }
+}
+
+/* ==========================================================================
+   v9.1 — NOTES LIBRARY (dedicated screen, cards, Context Used badge)
+   Layers on top of v9.0; every earlier rule above stays untouched.
+   ========================================================================== */
+
+/* dedicated Notes Library screen: hide the split panes, show the section
+   (same mechanism as projects / diagnostics / tokens) */
+body[data-v9-screen="notes"] #leftPane,
+body[data-v9-screen="notes"] #rightPane { display: none; }
+body[data-v9-screen="notes"] #v9NotesScreen { display: flex; }
+
+/* notes topic cards */
+.v9-note-card {
+  border-radius: 0.75rem;
+  border: 1px solid rgba(30, 41, 59, 0.85);
+  background: rgba(13, 19, 31, 0.72);
+  padding: 0.75rem 0.8rem;
+  transition: border-color 0.15s ease, background-color 0.15s ease, transform 0.15s ease;
+  min-width: 0;
+}
+.v9-note-card:hover {
+  border-color: rgba(34, 211, 238, 0.35);
+  background: rgba(13, 25, 42, 0.85);
+}
+
+/* task progress bar on each card */
+.v9-note-progress {
+  height: 5px;
+  border-radius: 999px;
+  background: rgba(15, 23, 42, 0.9);
+  border: 1px solid rgba(30, 41, 59, 0.9);
+  overflow: hidden;
+}
+.v9-note-progress > span {
+  display: block;
+  height: 100%;
+  border-radius: 999px;
+  background: linear-gradient(90deg, #22d3ee, #34d399);
+  transition: width 0.25s ease;
+}
+
+/* done tasks keep a subtle strike without a Tailwind dependency */
+.v9-task-done { text-decoration: line-through; text-decoration-color: rgba(52, 211, 153, 0.55); }
+
+/* "Context Used" badge on pipeline step cards — lists the exact
+   notes/<topic>.json files injected into that step (no token counter) */
+.v9-ctx-badge {
+  display: flex;
+  align-items: center;
+  gap: 0.35rem;
+  flex-wrap: wrap;
+  width: fit-content;
+  max-width: 100%;
+  padding: 0.15rem 0.5rem;
+  border-radius: 0.5rem;
+  font-size: 10px;
+  line-height: 1.35;
+  color: #a5f3fc;
+  background: rgba(8, 51, 68, 0.28);
+  border: 1px solid rgba(34, 211, 238, 0.3);
+}
+.v9-ctx-badge svg { color: #67e8f9; }
+.v9-ctx-badge > span:first-of-type { font-weight: 600; color: #cffafe; }
+.v9-ctx-badge .font-mono-code { color: #a5f3fc; }
+
+
+/* =========================================================================
+   A.I Dev Studio — Team, Benchmark, Off-Ramp & Snapshot Enhancements
+   ========================================================================= */
+.ai-team-card {
+  background: rgba(15, 23, 42, 0.72);
+  border: 1px solid rgba(51, 65, 85, 0.75);
+  border-radius: 0.9rem;
+  transition: border-color 0.18s ease, transform 0.18s ease;
+}
+.ai-team-card:hover {
+  border-color: rgba(99, 102, 241, 0.55);
+}
+.ai-skill-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  padding: 0.18rem 0.5rem;
+  border-radius: 9999px;
+  font-size: 10px;
+  font-weight: 600;
+  background: rgba(30, 41, 59, 0.9);
+  border: 1px solid rgba(71, 85, 105, 0.7);
+  color: #cbd5e1;
+}
+.ai-skill-pill[data-score="9"],
+.ai-skill-pill[data-score="10"] {
+  background: rgba(16, 185, 129, 0.15);
+  border-color: rgba(16, 185, 129, 0.45);
+  color: #6ee7b7;
+}
+.ai-matrix-table th,
+.ai-matrix-table td {
+  padding: 0.45rem 0.65rem;
+  border-bottom: 1px solid rgba(30, 41, 59, 0.8);
+  font-size: 11px;
+  white-space: nowrap;
+}
