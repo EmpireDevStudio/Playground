@@ -263,6 +263,9 @@
 
       const fileTags = (step.moduleFiles || []).slice(0, 3).map((f) =>
         `<span class="px-1.5 py-0.5 rounded text-[10px] font-mono-code bg-slate-800 text-cyan-300 border border-slate-700">${escapeHtml(U.basename(f))}</span>`).join('');
+      const modelBadge = step.assignedModel
+        ? `<span class="px-1.5 py-0.5 rounded text-[10px] font-mono-code bg-violet-500/10 text-violet-200 border border-violet-500/30" title="${escapeHtml(step.assignedRole || 'Assigned Model')}">${escapeHtml(step.assignedModel)}</span>`
+        : '';
 
       // v9.1 — "Context Used" badge: the exact notes/<topic>.json files injected
       // into this step by the hybrid selective context engine (no token counter).
@@ -281,6 +284,7 @@
         <div class="min-w-0">
           <div class="flex items-center gap-1.5 flex-wrap">
             <span class="px-1.5 py-0.5 rounded text-[10px] font-medium border ${stageColors[step.stage] || stageColors[1]}">${escapeHtml(step.section || step.stageName || '')}</span>
+            ${modelBadge}
             ${fileTags}
             <span class="text-xs font-semibold text-slate-100">${escapeHtml(step.role)}</span>
           </div>
@@ -1370,7 +1374,7 @@
           applyStepOutput(step, raw);
 
           // Track completed modules, Alpha snapshot, Dual-Horizon prompts & Auto Off-Ramp
-          if (step.moduleKey && step.phase === 'build' && step.key === 'M10') {
+          if (step.moduleKey && step.phase === 'build' && (step.key === 'U10' || step.key === 'M10')) {
             if (!Array.isArray(d.completedModules)) d.completedModules = [];
             if (!d.completedModules.includes(step.moduleKey)) d.completedModules.push(step.moduleKey);
             if (!d.firstWorkingPos) d.firstWorkingPos = d.pos;
@@ -1426,10 +1430,11 @@
                 return await callPrimaryModelRespectful('You are a read-only specialist auditor. Return concise findings and optional ===NOTES-PATCH===.', t.prompt + '\nIntegrity snapshot: ' + JSON.stringify(integrityIssues.slice(0, 5)), step, { isCodeWrite: false, skillTag: t.skillTag, quiet: true });
               }, { keys, fallbackModelId: state.model });
               if (NOTES && typeof global.V9Team.mergeSpecialistNotePatches === 'function') {
-                global.V9Team.mergeSpecialistNotePatches(specResults, vfs, NOTES, { version: d.notesVersion || 'V1' });
+                global.V9Team.mergeSpecialistNotePatches(vfs, specResults, NOTES, { version: d.notesVersion || 'V1' });
               }
               if (integrityIssues.some((x) => x.severity === 'err') && typeof global.V9Team.recordEditorVeto === 'function') {
-                global.V9Team.recordEditorVeto('F2-Integrity-Gate', 'Integrity check flagged unresolved cross-file errors requiring Best-AI Editor review.', integrityIssues.slice(0, 3));
+                const bestEd = typeof global.V9Team.getBestCodeEditor === 'function' ? global.V9Team.getBestCodeEditor(state.model) : state.model;
+                global.V9Team.recordEditorVeto('F2-Integrity-Gate', bestEd, 'Integrity check flagged unresolved cross-file errors: ' + integrityIssues.slice(0, 3).map((x) => x.detail).join(' | '));
               }
               d.f2Findings = integrityIssues.filter((x) => x.severity === 'err').map((x) => x.detail);
             } catch (_) {}

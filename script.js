@@ -8648,7 +8648,7 @@ function getActiveNotepadData() {
 // =========================================================================
 
 // Fallback only; the installed manifest.json is the release version source.
-let APP_VERSION = '10.0.0';
+let APP_VERSION = '9.1.0';
 
 function parseGithubRepoInput(raw, branchHint) {
   let s = String(raw || '').trim();
@@ -8716,32 +8716,46 @@ async function fetchWithTimeout(url, ms, signal) {
 
 async function fetchLatestAppVersion(repoInfo, signal) {
   const branches = repoInfo.branch ? [repoInfo.branch] : ['main', 'master'];
-  const checkedPaths = [];
+  const notes = [];
 
+  // 1) manifest.json version fields (works for any plain repo)
   for (const br of branches) {
     try {
-      const path = `manifest.json (${br})`;
       const resp = await fetchWithTimeout(`https://raw.githubusercontent.com/${repoInfo.owner}/${repoInfo.repo}/${br}/manifest.json?t=${Date.now()}`, 12000, signal);
-      if (!resp.ok) {
-        checkedPaths.push(`${path}: HTTP ${resp.status}`);
-        continue;
-      }
+      if (!resp.ok) continue;
       const json = await resp.json();
       const v = json.version || json.version_name || null;
       if (v) {
         return { version: String(v), notes: '', source: `manifest.json (${br})` };
       }
-      checkedPaths.push(`${path}: missing a non-empty "version" field`);
-    } catch (err) {
-      checkedPaths.push(`manifest.json (${br}): ${err.message || 'could not read JSON'}`);
-    }
+    } catch (_) {}
   }
 
-  return {
-    version: null,
-    notes: `Add a non-empty "version" field to manifest.json at the repository root on the configured branch. Checks: ${checkedPaths.join('; ')}`.slice(0, 700),
-    source: 'manifest.json'
-  };
+  // 2) version.json { version, notes }
+  for (const br of branches) {
+    try {
+      const resp = await fetchWithTimeout(`https://raw.githubusercontent.com/${repoInfo.owner}/${repoInfo.repo}/${br}/version.json?t=${Date.now()}`, 12000, signal);
+      if (!resp.ok) continue;
+      const json = await resp.json();
+      if (json.version) {
+        return { version: String(json.version), notes: String(json.notes || '').slice(0, 600), source: `version.json (${br})` };
+      }
+    } catch (_) {}
+  }
+
+  // 3) GitHub latest release tag
+  try {
+    const resp = await fetchWithTimeout(`https://api.github.com/repos/${repoInfo.owner}/${repoInfo.repo}/releases/latest`, 12000, signal);
+    if (resp.ok) {
+      const json = await resp.json();
+      if (json.tag_name) {
+        return { version: String(json.tag_name).replace(/^v/i, ''), notes: String(json.body || json.name || '').slice(0, 600), source: 'GitHub latest release' };
+      }
+    }
+  } catch (_) {}
+
+  if (notes.length) return { version: null, notes: notes.join(' '), source: '' };
+  return null;
 }
 
 async function checkForAppUpdates({ silent = false } = {}) {
@@ -8769,14 +8783,9 @@ async function checkForAppUpdates({ silent = false } = {}) {
   try {
     const result = await fetchLatestAppVersion(repoInfo);
     if (!result || !result.version) {
-      state.updateStatus = {
-        status: 'not-found',
-        current: APP_VERSION,
-        message: result?.notes || 'Add a non-empty "version" field to manifest.json at the repository root on the configured branch.',
-        checkedAt: new Date().toISOString()
-      };
+      state.updateStatus = { status: 'not-found', current: APP_VERSION, checkedAt: new Date().toISOString() };
       renderUpdateSection();
-      if (!silent) showToast('No version found in manifest.json. See the update status for details.', 'warn');
+      if (!silent) showToast('No version info found in that repo (looked for manifest.json, version.json, and releases).', 'warn');
       return state.updateStatus;
     }
 
@@ -8950,7 +8959,7 @@ function renderUpdateSection(opts = {}) {
     text = 'That repo text could not be read — use "owner/repo" or a GitHub URL.';
     cls = 'text-rose-300';
   } else if (st.status === 'not-found') {
-    text = `No update version found. ${st.message || 'Add a non-empty "version" field to manifest.json at the repository root.'} Current: v${APP_VERSION}.`;
+    text = `No version info found (looked for manifest.json, version.json, releases). Current: v${APP_VERSION}.`;
     cls = 'text-amber-300';
   } else if (st.status === 'error') {
     text = `Check failed: ${st.message || 'network error'}. Current: v${APP_VERSION}.`;

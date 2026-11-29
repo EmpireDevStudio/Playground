@@ -805,8 +805,11 @@
   }
 
   // Parallel Read-Only Specialist Queue + Deterministic Sequential notes/*.json Merge
-  async function runParallelSpecialists(tasks, executorFn) {
-    const safeTasks = (tasks || []).map((t) => Object.assign({}, t, { isCodeWrite: false }));
+  async function runParallelSpecialists(tasks, executorFn, opts) {
+    const safeTasks = (tasks || []).map((t) => {
+      const sel = (!t.modelId && t.skillTag) ? selectModelForSkill(t.skillTag, Object.assign({}, opts || {}, { isCodeWrite: false })) : null;
+      return Object.assign({}, t, { isCodeWrite: false, modelId: t.modelId || (sel && sel.modelId) || (opts && opts.fallbackModelId) || undefined });
+    });
     const results = await Promise.all(safeTasks.map(async (t) => {
       try {
         const out = await executorFn(t);
@@ -818,17 +821,26 @@
     return results;
   }
 
-  function mergeSpecialistNotePatches(vfs, specialistResults, notesEngine) {
+  function mergeSpecialistNotePatches(vfs, specialistResults, notesEngine, opts) {
     const merged = [];
     if (!notesEngine || !vfs) return merged;
     // Deterministic sequential order by specialist task id/index
     for (const res of (specialistResults || [])) {
       if (!res || !res.ok || !res.output) continue;
-      if (typeof notesEngine.applyPatchText === 'function') {
-        const applied = notesEngine.applyPatchText(vfs, res.output, {
-          authorModel: res.task && res.task.modelId,
-          specialistRole: res.task && res.task.skillTag
-        });
+      const ctx = {
+        version: (opts && opts.version) || 'V1',
+        stepLabel: (res.task && (res.task.role || res.task.skillTag)) || 'Specialist',
+        authorModel: res.task && res.task.modelId,
+        specialistRole: res.task && res.task.skillTag
+      };
+      if (typeof notesEngine.extractPatch === 'function' && typeof notesEngine.applyPatch === 'function') {
+        const extracted = notesEngine.extractPatch(res.output);
+        if (extracted && extracted.found && extracted.patch) {
+          const applied = notesEngine.applyPatch(vfs, extracted.patch, ctx);
+          if (applied) merged.push(applied);
+        }
+      } else if (typeof notesEngine.applyPatchText === 'function') {
+        const applied = notesEngine.applyPatchText(vfs, res.output, ctx);
         if (applied) merged.push(applied);
       }
     }
