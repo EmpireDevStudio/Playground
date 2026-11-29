@@ -1,16 +1,13 @@
 {
-  "name": "50-Point Web App Studio",
-  "short_name": "50-Pt Studio",
-  "description": "50-Point AI Web App Engineering Studio with the 50-Step Update Pipeline, version tabs, Bug Doctor, Design Polish, game studio, texture/back-light/light-behaviour/live-background design labs, multi-API-key rotation, and background mobile execution.",
-  "version": "8.1.2",
-  "version_name": "8.1.2",
+  "name": "A.I Dev Studio",
+  "short_name": "A.I Dev Studio",
+  "description": "Dynamic Multi-Model AI Engineering Environment with VFS, Modular Notes Library, Live Key Benchmarking & 3-File Compiler.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "orientation": "any",
   "background_color": "#090d14",
   "theme_color": "#090d14",
-  "categories": ["developer", "productivity", "utilities"],
+  "orientation": "any",
   "icons": [
     {
       "src": "./icon-192.png",
@@ -23,12 +20,6 @@
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any maskable"
-    },
-    {
-      "src": "./notif-badge.png",
-      "sizes": "96x96",
-      "type": "image/png",
-      "purpose": "monochrome"
     }
   ]
 }
