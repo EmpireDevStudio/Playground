@@ -8645,6 +8645,7 @@ function getActiveNotepadData() {
 // installed PWA in place. Set the repo in Settings.
 // =========================================================================
 
+// Fallback only; the installed manifest.json is the release version source.
 let APP_VERSION = '9.1.0';
 
 function parseGithubRepoInput(raw, branchHint) {

@@ -1,6 +1,7 @@
 {
   "name": "A.I Dev Studio — Autonomous Multi-Model Web App Builder",
   "short_name": "A.I Dev Studio",
+  "version": "9.1.0",
   "description": "Local-first multi-model AI software studio with live per-key Gemini benchmarking, Strict Single-Writer Team Coordinator, Dynamic Project Engine (5 Start + Dynamic Middle + 5 End), modular notes/*.json Library, and 3-File Minifying Compiler.",
   "start_url": "./index.html",
   "scope": "./",
