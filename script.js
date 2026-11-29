@@ -8648,7 +8648,7 @@ function getActiveNotepadData() {
 // =========================================================================
 
 // Fallback only; the installed manifest.json is the release version source.
-let APP_VERSION = '9.1.0';
+let APP_VERSION = '10.1.1';
 
 function parseGithubRepoInput(raw, branchHint) {
   let s = String(raw || '').trim();
