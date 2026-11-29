@@ -2332,7 +2332,7 @@ const state = {
   fileHandle: null,
   previewErrors: [],
   buildMetadata: {
-    studioVersion: '9.1.0',
+    studioVersion: '10.1.1',
     createdAt: null,
     model: null,
     projectType: null,
@@ -2676,6 +2676,38 @@ function saveKeyPool() {
   safeSet('gemini_api_keys_pool', JSON.stringify(serializable));
   safeSet('gemini_active_key_idx', String(state.activeKeyIndex));
   safeSet('gemini_next_key_idx', String(state.nextKeyIndex));
+}
+
+function normalizeApiKeyPool(entries) {
+  const statuses = ['ready', 'rate_limited', 'invalid'];
+  let discarded = 0;
+  const keys = (Array.isArray(entries) ? entries : []).reduce((normalized, entry, index) => {
+    if (!entry || typeof entry !== 'object' || typeof entry.key !== 'string' || !entry.key.trim()) {
+      discarded += 1;
+      return normalized;
+    }
+
+    const status = entry.status === undefined
+      ? 'ready'
+      : (statuses.includes(entry.status) ? entry.status : 'invalid');
+    const finiteOrNull = (value) => Number.isFinite(value) ? value : null;
+    normalized.push({
+      id: typeof entry.id === 'string' && entry.id ? entry.id : `k_saved_${index + 1}`,
+      key: entry.key.trim(),
+      label: typeof entry.label === 'string' && entry.label.trim() ? entry.label.trim() : `Key #${index + 1}`,
+      status,
+      resetAt: finiteOrNull(entry.resetAt),
+      cooldownReason: typeof entry.cooldownReason === 'string' ? entry.cooldownReason : '',
+      lastError: typeof entry.lastError === 'string' ? entry.lastError : '',
+      calls: Number.isFinite(entry.calls) && entry.calls >= 0 ? entry.calls : 0,
+      hits429: Number.isFinite(entry.hits429) && entry.hits429 >= 0 ? entry.hits429 : 0,
+      consecutive429: Number.isFinite(entry.consecutive429) && entry.consecutive429 >= 0 ? entry.consecutive429 : 0,
+      last429At: finiteOrNull(entry.last429At),
+      lastSuccessAt: finiteOrNull(entry.lastSuccessAt)
+    });
+    return normalized;
+  }, []);
+  return { keys, discarded };
 }
 
 function saveSettingsSnapshot() {
@@ -7590,7 +7622,7 @@ function runDeterministicVerification() {
   state.verificationFindings = findings;
   state.buildMetadata = {
     ...state.buildMetadata,
-    studioVersion: '9.1.0',
+    studioVersion: '10.1.1',
     model: state.model,
     projectType: state.studioConfig.projectType,
     verifiedAt: new Date().toISOString(),
@@ -7931,7 +7963,9 @@ async function callPrimaryModelRespectful(systemPrompt, userPrompt, stepObj, opt
 
     await waitForOnlineIfOffline(stepObj, quiet);
 
-    const picked = (preferredTeamKey && (!preferredTeamKey.cooldownUntil || preferredTeamKey.cooldownUntil <= Date.now()) && !preferredTeamKey.permanentlyInvalid) ? preferredTeamKey : getNextAvailableKey();
+    const picked = (preferredTeamKey && (!preferredTeamKey.cooldownUntil || preferredTeamKey.cooldownUntil <= Date.now()) && !preferredTeamKey.permanentlyInvalid)
+      ? { keyObj: preferredTeamKey }
+      : getNextAvailableKey();
 
     if (!picked) {
       const stats = getKeyPoolStats();
@@ -12530,6 +12564,7 @@ if (el.backToBuildBtn) el.backToBuildBtn.addEventListener('click', () => {
 });
 
 (function init() {
+  let discardedSavedKeyCount = 0;
   initTimerWorker();
   registerServiceWorkerAndPwa();
   initBatteryMonitor();
@@ -12579,7 +12614,11 @@ if (el.backToBuildBtn) el.backToBuildBtn.addEventListener('click', () => {
     const poolRaw = safeGet('gemini_api_keys_pool', '');
     if (poolRaw) {
       const parsed = JSON.parse(poolRaw);
-      if (Array.isArray(parsed)) state.apiKeys = parsed;
+      if (Array.isArray(parsed)) {
+        const normalized = normalizeApiKeyPool(parsed);
+        state.apiKeys = normalized.keys;
+        discardedSavedKeyCount = normalized.discarded;
+      }
     }
   } catch (_) {}
 
@@ -12665,6 +12704,11 @@ if (el.backToBuildBtn) el.backToBuildBtn.addEventListener('click', () => {
   hydrateStepOutputsFromNotes();
   updateEditorsAndBadges();
   updateKeyPoolUI();
+  if (discardedSavedKeyCount > 0) {
+    const message = `Removed ${discardedSavedKeyCount} malformed saved API key entr${discardedSavedKeyCount === 1 ? 'y' : 'ies'}. Add those keys again if needed.`;
+    console.warn(message);
+    showToast(message, 'warn');
+  }
   updateKeepAliveBadges();
   updateBatteryUI();
   updateNetworkUI();

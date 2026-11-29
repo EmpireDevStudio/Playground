@@ -1,16 +1,20 @@
 /* A.I Dev Studio — Service Worker (Background Notifications & Offline App Shell) */
-const CACHE_NAME = 'ai-dev-studio-v10.0';
+const CACHE_NAME = 'ai-dev-studio-v10.1.1';
 const APP_SHELL = [
   './',
   './index.html',
   './style.css',
+  './tailwind.css',
   './script.js',
   './v9-core.js',
   './v9-notes.js',
   './v9-team.js',
   './v9-ui.js',
   './manifest.json',
-  './lucide.min.js'
+  './vendor/lucide.min.js',
+  './icon-192.png',
+  './icon-512.png',
+  './notif-badge.png'
 ];
 
 let swBuildState = {

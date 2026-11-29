@@ -14,7 +14,7 @@
   'use strict';
 
   const V9 = typeof global.V9 === 'object' && global.V9 ? global.V9 : {};
-  V9.version = '10.0.0';
+  V9.version = '10.1.1';
   V9.versionName = 'A.I Dev Studio — Multi-Model Dynamic Engine';
   global.V9 = V9;
   const HAS_DOM = typeof document !== 'undefined';
@@ -762,7 +762,7 @@ Status:  STUB — tokens & components arrive from the Build cycles
         tags: project.tags,
         type: project.type,
         exportedAt: U.nowIso(),
-        studioVersion: '9.0.0',
+        studioVersion: V9.version,
         activeVersionId: project.activeVersionId || null
       };
       entries.push({ name: 'project.json', content: JSON.stringify(meta, null, 2) });
@@ -1302,6 +1302,7 @@ Status:  STUB — tokens & components arrive from the Build cycles
       // kind: 'build' | 'update'
       const steps = [];
       BEGINNING_STEPS.forEach((def) => steps.push(Object.assign({}, def, {
+        stageName: def.stageName || 'Beginning',
         qid: 'q-' + def.key,
         type: def.output === 'plan' ? 'plan' : 'step',
         moduleKey: null,
@@ -1319,6 +1320,7 @@ Status:  STUB — tokens & components arrive from the Build cycles
       }));
       steps.push({ qid: 'q-expand-middle', type: 'expand-middle', phase: 'middle', stage: 2, stageName: 'Research', section: 'Dynamic Middle Expansion', role: 'Expanding the module plan into the queue', mainTask: 'Expand the middle of the pipeline', supportTask: '—', output: 'none', kind });
       FINALE_STEPS.forEach((def) => steps.push(Object.assign({}, def, {
+        stageName: def.stageName || 'Finale',
         qid: 'q-' + def.key,
         type: 'step',
         moduleKey: null,
@@ -2567,6 +2569,7 @@ Status:  STUB — tokens & components arrive from the Build cycles
         const q0 = QUEUE.buildInitial('build');
         if (q0.length !== 11) throw new Error('initial queue length ' + q0.length);
         if (q0.filter((s) => s.type === 'expand-middle').length !== 1) throw new Error('missing expand marker');
+        if (q0.some((s) => s.type === 'step' && !s.stageName)) throw new Error('initial steps missing a stage name');
         const modules = QUEUE.defaultModules({ projectType: 'app', complexity: 'balanced-complete' });
         const q1 = QUEUE.expandQueue(q0, modules, 1000);
         const st = QUEUE.stats(q1);

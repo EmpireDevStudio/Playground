@@ -474,6 +474,9 @@
   async function runBenchmark({ keys, mode = 'quick', modelIds = null, onProgress = null }) {
     if (_isBenchmarking) throw new Error('Benchmark already in progress.');
     if (!Array.isArray(keys) || keys.length === 0) throw new Error('Add at least one API key before running Benchmark.');
+    if (keys.some((key) => !key || typeof key.key !== 'string' || !key.key.trim())) {
+      throw new Error('Benchmark cannot start because the API key pool contains an invalid entry. Remove or re-add the affected key.');
+    }
 
     _isBenchmarking = true;
     _benchAbort = new AbortController();
@@ -493,16 +496,19 @@
         // Quick mode tests curated + custom + top discovered (up to 10)
         catalog = catalog.slice(0, 10);
       }
+      if (!catalog.length) throw new Error('No supported Gemini models matched this benchmark selection.');
+      if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
 
       const totalCells = keys.length * catalog.length;
       let doneCells = 0;
 
       for (const keyObj of keys) {
+        if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
         const keyId = keyObj.id || keyObj.label || 'key_0';
         if (!_profile.matrix[keyId]) _profile.matrix[keyId] = {};
 
         for (const modelMeta of catalog) {
-          if (signal.aborted) break;
+          if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
           const mId = modelMeta.id;
           doneCells += 1;
           if (onProgress) onProgress({ type: 'cell_start', keyId, modelId: mId, done: doneCells, total: totalCells });
@@ -648,10 +654,17 @@
         }
       }
 
+      if (signal.aborted) throw new DOMException('Aborted', 'AbortError');
       _profile.lastBenchmarkAt = Date.now();
       await saveProfile();
       if (onProgress) onProgress({ type: 'complete', profile: _profile });
       return _profile;
+    } catch (err) {
+      if (_benchAbort && _benchAbort.signal.aborted) {
+        await saveProfile();
+        throw new DOMException('Aborted', 'AbortError');
+      }
+      throw err;
     } finally {
       _isBenchmarking = false;
       _benchAbort = null;

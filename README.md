@@ -1,4 +1,4 @@
-# 50-Point Web App Studio v9.1 — Notes Library Architecture
+# A.I Dev Studio 10.1.1 — Dynamic Pipeline & Notes Library
 
 Complete, fully updated app. **v9.1 layers the modular Notes Library on top of the
 v9.0 Dynamic Multi-File Architecture — every v8.2.2 and v9.0 capability is
@@ -9,15 +9,15 @@ preserved in full (Zero-Loss Review: 40/40 verified; engine self-tests: 21/21 pa
 | File | Role |
 |---|---|
 | `index.html` | App shell — 8 dedicated screens incl. the new Notes Library screen (rail + mobile Hamburger Hub), checkpoint popup, info popup |
-| `script.js` | v8.2.2 studio core (50-step pipeline, Guider, Improver, Update Studio, Bug Doctor, Design Polish, version tabs, key pool, keep-alive) — version markers bumped to 9.1.0 |
+| `script.js` | Studio core (50-step pipeline, Guider, Improver, Update Studio, Bug Doctor, Design Polish, version tabs, key pool, keep-alive) — release metadata 10.1.1 |
 | `v9-core.js` | v9.0 core: VFS, queue engine, Token Dynamics, ZIP, compiler, disk save, self-tests + v9.1 notes-audit step scheduling & compiler notes exclusion |
 | `v9-notes.js` | **NEW v9.1** — Notes Library engine (DOM-free): notes/*.json CRUD, hybrid selective context, NOTES-PATCH apply, citations, audits, 3-strike split, notice-board pruning, edit sync, import scanner, export/import, Global Bank, query analysis, self-tests |
 | `v9-ui.js` | v9 UI + dynamic pipeline + **v9.1 wiring**: selective context injection per step, single-call patch application, notes 3-strike split, standalone Notes-Audit execution, query-to-step injection, Notes Library screen, Context Used badges, manual edit sync |
 | `style.css` | v9 styles + v9.1 Notes Library screen/card/badge styles |
 | `tailwind.css` | Pre-built Tailwind bundle (unchanged) |
-| `manifest.json` | PWA manifest — version 9.1.0 |
-| `sw.js` | Service worker — precaches v9-notes.js, cache `Dev-Studio V9.1.0` |
-| `lucide.min.js` / `vendor/lucide.min.js` | Icon bundle (unchanged) |
+| `manifest.json` | PWA manifest and installed-app version source — version 10.1.1 |
+| `sw.js` | Service worker — precaches the full local app shell, cache `ai-dev-studio-v10.1.1` |
+| `vendor/lucide.min.js` | Local Lucide icon bundle |
 
 ## What v9.1 adds
 
