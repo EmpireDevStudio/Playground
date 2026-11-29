@@ -503,7 +503,8 @@ Status:  STUB — tokens & components arrive from the Build cycles
     inflateRaw,
     text(bytes) { return new TextDecoder('utf-8').decode(bytes); },
     async fromBlob(blob) {
-      const buf = new Uint8Array(await blob.arrayBuffer());
+      const ab = typeof blob.arrayBuffer === 'function' ? await blob.arrayBuffer() : (blob.p ? (() => { const parts = (blob.p || []).map(x => x instanceof Uint8Array ? x : new TextEncoder().encode(String(x))); const total = parts.reduce((a, b) => a + b.byteLength, 0); const out = new Uint8Array(total); let off = 0; parts.forEach(p => { out.set(p, off); off += p.byteLength; }); return out.buffer; })() : await new Response(blob).arrayBuffer());
+      const buf = new Uint8Array(ab);
       return ZIP_READ.fromBytes(buf);
     },
     fromBytes(buf) {
@@ -1490,7 +1491,7 @@ Status:  STUB — tokens & components arrive from the Build cycles
       dynState.snapshots.push(snap);
       if (dynState.snapshots.length > 15) dynState.snapshots.shift();
       if (DB && typeof DB.put === 'function') {
-        try { DB.put('versions', { id: snap.id, label: snap.label, createdAt: snap.createdAt, pos: snap.pos, vfsSnapshot: snap.vfsSnapshot }); } catch (_) {}
+        try { Promise.resolve(DB.put('versions', { id: snap.id, label: snap.label, createdAt: snap.createdAt, pos: snap.pos, vfsSnapshot: snap.vfsSnapshot })).catch(() => {}); } catch (_) {}
       }
       return snap;
     },
@@ -2538,7 +2539,8 @@ Status:  STUB — tokens & components arrive from the Build cycles
           { name: 'dir/b.json', content: '{"x":1}' }
         ];
         const blob = ZIP.blobFromEntries(entries);
-        const buf = new Uint8Array(await blob.arrayBuffer());
+        const ab = typeof blob.arrayBuffer === 'function' ? await blob.arrayBuffer() : (blob.p ? (() => { const parts = (blob.p || []).map(x => x instanceof Uint8Array ? x : new TextEncoder().encode(String(x))); const total = parts.reduce((a, b) => a + b.byteLength, 0); const out = new Uint8Array(total); let off = 0; parts.forEach(p => { out.set(p, off); off += p.byteLength; }); return out.buffer; })() : await new Response(blob).arrayBuffer());
+        const buf = new Uint8Array(ab);
         const read = ZIP_READ.fromBytes(buf);
         if (read.length !== 2) throw new Error('entry count ' + read.length);
         if (ZIP_READ.text(read[0].bytes) !== 'hello world') throw new Error('text mismatch');

@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>A.I Dev Studio v9.1 — Notes Library Architecture</title>
+  <title>A.I Dev Studio</title>
 
   <!-- PWA & Mobile Installability -->
   <link rel="manifest" href="./manifest.json" />
@@ -11,12 +11,12 @@
   <meta name="mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="50-Pt Studio" />
+  <meta name="apple-mobile-web-app-title" content="A.I Dev Studio" />
   <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
   <link rel="apple-touch-icon" href="./icon-192.png" />
 
   <link rel="stylesheet" href="./tailwind.css" />
-  <script src="./vendor/lucide.min.js"></script>
+  <script src="./lucide.min.js"></script>
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
@@ -37,7 +37,7 @@
         </div>
         <div class="min-w-0 flex items-center gap-2">
           <h1 class="text-xs sm:text-sm font-semibold text-slate-100 truncate">
-            <span class="sm:hidden">50-Pt Studio</span>
+            <span class="sm:hidden">A.I Dev Studio</span>
             <span class="hidden sm:inline">A.I Dev Studio</span>
           </h1>
           <span id="modelBadge" class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 shrink-0">
@@ -428,8 +428,6 @@
             <div class="flex items-center justify-between gap-2 flex-wrap">
               <div id="v9PhaseMap" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px] min-w-0"></div>
             <div id="v9PipelineFiltersBar" class="flex items-center gap-2 flex-wrap text-[10px] mt-1.5">
-              <select id="v9FilterModel" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300"><option value="">All Models</option></select>
-              <select id="v9FilterModule" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-700 text-slate-300"><option value="">All Modules</option></select>
               <div id="v9SnapshotsBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
             </div>
               <div class="flex items-center gap-1.5 shrink-0">
@@ -454,7 +452,7 @@
                 <!-- Stage Filter Pills -->
       <div class="shrink-0 flex items-center justify-between gap-2 px-2.5 sm:px-3 py-1.5 border-b border-slate-800/70 bg-[#0b101b]">
         <div class="flex items-center gap-1 overflow-x-auto no-scrollbar" id="checklistFilterBar">
-          <button type="button" data-filter="all" class="filter-btn shrink-0 px-2.5 py-1 rounded text-[11px] font-medium bg-indigo-600/25 text-indigo-200 border border-indigo-500/40">All 50</button>
+          <button type="button" data-filter="all" class="filter-btn shrink-0 px-2.5 py-1 rounded text-[11px] font-medium bg-indigo-600/25 text-indigo-200 border border-indigo-500/40">All Steps</button>
           <button type="button" data-filter="1" class="filter-btn shrink-0 px-2.5 py-1 rounded text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200">1. Discovery</button>
           <button type="button" data-filter="2" class="filter-btn shrink-0 px-2.5 py-1 rounded text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200">2. Systems</button>
           <button type="button" data-filter="3" class="filter-btn shrink-0 px-2.5 py-1 rounded text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200">3. Blueprint</button>
@@ -462,6 +460,12 @@
           <button type="button" data-filter="5" class="filter-btn shrink-0 px-2.5 py-1 rounded text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200">5. Build</button>
         </div>
         <span class="flex items-center gap-2 shrink-0">
+          <select id="v9ModelFilter" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-[10px] text-slate-300" title="Filter steps by assigned AI model">
+            <option value="all">All Models</option>
+          </select>
+          <select id="v9ModuleFilter" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-[10px] text-slate-300" title="Filter steps by module">
+            <option value="all">All Modules</option>
+          </select>
           <button id="backToBuildBtn" type="button" class="hidden px-2 py-0.5 rounded bg-violet-600/20 hover:bg-violet-600/35 border border-violet-500/40 text-violet-200 text-[10px] font-semibold transition" title="Return to the 50-step build plan checklist">&larr; Build Plan</button>
           <span class="text-[10px] text-slate-500 hidden sm:inline">Tap any step to view output</span>
         </span>
@@ -1793,7 +1797,7 @@
             Android may pause background browsers after 10–30 minutes unless set to Unrestricted:
           </p>
           <ol class="list-decimal list-inside text-[11px] text-amber-100/85 space-y-0.5">
-            <li>Open Android <strong>Settings → Apps → Chrome</strong> (or <strong>50-Pt Studio</strong>)</li>
+            <li>Open Android <strong>Settings → Apps → Chrome</strong> (or <strong>A.I Dev Studio</strong>)</li>
             <li>Tap <strong>Battery</strong> → select <strong>Unrestricted</strong></li>
             <li>In <strong>Notifications</strong>, enable <strong>Show on lock screen</strong></li>
           </ol>

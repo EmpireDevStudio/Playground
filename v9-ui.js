@@ -159,13 +159,12 @@
   // ---- progress source: the dynamic queue when it is active --------------
   getActiveSteps = function () {
     if (isDynamicActive()) return V9UI.dyn.queue.filter((s) => s.type !== 'expand-middle');
-    if (state.pipelineMode === 'update') return UPDATE_PIPELINE_STEPS;
-    if (state.pipelineMode === 'polish') return POLISH_PIPELINE_STEPS;
-    return PIPELINE_STEPS;
+    if (state.pipelineMode === 'polish' && typeof POLISH_PIPELINE_STEPS !== 'undefined') return POLISH_PIPELINE_STEPS;
+    return QUEUE.buildInitial(state.pipelineMode === 'update' ? 'update' : 'build').filter((s) => s.type !== 'expand-middle');
   };
 
   getPipelineModeLabels = function () {
-    if (state.pipelineMode === 'dynamic') {
+    if (state.pipelineMode === 'dynamic' || state.pipelineMode === 'build' || state.pipelineMode === 'update') {
       const st = QUEUE.stats(V9UI.dyn.queue);
       return {
         all: `All ${st.total}`,
@@ -185,8 +184,14 @@
 
   // ---- checklist: dynamic renderer when the v9 queue is active -----------
   renderChecklist = function (activeStepNum = 0, retryingStep = false) {
-    if (isDynamicActive()) { renderV9Checklist(activeStepNum, retryingStep); return; }
-    V8.renderChecklist(activeStepNum, retryingStep);
+    if (state.pipelineMode === 'polish' && typeof V8.renderChecklist === 'function') {
+      V8.renderChecklist(activeStepNum, retryingStep);
+      return;
+    }
+    if (!V9UI.dyn.queue || !V9UI.dyn.queue.length) {
+      V9UI.dyn.queue = QUEUE.buildInitial(state.pipelineMode === 'update' ? 'update' : 'build');
+    }
+    renderV9Checklist(activeStepNum, retryingStep);
   };
 
   function renderV9Checklist(activeStepNum = 0, retryingStep = false) {
@@ -200,10 +205,30 @@
     const d = V9UI.dyn;
     const steps = d.queue;
     const filter = String(state.activeFilter || 'all');
+    const modFilterEl = $('v9ModuleFilter');
+    const mdlFilterEl = $('v9ModelFilter');
+    const modFilter = modFilterEl ? modFilterEl.value : 'all';
+    const mdlFilter = mdlFilterEl ? mdlFilterEl.value : 'all';
+
+    if (modFilterEl) {
+      const mods = [...new Set(steps.map((s) => s.moduleKey).filter(Boolean))];
+      const prev = modFilterEl.value;
+      modFilterEl.innerHTML = '<option value="all">All Modules</option>' + mods.map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+      if (mods.includes(prev)) modFilterEl.value = prev;
+    }
+    if (mdlFilterEl) {
+      const mdls = [...new Set(steps.map((s) => s.assignedModel).filter(Boolean))];
+      const prev = mdlFilterEl.value;
+      mdlFilterEl.innerHTML = '<option value="all">All Models</option>' + mdls.map((m) => `<option value="${esc(m)}">${esc(m)}</option>`).join('');
+      if (mdls.includes(prev)) mdlFilterEl.value = prev;
+    }
+
     const filtered = steps.filter((s) => {
       if (s.type === 'expand-middle') return false;
-      if (filter === 'all') return true;
-      return String(s.stage) === filter;
+      if (filter !== 'all' && String(s.stage) !== filter) return false;
+      if (modFilter !== 'all' && s.moduleKey !== modFilter) return false;
+      if (mdlFilter !== 'all' && s.assignedModel !== mdlFilter) return false;
+      return true;
     });
     el.checklistContainer.innerHTML = '';
     const frag = document.createDocumentFragment();
@@ -1265,11 +1290,33 @@
       try {
         while (d.pos < d.queue.length) {
           if (state.abortController && state.abortController.signal.aborted) throw new DOMException('Aborted', 'AbortError');
+          // Dynamic Dependency Ordering: if current step's module dependencies aren't ready, pull next ready step forward
+          if (QUEUE.pickNextReadyIndex) {
+            const readyIdx = QUEUE.pickNextReadyIndex(d.queue, d.pos, d.completedModules || []);
+            if (readyIdx > d.pos && readyIdx < d.queue.length) {
+              const [readyStep] = d.queue.splice(readyIdx, 1);
+              d.queue.splice(d.pos, 0, readyStep);
+              QUEUE.renumber(d.queue);
+            }
+          }
           const step = d.queue[d.pos];
+
+          // Incremental Beta snapshot right before Finale (F1)
+          if (step && step.phase === 'finale' && step.key === 'F1' && !d.betaSaved) {
+            d.betaSaved = true;
+            const snap = QUEUE.createSnapshot(d, activeVfs(), 'Beta — Pre-Finale');
+            if (snap) renderSnapshotsBar();
+          }
 
           if (step.type === 'expand-middle') {
             const planStep = state.completedSteps['q-B5'];
-            const modules = QUEUE.parseModulePlan(planStep && planStep.output, state.studioConfig);
+            const modules = QUEUE.parseModulePlan(planStep && planStep.output, state.studioConfig, V9UI.settings.scopePreset);
+            d.completedModules = [];
+            d.firstWorkingPos = 0;
+            d.alphaSaved = false;
+            d.betaSaved = false;
+            d.dualHorizonDone = false;
+            d.fixLoopCount = 0;
             d.queue = QUEUE.expandQueue(d.queue, modules, V9UI.settings.stepCap);
             d.modules = modules;
             saveDyn();
@@ -1321,6 +1368,97 @@
             continue;
           }
           applyStepOutput(step, raw);
+
+          // Track completed modules, Alpha snapshot, Dual-Horizon prompts & Auto Off-Ramp
+          if (step.moduleKey && step.phase === 'build' && step.key === 'M10') {
+            if (!Array.isArray(d.completedModules)) d.completedModules = [];
+            if (!d.completedModules.includes(step.moduleKey)) d.completedModules.push(step.moduleKey);
+            if (!d.firstWorkingPos) d.firstWorkingPos = d.pos;
+            const totalMods = (d.modules && d.modules.length) || 1;
+            if (!d.alphaSaved && d.completedModules.length >= Math.max(1, Math.ceil(totalMods / 2))) {
+              d.alphaSaved = true;
+              const snap = QUEUE.createSnapshot(d, activeVfs(), 'Alpha — Core Modules');
+              if (snap) renderSnapshotsBar();
+            }
+            if (!d.dualHorizonDone && d.completedModules.length >= Math.max(1, Math.ceil(totalMods / 2)) && d.queue.length + 2 <= V9UI.settings.stepCap) {
+              d.dualHorizonDone = true;
+              d.queue.splice(d.pos + 1, 0,
+                {
+                  qid: 'q-dh-micro-' + Date.now().toString(36),
+                  type: 'step', phase: 'rd', stage: 2, stageName: 'Dual-Horizon Micro',
+                  section: 'Micro-Detail Refinement', role: 'Micro-Detail UX/CSS/A11y Specialist',
+                  mainTask: 'Inspect all generated modules for micro-details: keyboard focus, ARIA labels, responsive breakpoints, edge-case states, and CSS polish.',
+                  supportTask: 'Emit targeted NOTES-PATCH tasks or surgical fixes.', output: 'notes', skillTag: 'css-visual-craft'
+                },
+                {
+                  qid: 'q-dh-grand-' + Date.now().toString(36),
+                  type: 'step', phase: 'rd', stage: 2, stageName: 'Dual-Horizon Grand',
+                  section: 'Grand-Scheme Cross-Module Audit', role: 'Grand-Scheme System Auditor',
+                  mainTask: 'Audit cross-module contracts, shared state keys, event hooks, and classic script load order across all modules.',
+                  supportTask: 'Flag any mismatch in NOTES-PATCH for Best-AI Editor resolution.', output: 'notes', skillTag: 'grand-scheme-audit'
+                }
+              );
+              QUEUE.renumber(d.queue);
+            }
+          }
+
+          // Post-completion automatic Off-Ramp check
+          const presetObj = QUEUE.SCOPE_PRESETS && QUEUE.SCOPE_PRESETS[V9UI.settings.scopePreset];
+          const offRampCap = (presetObj && presetObj.offRampAfterWorking) || 60;
+          if (step.phase !== 'finale' && d.firstWorkingPos && QUEUE.shouldAutoOffRamp && QUEUE.shouldAutoOffRamp(d.pos, d.firstWorkingPos, offRampCap)) {
+            const jumped = QUEUE.jumpToEndingCycles(d.queue, d.pos + 1);
+            d.queue = jumped.queue;
+            d.pos = jumped.nextPos - 1;
+            showV9Info('Automatic Post-Completion Off-Ramp', `Reached ${offRampCap} steps past first working build — transitioning cleanly to the 5 Ending Cycles.`);
+          }
+
+          // End 2 (F2): Multi-model parallel specialist review + sequential merge + Best-AI veto check
+          if (step.phase === 'finale' && step.key === 'F2' && global.V9Team && typeof global.V9Team.runParallelSpecialists === 'function') {
+            try {
+              const keys = (global.__v8KeyPoolHooks && global.__v8KeyPoolHooks.getKeys()) || [];
+              const vfs = activeVfs();
+              const integrityIssues = V9.integrity.check(vfs);
+              const specTasks = [
+                { role: 'CSS & Visual Audit Specialist', skillTag: 'css-visual-craft', prompt: 'Audit styles and layout for responsiveness, contrast, and overlapping elements.' },
+                { role: 'JS & Security Audit Specialist', skillTag: 'bug-review', prompt: 'Audit scripts for runtime errors, missing DOM IDs, and broken event hooks.' }
+              ];
+              const specResults = await global.V9Team.runParallelSpecialists(specTasks, async (t) => {
+                return await callPrimaryModelRespectful('You are a read-only specialist auditor. Return concise findings and optional ===NOTES-PATCH===.', t.prompt + '\nIntegrity snapshot: ' + JSON.stringify(integrityIssues.slice(0, 5)), step, { isCodeWrite: false, skillTag: t.skillTag, quiet: true });
+              }, { keys, fallbackModelId: state.model });
+              if (NOTES && typeof global.V9Team.mergeSpecialistNotePatches === 'function') {
+                global.V9Team.mergeSpecialistNotePatches(specResults, vfs, NOTES, { version: d.notesVersion || 'V1' });
+              }
+              if (integrityIssues.some((x) => x.severity === 'err') && typeof global.V9Team.recordEditorVeto === 'function') {
+                global.V9Team.recordEditorVeto('F2-Integrity-Gate', 'Integrity check flagged unresolved cross-file errors requiring Best-AI Editor review.', integrityIssues.slice(0, 3));
+              }
+              d.f2Findings = integrityIssues.filter((x) => x.severity === 'err').map((x) => x.detail);
+            } catch (_) {}
+          }
+
+          // End 3 (F3): Fix-only re-looping if unresolved errors remain (up to 2 restarts)
+          if (step.phase === 'finale' && step.key === 'F3' && QUEUE.injectFixOnlyLoop) {
+            const remaining = V9.integrity.check(activeVfs()).filter((x) => x.severity === 'err').map((x) => x.detail);
+            const fixes = (d.f2Findings || []).concat(remaining).filter(Boolean).slice(0, 3);
+            if (fixes.length && (d.fixLoopCount || 0) < 2) {
+              d.fixLoopCount = (d.fixLoopCount || 0) + 1;
+              d.f2Findings = [];
+              const reloop = QUEUE.injectFixOnlyLoop(d.queue, d.pos, fixes);
+              d.queue = reloop.queue;
+              showV9Info('End 3 Fix-Only Re-Loop', `Scheduled ${fixes.length} surgical Best-AI fix(es) and restarting Ending Cycles from End 1 (loop ${d.fixLoopCount}/2).`);
+            }
+          }
+
+          // End 5 (F5): Release Candidate Lock & Live Preview Boot Gate
+          if (step.phase === 'finale' && step.key === 'F5') {
+            const finalErrors = V9.integrity.check(activeVfs()).filter((x) => x.severity === 'err');
+            if (finalErrors.length === 0) {
+              try { renderLivePreview(); } catch (_) {}
+              showV9Info('Release Candidate Locked', 'Live Preview boot gate passed with 0 integrity errors.');
+            } else {
+              showV9Info('Release Candidate Warning', `Live Preview gate detected ${finalErrors.length} integrity issue(s) — check Diagnostics.`);
+            }
+          }
+
           state.stepDurations.push(Date.now() - stepStartTs);
           d.pos += 1;
           state.nextStepIndex = d.pos;
@@ -2224,8 +2362,8 @@
 
   const ZERO_LOSS_INVENTORY = [
     ['Dynamic Studio Catalog (5 project types, all galleries & sub-menus)', () => typeof STUDIO_CATALOG !== 'undefined' && !!STUDIO_CATALOG.projectTypes && Object.keys(STUDIO_CATALOG.projectTypes).length === 5],
-    ['Classic 50-step build pipeline (PIPELINE_STEPS)', () => typeof PIPELINE_STEPS !== 'undefined' && PIPELINE_STEPS.length === 50],
-    ['50-step update pipeline (UPDATE_PIPELINE_STEPS)', () => typeof UPDATE_PIPELINE_STEPS !== 'undefined' && UPDATE_PIPELINE_STEPS.length === 50],
+    ['Dynamic Project Engine (5 Start + 20-step Middle + 5 End)', () => !!V9.queue && typeof V9.queue.buildInitial === 'function' && V9.queue.buildInitial('build').length >= 10],
+    ['Legacy Classic-50 Auto-Migration on Update', () => !!V9.queue && typeof V9.queue.migrateClassic50ToDynamic === 'function'],
     ['10-step design polish pipeline (POLISH_PIPELINE_STEPS)', () => typeof POLISH_PIPELINE_STEPS !== 'undefined' && POLISH_PIPELINE_STEPS.length === 10],
     ['Prompt Guider v2 (adaptive journey, specimens, vision summary)', () => !!$('promptGuiderModal') && typeof openPromptGuider === 'function'],
     ['Prompt Improver (5 methods, AI questions, sparkers)', () => !!$('promptImproverModal') && typeof openPromptImprover === 'function'],
@@ -2624,6 +2762,10 @@
       if (!V9UI.settings.classicMode && !isDynamicActive()) { renderV9PhaseMap(); }
       if (V9UI.settings.classicMode) { state.pipelineMode = 'build'; applyPipelineModeLabels(); renderChecklist(0, false); }
     });
+    const mdlF = $('v9ModelFilter');
+    if (mdlF) mdlF.addEventListener('change', () => renderV9Checklist(0, false));
+    const modF = $('v9ModuleFilter');
+    if (modF) modF.addEventListener('change', () => renderV9Checklist(0, false));
     const ckBtn = $('v9CheckpointModeBtn');
     if (ckBtn) ckBtn.addEventListener('click', () => {
       V9UI.settings.checkpointMode = V9UI.settings.checkpointMode === 'interactive' ? 'auto' : 'interactive';
@@ -3586,7 +3728,13 @@
     document.body.classList.toggle('v9-rail-collapsed', V9UI.settings.railCollapsed);
     bindV9Events();
     bindTeamAndPipelineEvents();
-    if (global.V9Team && typeof global.V9Team.loadProfile === "function") { await global.V9Team.loadProfile(); renderTeamScreen(); }
+    if (global.V9Team && typeof global.V9Team.loadProfile === "function") {
+      await global.V9Team.loadProfile();
+      renderTeamScreen();
+      if (typeof global.V9Team.isProfileStale === "function" && global.V9Team.isProfileStale(30)) {
+        showV9Info('Monthly Benchmark Reminder', 'Your Gemini API key benchmark profile is over 30 days old (or not yet run). Visit AI Team & Benchmark to run a Quick or Deep Stress Benchmark.');
+      }
+    }
     renderSnapshotsBar();
     renderHub();
 

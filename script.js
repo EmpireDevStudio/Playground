@@ -7905,12 +7905,14 @@ async function callPrimaryModelRespectful(systemPrompt, userPrompt, stepObj, opt
   let transientAttempt = 0;
   let forceOmitThinking = false;
   let activeModel = opts.modelOverride || state.model;
+  let preferredTeamKey = null;
   if (!opts.modelOverride && opts.useTeamRouting !== false && window.V9Team && typeof window.V9Team.acquireRouteForTask === 'function') {
     const teamRoute = window.V9Team.acquireRouteForTask({
       isCodeWrite: Boolean(opts.isCodeWrite),
       skillTag: opts.skillTag || (opts.isCodeWrite ? 'code-editing' : 'r-and-d-research'),
       estimatedInputTokens: Math.ceil(((systemPrompt || '').length + (userPrompt || '').length) / 4)
-    }, state.keyPool, state.model);
+    }, state.apiKeys, state.model);
+    if (teamRoute && teamRoute.keyObj) preferredTeamKey = teamRoute.keyObj;
     if (teamRoute && teamRoute.modelId) {
       activeModel = teamRoute.modelId;
     }
@@ -7929,7 +7931,7 @@ async function callPrimaryModelRespectful(systemPrompt, userPrompt, stepObj, opt
 
     await waitForOnlineIfOffline(stepObj, quiet);
 
-    const picked = getNextAvailableKey();
+    const picked = (preferredTeamKey && (!preferredTeamKey.cooldownUntil || preferredTeamKey.cooldownUntil <= Date.now()) && !preferredTeamKey.permanentlyInvalid) ? preferredTeamKey : getNextAvailableKey();
 
     if (!picked) {
       const stats = getKeyPoolStats();
@@ -9313,10 +9315,10 @@ function getActiveCompleted() {
 function getPipelineModeLabels() {
   if (state.pipelineMode === 'update') {
     return {
-      all: 'All 50',
-      stages: ['1. Research', '2. Design', '3. Blueprint', '4. Verify', '5. Deliver'],
-      stepper: ['1. Research (U1–U10)', '2. Design (U11–U20)', '3. Blueprint (U21–U30)', '4. Verify (U31–U40)', '5. Deliver (U41–U50)'],
-      badge: 'Update 50'
+      all: 'Dynamic Update',
+      stages: ['1. Beginning', '2. R&D Middle', '3. Build Middle', '4. Checkpoints', '5. Finale'],
+      stepper: ['1. Beginning (B1–B5)', '2. Module R&D (10/module)', '3. Module Build (10/module)', '4. Checkpoints', '5. Finale (F1–F5)'],
+      badge: 'Dynamic Update'
     };
   }
   if (state.pipelineMode === 'polish') {
@@ -12702,7 +12704,7 @@ if (el.backToBuildBtn) el.backToBuildBtn.addEventListener('click', () => {
   }
 
   window.__v8KeyPoolHooks = {
-    getKeys: () => state.keyPool,
+    getKeys: () => state.apiKeys,
     getModel: () => state.model,
     saveKeyPool,
     updateKeyPoolUI,

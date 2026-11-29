@@ -64,6 +64,18 @@ self.addEventListener('fetch', (event) => {
   }
 });
 
+function showStudioNotification(title, body, opts = {}) {
+  if (!self.registration || !self.registration.showNotification) return Promise.resolve();
+  return self.registration.showNotification(title || 'A.I Dev Studio', {
+    body: body || '',
+    tag: opts.tag || 'ai-dev-studio-pipeline',
+    renotify: Boolean(opts.renotify),
+    silent: opts.silent !== false,
+    requireInteraction: Boolean(opts.requireInteraction),
+    data: { url: './index.html', mode: swBuildState.mode, stepNum: swBuildState.stepNum }
+  }).catch(() => {});
+}
+
 self.addEventListener('message', (event) => {
   const data = event.data || {};
   if (!data || !data.type) return;
@@ -77,21 +89,33 @@ self.addEventListener('message', (event) => {
       totalSteps: data.totalSteps || 50,
       updatedAt: Date.now()
     };
-
-    if (data.showNotification && self.registration && self.registration.showNotification) {
-      const tag = data.tag || 'ai-dev-studio-pipeline';
-      event.waitUntil(
-        self.registration.showNotification(swBuildState.title, {
-          body: swBuildState.body,
-          tag,
-          renotify: Boolean(data.renotify),
-          silent: Boolean(data.silent),
-          requireInteraction: Boolean(data.requireInteraction),
-          data: { url: './index.html', mode: swBuildState.mode, stepNum: swBuildState.stepNum }
-        }).catch(() => {})
-      );
+    if (data.showNotification) {
+      event.waitUntil(showStudioNotification(swBuildState.title, swBuildState.body, data));
     }
-  } else if (data.type === 'CLEAR_NOTIFICATIONS') {
+  } else if (data.type === 'UPDATE_PROGRESS_NOTIFICATION') {
+    const p = data.payload || {};
+    swBuildState = {
+      mode: p.mode || 'running',
+      title: p.title || 'A.I Dev Studio',
+      body: p.body || '',
+      stepNum: p.stepNum || 0,
+      totalSteps: p.totalSteps || 50,
+      updatedAt: Date.now()
+    };
+    event.waitUntil(showStudioNotification(swBuildState.title, swBuildState.body, {
+      tag: p.tag || 'ai-dev-studio-pipeline',
+      renotify: Boolean(p.renotify),
+      silent: p.silent !== false,
+      requireInteraction: Boolean(p.requireInteraction)
+    }));
+  } else if (data.type === 'SHOW_ALERT_NOTIFICATION') {
+    event.waitUntil(showStudioNotification(data.title || 'A.I Dev Studio Alert', data.body || '', {
+      tag: data.tag || 'ai-dev-studio-alert',
+      renotify: true,
+      silent: false,
+      requireInteraction: true
+    }));
+  } else if (data.type === 'CLEAR_NOTIFICATIONS' || data.type === 'CLEAR_PROGRESS_NOTIFICATION') {
     swBuildState.mode = 'idle';
     if (self.registration && self.registration.getNotifications) {
       event.waitUntil(
@@ -100,8 +124,7 @@ self.addEventListener('message', (event) => {
           .catch(() => {})
       );
     }
-  } else if (data.type === 'HEARTBEAT_PING') {
-    // Keep SW awake during background wait/fetch
+  } else if (data.type === 'HEARTBEAT_PING' || data.type === 'KEEPALIVE_PING') {
     if (event.source && event.source.postMessage) {
       event.source.postMessage({ type: 'HEARTBEAT_PONG', ts: Date.now(), state: swBuildState });
     }
@@ -120,6 +143,7 @@ self.addEventListener('notificationclick', (event) => {
         if ('focus' in client) {
           client.focus();
           client.postMessage({ type: 'NOTIFICATION_CLICK', action: targetAction });
+          client.postMessage({ type: 'SW_ACTION', action: targetAction });
           return;
         }
       }
