@@ -15,7 +15,7 @@
 <div id="masterWorkspace">
   <header class="topbar">
     <button id="navToggle" class="icon-button" type="button" aria-label="Open navigation" aria-controls="navHub" aria-expanded="false">Menu</button>
-    <div class="brand"><strong>A.I Dev Studio</strong><span id="versionBadge" class="badge">v12.1.0</span></div>
+    <div class="brand"><strong>A.I Dev Studio</strong><span id="versionBadge" class="badge">v12.2.0</span></div>
     <span id="activeStatus" class="status-pill">Project Hub</span>
     <span id="activeProjectPill" class="badge active-project-pill">No active project</span>
     <button id="contractDriftBadge" class="badge drift-badge" type="button" hidden>0 contract drift</button>
@@ -185,7 +185,7 @@
     <section id="panel-tokens" class="studio-panel" data-panel-name="Tokens, Keys, PWA & Self-Updater">
       <div class="panel-grid">
         <article class="card"><div class="card-head"><div><p class="eyebrow">Pre-run limits</p><h2>Quota governor</h2></div></div>
-          <label for="geminiKeys">Gemini API keys (one per line)</label><textarea id="geminiKeys" rows="4" placeholder="Add API keys here; keys are stored locally in this browser."></textarea>
+          <label for="geminiKeys">Gemini API keys (one per line)</label><textarea id="geminiKeys" rows="4" placeholder="Add API keys here; keys are stored locally in this browser."></textarea><p class="muted">Keys are rotated fairly with per-key pacing. Google quotas may be shared across keys from the same Cloud project; separate keys do not create separate quota pools.</p>
           <div class="form-grid"><div><label for="modelInput">Default model</label><input id="modelInput" type="text" value="gemini-4-hydrogen"></div><div><label for="thinkingLevelSelect">Thinking level</label><select id="thinkingLevelSelect"><option>low</option><option selected>medium</option><option>high</option><option>xhigh</option></select></div><div><label for="tpmLimitInput">Input TPM limit</label><input id="tpmLimitInput" type="number" value="100000" min="1"></div><div><label for="rpmLimitInput">RPM limit</label><input id="rpmLimitInput" type="number" value="10" min="1"></div><div><label for="rpdLimitInput">RPD limit</label><input id="rpdLimitInput" type="number" value="1500" min="1"></div><div><label for="notesMaxInput">.notes.json max tokens</label><input id="notesMaxInput" type="number" value="10000" min="100" max="10000"></div><div><label for="settingsSplitThreshold">Sub-split input threshold</label><input id="settingsSplitThreshold" type="number" value="6000" min="500"></div><div><label for="settingsMaxDepth">Max sub-split depth (-1 unlimited)</label><input id="settingsMaxDepth" type="number" value="3" min="-1"></div></div><div id="tokenTelemetry" class="status-grid"></div><div id="quotaStatus" class="status-grid"></div><div class="button-row"><button id="enableWakeLockBtn" type="button">Enable Keep-Alive</button><button id="highPriorityNotifyBtn" type="button">Enable High-Priority Notifications</button></div><pre id="integrityOutput" class="output">Run diagnostics to see validation results.</pre>
         </article>
         <article class="card"><div class="card-head"><div><p class="eyebrow">Persistence</p><h2>PWA controls</h2></div></div><div class="button-row"><button id="mediaSessionBtn" type="button">Update Lock Screen</button><button id="installAppBtn" type="button" hidden>Install App</button></div><pre id="pwaStatus" class="output"></pre></article>

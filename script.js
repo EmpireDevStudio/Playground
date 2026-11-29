@@ -1,14 +1,14 @@
 'use strict';
 
 const APP={
-  version:'12.1.0',stateSchemaVersion:2,model:'gemini-4-hydrogen',thinking:'medium',
+  version:'12.2.0',stateSchemaVersion:2,model:'gemini-4-hydrogen',thinking:'medium',
   tpmLimit:100000,rpmLimit:10,rpdLimit:1500,notesMax:10000,
   maxDepth:3,splitThreshold:6000,checkpointInterval:10,
   cycleMode:'Full 5-Stage',setterApproval:'Auto-Proceed',projectMeta:null,projectName:'My App',
   idea:'',running:false,paused:false,activeMpId:null,queue:[],projects:{},
   files:{},notes:{},graphs:{},dist:{},snapshots:[],apiKeys:[],
-  discoveredModels:[],keyHealth:{},rolePins:{Lead:'',Coder:'',Styler:'',Asset:'',Bug:'',Reviewer:''},
-  requestIndex:0,teamFeed:[],previewErrors:[],lineMap:{},completed:0,
+  discoveredModels:[],modelDiscoveryResults:[],keyHealth:{},rolePins:{Lead:'',Coder:'',Styler:'',Asset:'',Bug:'',Reviewer:''},
+  requestIndex:0,teamFeed:[],previewErrors:[],lineMap:{},completed:0,autoRunRetryLimit:3,
   remediations:{},wakeLock:null,keepAlive:false,selectedFile:'',selectedGraphNode:'',
   runJournal:null,writerQueue:Promise.resolve(),writerBusy:false,selectedNote:'',
   savedProjects:[],tokenMetrics:{tokensSent:0,reportedInputTokens:0,estimatedInputTokens:0,reportedCalls:0,estimatedCalls:0,rawTokens:0,compactTokens:0,apiCalls:0,byProject:{}},patterns:[],
@@ -20,6 +20,12 @@ const slug=s=>String(s||'untitled').toLowerCase().replace(/[^a-z0-9]+/g,'-').rep
 const estTokens=s=>Math.ceil(String(s||'').length/3.8);
 const iso=()=>new Date().toISOString();
 const esc=s=>String(s||'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const API_KEY_MIN_INTERVAL_MS=1200;
+const API_SLOT_INLINE_WAIT_MS=60000;
+
+class ApiRequestError extends Error{
+  constructor(message,{recoverable=false,retryAfterMs=0,status=0}={}){super(message);this.name='ApiRequestError';this.recoverable=recoverable;this.retryAfterMs=retryAfterMs;this.status=status}
+}
 
 function toast(message,type=''){
   const el=document.createElement('div');el.className='toast '+type;el.textContent=message;
@@ -136,8 +142,8 @@ async function persistState(){
     notesMax:APP.notesMax,maxDepth:APP.maxDepth,splitThreshold:APP.splitThreshold,checkpointInterval:APP.checkpointInterval,
     cycleMode:APP.cycleMode,setterApproval:APP.setterApproval,idea:APP.idea,projectMeta:APP.projectMeta,
     queue:APP.queue,projects:APP.projects,files:APP.files,notes:APP.notes,graphs:APP.graphs,dist:APP.dist,
-    completed:APP.completed,remediations:APP.remediations,discoveredModels:APP.discoveredModels,rolePins:APP.rolePins,
-    projectName:APP.projectName,savedProjects:APP.savedProjects,tokenMetrics:APP.tokenMetrics,patterns:APP.patterns,
+    completed:APP.completed,remediations:APP.remediations,discoveredModels:APP.discoveredModels,modelDiscoveryResults:APP.modelDiscoveryResults,rolePins:APP.rolePins,
+    projectName:APP.projectName,savedProjects:APP.savedProjects,tokenMetrics:APP.tokenMetrics,patterns:APP.patterns,requestIndex:APP.requestIndex,
     checkpointRules:APP.checkpointRules,theme:APP.theme,executionLog:APP.executionLog,pipelineFilter:APP.pipelineFilter,
     notesFile:APP.notesFile,contractDrift:APP.contractDrift,nonCheckpointCompleted:APP.nonCheckpointCompleted||0,
     keepAlive:APP.keepAlive,highPriorityNotifications:APP.highPriorityNotifications
@@ -439,28 +445,104 @@ function getKeys(){
   const values=input?(input.value||'').split(/[\n,\s]+/).map(value=>value.trim()).filter(Boolean):APP.apiKeys;
   return [...new Set(values)];
 }
-function recordKey(key,status,message){
-  const old=APP.keyHealth[key]||{},masked=key.length>11?key.slice(0,7)+'…'+key.slice(-4):'Configured key';
-  const health={...old,masked,status:Number(status)||0,message:String(message||''),updated:iso()};
-  if(status===429||status===401)health.cooldownUntil=Date.now()+(status===429?60000:3600000);
-  if(status===200)health.cooldownUntil=null;
-  APP.keyHealth[key]=health;
+function apiKeyLabel(key,index){
+  const configuredIndex=index==null?getKeys().indexOf(key):index;
+  const number=configuredIndex>=0?configuredIndex:Object.keys(APP.keyHealth).length;
+  return 'Key '+(number+1);
 }
-function reserveQuota(key,prompt){
-  const now=Date.now(),day=new Date(now).toISOString().slice(0,10),h=APP.keyHealth[key]||{calls:[],tokens:[],dayStamp:day,dailyCalls:0};
-  h.calls=(h.calls||[]).filter(t=>now-t<60000);h.tokens=(h.tokens||[]).filter(e=>now-e.ts<60000);
-  const tokenCount=h.tokens.reduce((s,e)=>s+e.count,0),daily=h.dayStamp===day?(h.dailyCalls||0):0;
-  if(h.cooldownUntil&&h.cooldownUntil>now)throw new Error('API key is cooling down');
-  if(h.calls.length>=APP.rpmLimit)throw new Error('RPM limit reached');
-  if(tokenCount+estTokens(prompt)>APP.tpmLimit)throw new Error('TPM limit reached');
-  if(daily>=APP.rpdLimit)throw new Error('RPD limit reached');
-  const count=estTokens(prompt),tokenRecord={ts:now,count};
-  h.calls.push(now);h.tokens.push(tokenRecord);h.dayStamp=day;h.dailyCalls=daily+1;APP.keyHealth[key]={...h};
+function quotaErrorDetails(payload){
+  const error=payload?.error||{},message=String(error.message||''),details=JSON.stringify(error.details||[]);
+  return {message,status:Number(error.code)||0,reason:String(error.status||''),daily:/per day|daily|requests per day|tokens per day/i.test(message+' '+details),quota:/quota|resource_exhausted|rate.?limit/i.test(message+' '+details+' '+error.status)};
+}
+function retryDelayFrom(response,payload){
+  const header=response?.headers?.get?.('retry-after');
+  if(header){
+    const seconds=Number(header);
+    if(Number.isFinite(seconds))return Math.max(0,seconds*1000);
+    const date=Date.parse(header);if(Number.isFinite(date))return Math.max(0,date-Date.now());
+  }
+  const details=JSON.stringify(payload?.error?.details||[]);
+  const match=details.match(/(?:retryDelay|retry_delay)[^0-9]*(\d+(?:\.\d+)?)\s*s/i);
+  if(match)return Math.max(0,Number(match[1])*1000);
+  return 0;
+}
+function nextUtcDay(now=Date.now()){
+  const date=new Date(now);return Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate()+1,0,0,5);
+}
+function recordKey(key,status,message='',{payload=null,response=null,keyIndex=null}={}){
+  const old=APP.keyHealth[key]||{},label=apiKeyLabel(key,keyIndex),now=Date.now(),body=quotaErrorDetails(payload);
+  const health={...old,label,status:Number(status)||0,message:String(message||''),updated:iso(),lastRequestAt:old.lastRequestAt||0};
+  if(status===429||body.quota){
+    const retry=retryDelayFrom(response,payload);
+    health.cooldownUntil=now+(body.daily?(retry||Math.max(60000,nextUtcDay(now)-now)):Math.max(10000,retry||60000));
+    health.disabled=false;health.state=body.daily?'Daily quota cooldown':'Rate/quota cooldown';
+  }else if(status===401){
+    health.cooldownUntil=null;health.disabled=true;health.state='Invalid API key';
+  }else if(status===403){
+    health.cooldownUntil=null;health.state='Permission denied';
+  }else if(status>=500||status===0){
+    health.cooldownUntil=now+5000;health.disabled=false;health.state=status?'Service unavailable':'Network error';
+  }else if(status>=200&&status<300){
+    health.cooldownUntil=null;health.disabled=false;health.state='Ready';
+  }else if(status===404)health.state='Model unavailable for this key';
+  else if(status)health.state='Request rejected';
+  APP.keyHealth[key]=health;
+  renderModelHealth();renderQuota();
+  return health;
+}
+function keyAvailability(key,prompt,now=Date.now()){
+  const health=APP.keyHealth[key]||(APP.keyHealth[key]={calls:[],tokens:[],dailyCalls:0});
+  health.calls=(health.calls||[]).filter(timestamp=>now-timestamp<60000);
+  health.tokens=(health.tokens||[]).filter(entry=>now-entry.ts<60000);
+  if(health.disabled)return {readyAt:Infinity,reason:health.state||'key disabled'};
+  if(health.cooldownUntil>now)return {readyAt:health.cooldownUntil,reason:health.state||'cooldown'};
+  const day=new Date(now).toISOString().slice(0,10),daily=health.dayStamp===day?(health.dailyCalls||0):0;
+  if(daily>=APP.rpdLimit)return {readyAt:nextUtcDay(now),reason:'daily request limit'};
+  const estimate=estTokens(prompt);
+  if(estimate>APP.tpmLimit)return {readyAt:Infinity,reason:'prompt exceeds TPM limit'};
+  let readyAt=Math.max(now,(health.lastRequestAt||0)+API_KEY_MIN_INTERVAL_MS);
+  if(health.calls.length>=APP.rpmLimit)readyAt=Math.max(readyAt,health.calls[0]+60000);
+  const tokenCount=health.tokens.reduce((sum,entry)=>sum+entry.count,0);
+  if(tokenCount+estimate>APP.tpmLimit){
+    let remaining=tokenCount;
+    for(const entry of health.tokens){
+      remaining-=entry.count;
+      if(remaining+estimate<=APP.tpmLimit){readyAt=Math.max(readyAt,entry.ts+60000);break}
+    }
+  }
+  return {readyAt,reason:readyAt>now?'local rate limit':'ready'};
+}
+function apiAvailabilityError(keys,prompt,excluded=new Set()){
+  const now=Date.now(),items=keys.map((key,index)=>({key,index,...keyAvailability(key,prompt,now)})).filter(item=>!excluded.has(item.key));
+  if(!items.length)return new ApiRequestError('No untried API keys remain for this model',{recoverable:false});
+  const details=items.map(item=>apiKeyLabel(item.key,item.index)+': '+item.reason+(Number.isFinite(item.readyAt)?' ('+Math.ceil(Math.max(0,item.readyAt-now)/1000)+'s)':'')).join('; ');
+  const retryAfterMs=Math.min(...items.map(item=>Number.isFinite(item.readyAt)?Math.max(0,item.readyAt-now):Infinity));
+  const retryable=Number.isFinite(retryAfterMs)&&retryAfterMs<=API_SLOT_INLINE_WAIT_MS;
+  return new ApiRequestError('No API key is currently available. '+details,{recoverable:retryable,retryAfterMs,status:429});
+}
+async function reserveQuota(key,prompt,keyIndex=null){
+  const now=Date.now(),availability=keyAvailability(key,prompt,now);
+  if(!Number.isFinite(availability.readyAt))throw new ApiRequestError(apiKeyLabel(key,keyIndex)+': '+availability.reason,{recoverable:false});
+  const wait=availability.readyAt-now;
+  if(wait>API_SLOT_INLINE_WAIT_MS)throw new ApiRequestError(apiKeyLabel(key,keyIndex)+': '+availability.reason+'; retry in '+Math.ceil(wait/1000)+'s',{recoverable:false,retryAfterMs:wait,status:429});
+  const slotAt=Math.max(now,availability.readyAt),health=APP.keyHealth[key],day=new Date(slotAt).toISOString().slice(0,10);
+  const count=estTokens(prompt),tokenRecord={ts:slotAt,count},daily=health.dayStamp===day?(health.dailyCalls||0):0;
+  health.calls.push(slotAt);health.tokens.push(tokenRecord);health.dayStamp=day;health.dailyCalls=daily+1;health.lastRequestAt=slotAt;health.label=apiKeyLabel(key,keyIndex);
   const projectId=APP.activeMpId||'unassigned',projectMetrics=projectTokenMetrics(projectId);
   APP.tokenMetrics.tokensSent+=count;APP.tokenMetrics.estimatedInputTokens+=count;APP.tokenMetrics.estimatedCalls++;APP.tokenMetrics.apiCalls++;
   projectMetrics.tokensSent+=count;projectMetrics.estimatedInputTokens+=count;projectMetrics.estimatedCalls++;projectMetrics.apiCalls++;
   renderTokenTelemetry();
+  if(wait>0)await new Promise(resolve=>setTimeout(resolve,wait));
   return {key,tokenRecord,projectId,estimate:count,reconciled:false};
+}
+async function reserveNextQuota(keys,prompt,excluded=new Set()){
+  const available=keys.map((key,index)=>({key,index,...keyAvailability(key,prompt)}))
+    .filter(item=>!excluded.has(item.key)&&Number.isFinite(item.readyAt))
+    .sort((left,right)=>left.readyAt-right.readyAt);
+  const ready=available[0];
+  if(!ready||ready.readyAt-Date.now()>API_SLOT_INLINE_WAIT_MS)throw apiAvailabilityError(keys,prompt,excluded);
+  APP.requestIndex=(ready.index+1)%keys.length;
+  return reserveQuota(ready.key,prompt,ready.index);
 }
 function reconcilePromptUsage(reservation,usageMetadata){
   const actual=Number(usageMetadata?.promptTokenCount);
@@ -477,6 +559,25 @@ function reconcilePromptUsage(reservation,usageMetadata){
   renderTokenTelemetry();
   return true;
 }
+async function apiRequestWithKey(key,url,requestInit,prompt,label,keyIndex=null,reserved=null){
+  const reservation=reserved||await reserveQuota(key,prompt,keyIndex);
+  let response,payload={},controller=new AbortController(),timer=setTimeout(()=>controller.abort(),label==='Model benchmark'?30000:60000);
+  try{
+    response=await fetch(url,{...requestInit,signal:controller.signal});
+    try{payload=await response.json()}catch(error){throw new ApiRequestError(label+' returned invalid JSON: '+error.message,{recoverable:false,status:response.status})}
+  }catch(error){
+    const networkError=error instanceof ApiRequestError?error:new ApiRequestError(label+' network error: '+(error.name==='AbortError'?'request timed out':error.message),{recoverable:true,retryAfterMs:5000});
+    recordKey(key,networkError.status||0,networkError.message,{keyIndex,payload:null,response});
+    persistTokenUsage();throw networkError;
+  }finally{
+    clearTimeout(timer);
+  }
+  reconcilePromptUsage(reservation,payload.usageMetadata);
+  const message=response.ok?'OK':(payload.error?.message||'HTTP '+response.status);
+  recordKey(key,response.status,message,{payload,response,keyIndex});
+  persistTokenUsage();
+  return {response,payload,reservation};
+}
 function parseModelJson(text,label){
   let source=String(text||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'').trim();
   const start=source.indexOf('{');if(start<0)throw new Error('Model returned no JSON object for '+label);
@@ -486,122 +587,144 @@ function parseModelJson(text,label){
   try{return JSON.parse(source.slice(start,end))}catch(e){throw new Error('Invalid JSON for '+label+': '+e.message)}
 }
 async function discoverModels(){
-  const keys=getKeys();if(!keys.length){toast('Add at least one Gemini API key','error');return}
-  let page='',all=[],discoveryError='';
-  do{
-    const url='https://generativelanguage.googleapis.com/v1beta/models?pageSize=100'+(page?'&pageToken='+encodeURIComponent(page):'');
-    let pageData=null;const errors=[];
-    for(const key of keys){
+  const keys=getKeys();if(!keys.length){toast('Add at least one Gemini API key','error');return false}
+  const models=new Map(),keyResults=[],prompt='List Gemini models supporting generateContent';
+  for(let keyIndex=0;keyIndex<keys.length;keyIndex++){
+    const key=keys[keyIndex],label=apiKeyLabel(key,keyIndex),result={key:label,status:'checking',models:0,message:''};
+    const health=APP.keyHealth[key]||{};
+    if(health.disabled||health.cooldownUntil>Date.now()){
+      result.status=health.disabled?'invalid key':'quota cooldown';
+      result.message=health.disabled?(health.message||'Key disabled after HTTP 401'):'Skipped during key cooldown ('+Math.ceil((health.cooldownUntil-Date.now())/1000)+'s remain)';
+      keyResults.push(result);continue;
+    }
+    let page='',pageNumber=0,failed=false;
+    do{
+      const url='https://generativelanguage.googleapis.com/v1beta/models?pageSize=100'+(page?'&pageToken='+encodeURIComponent(page):'');
       try{
-        const r=await fetch(url,{headers:{'x-goog-api-key':key}}),j=await r.json();
-        const message=r.ok?'OK':(j.error?.message||'HTTP '+r.status);
-        recordKey(key,r.status,message);
-        if(!r.ok){errors.push((APP.keyHealth[key].masked||'API key')+': '+message);continue}
-        pageData=j;break;
-      }catch(e){
-        recordKey(key,0,e.message);errors.push((APP.keyHealth[key].masked||'API key')+': '+e.message);
+        const {response,payload}=await apiRequestWithKey(key,url,{headers:{'x-goog-api-key':key}},prompt,'Model discovery',keyIndex);
+        if(!response.ok){
+          const error=quotaErrorDetails(payload);result.status=response.status===429?'quota cooldown':response.status===401?'invalid key':'error';result.message=error.message||'HTTP '+response.status;failed=true;break;
+        }
+        for(const entry of payload.models||[]){
+          if(!(entry.supportedGenerationMethods||[]).includes('generateContent'))continue;
+          const id=String(entry.name||'').replace(/^models\//,'');if(!id)continue;
+          const previous=models.get(id)||{id,score:/gemini.*pro/i.test(id)?90:/gemini.*flash/i.test(id)?80:70,methods:entry.supportedGenerationMethods,displayName:entry.displayName||id,description:entry.description||'',inputTokenLimit:entry.inputTokenLimit||null,outputTokenLimit:entry.outputTokenLimit||null,byKey:{}};
+          previous.byKey[label]={status:'listed',checkedAt:iso()};
+          models.set(id,previous);result.models++;
+        }
+        page=payload.nextPageToken||'';pageNumber++;
+        if(pageNumber>100){result.status='error';result.message='Model API exceeded the 100-page safety limit';failed=true;break}
+      }catch(error){
+        result.status=error.status===429?'quota cooldown':/invalid API key/i.test(error.message)?'invalid key':error.recoverable?'network error':'unavailable';
+        result.message=error.message;failed=true;break;
       }
-    }
-    if(!pageData){discoveryError=errors.join(' | ')||'No API key could retrieve the model list';break}
-    for(const m of pageData.models||[]){
-      const id=(m.name||'').replace(/^models\//,''),text=JSON.stringify(m).toLowerCase();
-      if(/embedding|tts|aqa|imagen|veo|voice/.test(text))continue;
-      if((m.supportedGenerationMethods||[]).includes('generateContent'))all.push({id,score:/gemini.*pro/i.test(id)?90:/gemini.*flash/i.test(id)?80:70,status:'discovered',methods:m.supportedGenerationMethods});
-    }
-    page=pageData.nextPageToken||'';
-  }while(page);
-  if(discoveryError){renderModelHealth();toast('Model discovery failed: '+discoveryError,'error');return false}
-  APP.discoveredModels=[...new Map(all.map(m=>[m.id,m])).values()].sort((a,b)=>b.score-a.score);
-  renderRolePins();renderModelHealth();toast(APP.discoveredModels.length+' compatible text models discovered','success');return true;
+    }while(page);
+    if(!failed){result.status='complete';result.message=result.models+' generateContent models'}
+    keyResults.push(result);renderModelHealth();
+  }
+  models.forEach(model=>keyResults.forEach(result=>{
+    if(!model.byKey[result.key])model.byKey[result.key]={status:result.status==='complete'?'not listed':'discovery failed',message:result.status==='complete'?'Model was not returned for this API key':result.message,checkedAt:iso()};
+  }));
+  APP.discoveredModels=[...models.values()].sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
+  APP.modelDiscoveryResults=keyResults;
+  renderRolePins();renderModelHealth();
+  const ok=keyResults.filter(result=>result.status==='complete').length;
+  toast('Discovered '+APP.discoveredModels.length+' models across '+ok+'/'+keys.length+' API keys',ok?'success':'error');
+  return ok>0;
 }
 async function benchmarkModels(){
   const keys=getKeys();if(!keys.length){toast('Add at least one Gemini API key','error');return}
   if(!await discoverModels())return;
   if(!APP.discoveredModels.length){renderModelHealth();toast('No compatible models to benchmark','error');return}
   const button=$('benchmarkModelsBtn');if(button)button.disabled=true;
-  let verified=0,failed=0;
+  let verified=0,failed=0;const total=APP.discoveredModels.length*keys.length;let completed=0;
   try{
-  for(const model of APP.discoveredModels){
-    model.status='benchmarking';model.message='';
-    delete model.latency;
-    renderModelHealth();
-    const start=performance.now();let probeError='';
-    let attempted=false;
-    for(const key of keys){
-      const h=APP.keyHealth[key]||{};if(h.cooldownUntil&&h.cooldownUntil>Date.now())continue;
-      attempted=true;
-      const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),60000);
-      let response;
-      try{
-        response=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model.id)}:generateContent`,{
-          method:'POST',
-          headers:{'content-type':'application/json','x-goog-api-key':key},
-          body:JSON.stringify({contents:[{role:'user',parts:[{text:'Reply OK'}]}]}),
-          signal:controller.signal
-        });
-        const payload=await response.json().catch(()=>({}));
-        recordKey(key,response.status,response.ok?'OK':(payload.error?.message||'HTTP '+response.status));
-        if(response.ok){
-          const text=payload.candidates?.[0]?.content?.parts?.map(part=>part.text||'').join('');
-          if(!text)throw new Error('Model returned an empty response');
-          model.latency=Math.round(performance.now()-start);
-          model.status='verified';
-          model.message='OK';
-          break;
+    for(const model of APP.discoveredModels){
+      model.status='benchmarking';model.message='Testing '+keys.length+' key(s)';model.byKey=model.byKey||{};delete model.latency;renderModelHealth();
+      const latencies=[];
+      for(let keyIndex=0;keyIndex<keys.length;keyIndex++){
+        const key=keys[keyIndex],label=apiKeyLabel(key,keyIndex),start=performance.now(),entry={status:'testing',message:'',checkedAt:iso()};
+        model.byKey[label]=entry;renderModelHealth();
+        const keyHealth=APP.keyHealth[key]||{};
+        if(keyHealth.disabled||keyHealth.cooldownUntil>Date.now()){
+          entry.status=keyHealth.disabled?'invalid key':'quota cooldown';
+          entry.message=keyHealth.disabled?(keyHealth.message||'Key disabled after HTTP 401'):'Skipped during key cooldown ('+Math.ceil((keyHealth.cooldownUntil-Date.now())/1000)+'s remain)';
+          entry.checkedAt=iso();completed++;model.message='Testing '+completed+'/'+total+' model/key combinations';renderModelHealth();continue;
         }
-        probeError=payload.error?.message||'HTTP '+response.status;
-        if([401,403,404,429].includes(response.status)&&response.status!==404)continue;
-        if(response.status===404)break;
-      }catch(error){
-        probeError=error.name==='AbortError'?'Request timed out after 60 seconds':error.message;
-        recordKey(key,0,probeError);
-      }finally{
-        clearTimeout(timer);
+        try{
+          const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model.id)+':generateContent';
+          const {response,payload}=await apiRequestWithKey(key,url,{
+            method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},
+            body:JSON.stringify({contents:[{role:'user',parts:[{text:'Reply with the single word OK.'}]}]}),
+          },'Reply with the single word OK.','Model benchmark',keyIndex);
+          entry.latency=Math.round(performance.now()-start);entry.status=response.ok?'verified':response.status===404?'404 unavailable':response.status===429?'quota cooldown':response.status===401?'invalid key':response.status===403?'permission denied':'error';entry.message=response.ok?'OK':String(payload.error?.message||'HTTP '+response.status).slice(0,160);
+          if(response.ok)latencies.push(entry.latency);
+          if(response.status===404){const health=APP.keyHealth[key];if(health)health.message='Model '+model.id+' unavailable on '+label}
+        }catch(error){
+          entry.status=error.status===429?'quota cooldown':error.recoverable?'network error':'unavailable';entry.message=String(error.message||'Request failed').slice(0,160);
+        }
+        entry.checkedAt=iso();completed++;model.message='Testing '+completed+'/'+total+' model/key combinations';renderModelHealth();
       }
+      const results=Object.values(model.byKey),successes=results.filter(result=>result.status==='verified').length;
+      model.status=successes===keys.length?'verified':successes?'verified on '+successes+'/'+keys.length+' keys':'unavailable';
+      model.latency=latencies.length?Math.round(latencies.reduce((sum,value)=>sum+value,0)/latencies.length):null;
+      model.message=results.map(result=>result.status).join(' · ');
+      if(successes)verified++;else failed++;renderModelHealth();
     }
-    if(!attempted)probeError='All API keys are cooling down; wait before benchmarking';
-    if(model.status==='benchmarking'||model.status==='error'){
-      model.status=probeError.includes('404')||/not found/i.test(probeError)?'404 Unavailable':'error';
-      model.message=probeError||'Benchmark failed';
-    }
-    if(model.status==='verified')verified++;else failed++;
-    renderModelHealth();
-  }
-  toast('Benchmark complete: '+verified+' verified, '+failed+' failed',failed?'error':'success');
+    toast('Model/key benchmark complete: '+verified+' models verified on at least one key; '+failed+' unavailable',failed?'error':'success');
   }finally{if(button)button.disabled=false}
 }
 async function callGemini(prompt,role='Lead',preferred='',allowFallback=true){
   const keys=getKeys();if(!keys.length)throw new Error('No API key configured');
   if(!APP.discoveredModels.length)await discoverModels();
   const pin=APP.rolePins[role]||'',candidates=allowFallback?[preferred,pin,APP.model,...APP.discoveredModels.map(m=>m.id)]:[preferred];
-  const models=candidates.filter(Boolean).map(s=>s.replace(/^models\//,'')).filter((v,i,a)=>a.indexOf(v)===i);
-  const errors=[];
-  for(let i=0;i<keys.length;i++){
-    const key=keys[(APP.requestIndex+i)%keys.length],h=APP.keyHealth[key]||{};if(h.cooldownUntil&&h.cooldownUntil>Date.now())continue;
-    for(const model of models){
-      let body={contents:[{role:'user',parts:[{text:prompt}]}]};
-      if(APP.thinking&&APP.thinking!=='' )body.generationConfig={thinkingConfig:{thinkingLevel:APP.thinking}};
-      for(let attempt=0;attempt<2;attempt++){
-        try{
-          const reservation=reserveQuota(key,prompt);
-          const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),60000);
-          let r;try{r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify(body),signal:controller.signal})}finally{clearTimeout(timer)}
-          let p={};try{p=await r.json()}catch(e){p={}}
-          reconcilePromptUsage(reservation,p.usageMetadata);
-          persistTokenUsage();
-          recordKey(key,r.status,r.ok?'OK':(p.error?.message||'HTTP '+r.status));
-          const modelRecord=APP.discoveredModels.find(m=>m.id===model);if(modelRecord)modelRecord.status=r.ok?'verified':r.status===404?'404 Unavailable':r.status===429?'429 Cooldown':'error';
-          if(r.ok){APP.requestIndex=(APP.requestIndex+1)%keys.length;const text=p.candidates?.[0]?.content?.parts?.map(x=>x.text||'').join('');if(!text)throw new Error('Model returned an empty response');return text}
-          errors.push(model+': '+(p.error?.message||'HTTP '+r.status));
-          if(r.status===400&&body.generationConfig){body={contents:body.contents};continue}
-          if([401,403,404,429].includes(r.status))break;
-        }catch(e){
-          const message=e.name==='AbortError'?'Request timed out after 60 seconds':e.message;recordKey(key,0,message);errors.push(model+': '+message);persistTokenUsage();break;
+  const models=candidates.filter(Boolean).map(value=>value.replace(/^models\//,'')).filter((value,index,all)=>all.indexOf(value)===index);
+  if(!models.length)models.push(APP.model);
+  const errors=[],maxAttempts=Math.min(24,keys.length*Math.min(models.length,6));let attempts=0,hasTransientFailure=false,hasQuotaFailure=false,hasTerminalFailure=false;
+  for(const model of models){
+    const triedKeys=new Set(),strippedKeys=new Set();
+    while(triedKeys.size<keys.length&&attempts<maxAttempts){
+      let reservation,key;
+      try{reservation=await reserveNextQuota(keys,prompt,triedKeys);key=reservation.key}
+      catch(error){errors.push(model+': '+error.message);if(error.status===429||/quota|cooldown|rate.?limit/i.test(error.message))hasQuotaFailure=true;if(error.recoverable&&error.status!==429)hasTransientFailure=true;break}
+      triedKeys.add(key);attempts++;
+      const keyIndex=keys.indexOf(key),body={contents:[{role:'user',parts:[{text:prompt}]}]};
+      if(APP.thinking&&!strippedKeys.has(key))body.generationConfig={thinkingConfig:{thinkingLevel:APP.thinking}};
+      const modelRecord=APP.discoveredModels.find(entry=>entry.id===model);
+      try{
+        const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model)+':generateContent';
+        const result=await apiRequestWithKey(key,url,{method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},body:JSON.stringify(body)},prompt,'Generation request',keyIndex,reservation);
+        const {response,payload}=result;
+        if(response.ok){
+          const text=payload.candidates?.[0]?.content?.parts?.map(part=>part.text||'').join('');
+          if(!text)throw new ApiRequestError(model+' returned no text content',{recoverable:false,status:200});
+          if(modelRecord){modelRecord.status='verified';modelRecord.byKey=modelRecord.byKey||{};modelRecord.byKey[apiKeyLabel(key,keyIndex)]={status:'verified',checkedAt:iso()}}
+          renderModelHealth();return text;
         }
+        const errorInfo=quotaErrorDetails(payload),detail=errorInfo.message||'HTTP '+response.status;
+        errors.push(apiKeyLabel(key,keyIndex)+' / '+model+': '+detail);
+        if(modelRecord){modelRecord.byKey=modelRecord.byKey||{};modelRecord.byKey[apiKeyLabel(key,keyIndex)]={status:response.status===429?'quota cooldown':response.status===404?'404 unavailable':'error',message:detail,checkedAt:iso()};modelRecord.status=response.status===429?'quota cooldown':response.status===404?'per-key unavailable':'fallback';modelRecord.message=detail}
+        if(response.status===400&&body.generationConfig&&!strippedKeys.has(key)){
+          strippedKeys.add(key);triedKeys.delete(key);
+        }
+        if(response.status===429||errorInfo.quota)hasQuotaFailure=true;
+        else if(response.status>=500)hasTransientFailure=true;
+        else hasTerminalFailure=true;
+      }catch(error){
+        errors.push(apiKeyLabel(key,keyIndex)+' / '+model+': '+error.message);
+        if(error.status===429||/quota|cooldown|rate.?limit/i.test(error.message))hasQuotaFailure=true;
+        else if(error.recoverable)hasTransientFailure=true;
+        else hasTerminalFailure=true;
+        if(modelRecord){modelRecord.byKey=modelRecord.byKey||{};modelRecord.byKey[apiKeyLabel(key,keyIndex)]={status:error.recoverable?'network error':'error',message:error.message,checkedAt:iso()};modelRecord.message=error.message}
       }
+      if(attempts>=maxAttempts)break;
     }
   }
-  renderModelHealth();throw new Error(errors.slice(-4).join(' | ')||'All keys are cooling down or at quota limits');
+  renderModelHealth();
+  const quotaOnly=hasQuotaFailure&&!hasTransientFailure&&!hasTerminalFailure;
+  const cooldowns=keys.map(key=>APP.keyHealth[key]?.cooldownUntil||0).filter(until=>until>Date.now()),retryAfterMs=cooldowns.length?Math.min(...cooldowns)-Date.now():5000;
+  const recoverable=!hasTerminalFailure&&(hasTransientFailure||(quotaOnly&&retryAfterMs<=API_SLOT_INLINE_WAIT_MS));
+  throw new ApiRequestError(errors.slice(-8).join(' | ')||'No configured key/model combination succeeded',{recoverable,retryAfterMs,status:quotaOnly?429:0});
 }
 
 function validatePlan(items){
@@ -629,7 +752,10 @@ async function teamRequest(role,prompt,parse){
   try{
     const result=parse(await callGemini(prompt,role));
     addFeed(role,'Team','complete');return result;
-  }catch(error){addFeed(role,'Team','unavailable: '+error.message);throw new Error(role+' failed: '+error.message)}
+  }catch(error){
+    addFeed(role,'Team','unavailable: '+error.message);
+    throw new ApiRequestError(role+' failed: '+error.message,{recoverable:Boolean(error.recoverable),retryAfterMs:Number(error.retryAfterMs)||0,status:Number(error.status)||0});
+  }
 }
 function mergeTeamFiles(groups,mp){
   const files=[],indices=new Map();
@@ -663,7 +789,15 @@ async function parallelTeamBuild(mp,working){
     addFeed('Asset Specialist','Asset','routed to inline SVG/CSS text assets');
     tasks.push(teamRequest('Asset','Act as the image/asset specialist. Create original, complete inline SVG or CSS assets only (no binary data). Return strict JSON only: {"files":[{"path":"asset.svg","content":"complete asset"}]}. '+base,text=>parseFiles(text,'asset specialist',true)));
   }
-  const [coder,styler,review,...assetResults]=await Promise.all(tasks);
+  const settled=await Promise.all(tasks.map(task=>task.then(value=>({value}),error=>({error}))));
+  const failures=settled.filter(result=>result.error);
+  if(failures.length){
+    const retryDelay=Math.max(...failures.map(result=>Number(result.error.retryAfterMs)||0));
+    const recoverable=failures.every(result=>Boolean(result.error.recoverable));
+    const message=failures.map(result=>result.error.message).join(' | ');
+    throw new ApiRequestError('Parallel team build incomplete: '+message,{recoverable,retryAfterMs:retryDelay,status:failures.find(result=>result.error.status)?.error.status||0});
+  }
+  const [coder,styler,review,...assetResults]=settled.map(result=>result.value);
   const files=mergeTeamFiles([coder,styler,...assetResults],mp);
   return {files,review:review||null,needsAssets};
 }
@@ -697,7 +831,7 @@ async function finalizeSplitRollup(mp){
     saveVerifiedPatterns(mp,files);
     const note=compactNotes({...APP.notes[mp.id],sub:[...(mp.sub||[])],st:'done',ts:iso(),rev:(APP.notes[mp.id]?.rev||0)+1});
     APP.notes[mp.id]=note;APP.files[mp.path+mp.id+'.notes.json']=JSON.stringify(note,null,2);
-    mp.st='done';mp.stage=5;mp.rollupPending=false;APP.completed++;
+    mp.st='done';mp.stage=5;mp.rollupPending=false;mp.autoRetryCount=0;mp.lastFailureRecoverable=false;APP.completed++;
     if(mp.kind!=='checkpoint')APP.nonCheckpointCompleted=(APP.nonCheckpointCompleted||0)+1;
     rebuildGraphs();rebuildOverview();await saveAutomaticSnapshot(mp);await persistState();
   });
@@ -771,7 +905,7 @@ async function executeProject(mp,resume=null){
       saveVerifiedPatterns(mp,working.files);
       const note=compactNotes({...APP.notes[mp.id],sum:String(working.spec.summary||mp.goal),rules:[...(APP.notes[mp.id]?.rules||[]),...working.spec.acceptanceCriteria],st:'done',ts:iso(),rev:(APP.notes[mp.id]?.rev||0)+1});
       APP.notes[mp.id]=note;APP.files[mp.path+mp.id+'.notes.json']=JSON.stringify(note,null,2);
-      mp.st='done';mp.stage=5;APP.completed++;
+      mp.st='done';mp.stage=5;mp.autoRetryCount=0;mp.lastFailureRecoverable=false;APP.completed++;
       if(mp.kind!=='checkpoint')APP.nonCheckpointCompleted=(APP.nonCheckpointCompleted||0)+1;
       if(mp.id==='b5'&&working.spec.microProjects?.length){
         setterPlan.forEach(p=>makeProject(p.kind,p.id,p.title,p.goal,p.deps.length?p.deps:['b5'],{depth:0}));
@@ -786,6 +920,7 @@ async function executeProject(mp,resume=null){
     renderAll();toast(mp.title+' completed','success');notifyRunStatus('Project completed',mp.title).catch(notificationError=>logExecution('Notification unavailable: '+notificationError.message));
   }catch(error){
     APP.running=false;APP.activeMpId=null;mp.st=APP.paused?'paused':'failed';mp.lastError=error.message;clearActiveStage();
+    mp.lastFailureRecoverable=Boolean(error.recoverable);mp.lastRetryAfterMs=Number(error.retryAfterMs)||0;
     await dbPut('journals',{id:'runJournal',activeMpId:null,stage:mp.stage||0,partialStageData:{failed:mp.id,error:error.message,working},updatedAt:iso()});
     await persistState();renderAll();toast(mp.title+' failed: '+error.message,'error');notifyRunStatus('Project failed',mp.title+': '+error.message).catch(notificationError=>logExecution('Notification unavailable: '+notificationError.message));
   }
@@ -1212,9 +1347,14 @@ function renderCompiler(){
 }
 function renderModelHealth(){
   const el=$('modelHealth');if(!el)return;
-  const keyRows=Object.entries(APP.keyHealth).map(([key,h])=>{const wait=h.cooldownUntil&&h.cooldownUntil>Date.now()?Math.ceil((h.cooldownUntil-Date.now())/1000)+'s':'Ready';return`<tr><td>${esc(h.masked||key.slice(0,7)+'…')}</td><td>${h.status||'—'}</td><td>${esc(String(h.message||'').slice(0,80))}</td><td>${wait}</td></tr>`}).join('');
-  const modelRows=APP.discoveredModels.map(m=>`<tr><td>${esc(m.id)}</td><td>${esc(m.tier||'Unknown tier')}</td><td>${esc(m.status||'discovered')}</td><td>${m.latency||'—'}${m.latency?' ms':''}</td><td>${esc(m.message||'—')}</td></tr>`).join('');
-  el.innerHTML=`<table><thead><tr><th>Key</th><th>Status</th><th>Message</th><th>Cooldown</th></tr></thead><tbody>${keyRows||'<tr><td colspan="4">No key activity</td></tr>'}</tbody></table><table><thead><tr><th>Model</th><th>Tier</th><th>Status</th><th>Latency</th><th>Result</th></tr></thead><tbody>${modelRows||'<tr><td colspan="5">No discovered models</td></tr>'}</tbody></table>`;
+  const keys=getKeys();keys.forEach((key,index)=>{if(!APP.keyHealth[key])APP.keyHealth[key]={label:apiKeyLabel(key,index),calls:[],tokens:[],dailyCalls:0}});
+  const keyRows=keys.map((key,index)=>{const h=APP.keyHealth[key]||{};h.label=apiKeyLabel(key,index);const wait=h.cooldownUntil&&h.cooldownUntil>Date.now()?Math.ceil((h.cooldownUntil-Date.now())/1000)+'s':h.disabled?'Disabled':'Ready';return`<tr><td>${esc(h.label)}</td><td>${h.status||'—'} · ${esc(h.state||'Not tested')}</td><td>${esc(String(h.message||'No request made').slice(0,100))}</td><td>${wait}</td></tr>`}).join('');
+  const modelRows=APP.discoveredModels.map(model=>{
+    const checks=keys.map((key,index)=>{const result=model.byKey?.[apiKeyLabel(key,index)];return `${apiKeyLabel(key,index)}: ${result?.status||'not tested'}${result?.message?': '+result.message:''}`}).join(' | ');
+    return`<tr><td>${esc(model.id)}</td><td>${esc(model.tier||'Not specified by API')}</td><td>${esc(model.status||'discovered')}</td><td>${model.latency||'—'}${model.latency?' ms':''}</td><td>${esc(model.message||checks||'—')}</td><td>${esc(checks||'Not tested per key')}</td></tr>`;
+  }).join('');
+  const discoveryRows=(APP.modelDiscoveryResults||[]).map(result=>`<tr><td>${esc(result.key)}</td><td>${esc(result.status)}</td><td>${result.models}</td><td>${esc(result.message)}</td></tr>`).join('');
+  el.innerHTML=`<table><thead><tr><th>API key</th><th>Status</th><th>Last response</th><th>Cooldown</th></tr></thead><tbody>${keyRows||'<tr><td colspan="4">No API keys configured</td></tr>'}</tbody></table><table><thead><tr><th>Model</th><th>Tier</th><th>Overall status</th><th>Latency</th><th>Result</th><th>Per-key verification</th></tr></thead><tbody>${modelRows||'<tr><td colspan="6">Discover models to test the configured keys</td></tr>'}</tbody></table>${discoveryRows?`<table><thead><tr><th>Discovery per key</th><th>Status</th><th>Models</th><th>Result</th></tr></thead><tbody>${discoveryRows}</tbody></table>`:''}<p class="muted">Google quotas are often shared by Cloud project and model, even when you create multiple API keys in that project. Rotating keys cannot bypass a shared project quota; use keys belonging to separately quota-enabled projects if you need separate allocations.</p>`;
 }
 function hydrateProjectForm(){
   const meta=APP.projectMeta||{};
@@ -1240,9 +1380,9 @@ function renderRolePins(){
 }
 function renderQuota(){
   const el=$('quotaStatus');if(!el)return;const now=Date.now(),keys=getKeys();
-  el.innerHTML=keys.length?keys.map(key=>{const h=APP.keyHealth[key]||{},calls=(h.calls||[]).filter(t=>now-t<60000).length,tokens=(h.tokens||[]).filter(e=>now-e.ts<60000).reduce((s,e)=>s+e.count,0),day=new Date(now).toISOString().slice(0,10),daily=h.dayStamp===day?h.dailyCalls||0:0;return`<div class="status-card"><strong>${esc(h.masked||key.slice(0,7)+'…')}</strong><span>${calls}/${APP.rpmLimit} RPM · ${tokens}/${APP.tpmLimit} TPM · ${daily}/${APP.rpdLimit} RPD</span></div>`}).join(''):'<div class="status-card">Add an API key to enable quota tracking.</div>';
-  const waits=keys.map(key=>{const h=APP.keyHealth[key]||{},now=Date.now(),calls=(h.calls||[]).filter(t=>now-t<60000),tokens=(h.tokens||[]).filter(e=>now-e.ts<60000);if(h.cooldownUntil>now)return h.cooldownUntil-now;if(calls.length>=APP.rpmLimit)return calls[0]+60000-now;if(tokens.reduce((s,e)=>s+e.count,0)>=APP.tpmLimit&&tokens.length)return tokens[0].ts+60000-now;return 0});
-  const wait=waits.length?Math.max(0,Math.min(...waits.filter(v=>v>0).concat([0]))):0;$('tpmCountdown').hidden=wait<=0;$('tpmCountdown').textContent=wait>0?'TPM Wait: '+Math.ceil(wait/1000)+'s':'';
+  el.innerHTML=keys.length?keys.map((key,index)=>{const h=APP.keyHealth[key]||{},calls=(h.calls||[]).filter(t=>now-t<60000).length,tokens=(h.tokens||[]).filter(e=>now-e.ts<60000).reduce((s,e)=>s+e.count,0),day=new Date(now).toISOString().slice(0,10),daily=h.dayStamp===day?h.dailyCalls||0:0,state=h.state||'Not tested';return`<div class="status-card"><strong>${esc(h.label||apiKeyLabel(key,index))} · ${esc(state)}</strong><span>${calls}/${APP.rpmLimit} RPM · ${tokens}/${APP.tpmLimit} TPM · ${daily}/${APP.rpdLimit} RPD</span><span>${esc(String(h.message||'No request made').slice(0,100))}</span></div>`}).join(''):'<div class="status-card">Add an API key to enable quota tracking.</div>';
+  const waits=keys.map(key=>{const health=APP.keyHealth[key]||{},availability=keyAvailability(key,'',now);return health.cooldownUntil>now?health.cooldownUntil-now:Number.isFinite(availability.readyAt)?Math.max(0,availability.readyAt-now):0});
+  const pendingWaits=waits.filter(value=>Number.isFinite(value)&&value>0),wait=pendingWaits.length?Math.min(...pendingWaits):0;$('tpmCountdown').hidden=wait<=0;$('tpmCountdown').textContent=wait>0?'API Wait: '+Math.ceil(wait/1000)+'s':'';
 }
 function renderAll(){
   stripLegacyLedgers();
@@ -1414,18 +1554,51 @@ async function runProjectById(id){
   if(APP.running){toast('A micro-project is already running','error');return}
   const mp=APP.projects[id];if(!mp){toast('Project no longer exists','error');return}
   if(!mp.deps.every(dep=>APP.projects[dep]?.st==='done')){toast('Complete the project dependencies before running this item','error');return}
-  if(['done','failed'].includes(mp.st)){mp.st='queued';mp.stage=0;mp.lastError=''}
+  if(['done','failed'].includes(mp.st)){mp.st='queued';mp.stage=0;mp.lastError='';mp.autoRetryCount=0;mp.lastFailureRecoverable=false}
   await executeProject(mp);
+}
+async function waitForAutoRun(ms){
+  const end=Date.now()+Math.max(0,ms);
+  while(Date.now()<end){
+    if(APP.paused)return false;
+    await new Promise(resolve=>setTimeout(resolve,Math.min(250,end-Date.now())));
+  }
+  return !APP.paused;
 }
 async function autoRun(){
   let guard=0;
   while(!APP.paused&&!APP.running&&guard++<1000){
-    const mp=APP.queue.find(project=>['queued','paused'].includes(project.st)&&project.deps.every(dep=>APP.projects[dep]?.st==='done'));
+    const mp=APP.queue.find(project=>['queued','paused'].includes(project.st)&&project.deps.every(dependency=>APP.projects[dependency]?.st==='done'));
     if(!mp)break;
-    await executeProject(mp);
+    let resume=null;
+    while(!APP.paused){
+      await executeProject(mp,resume);resume=null;
+      if(mp.st!=='failed'||!mp.lastFailureRecoverable)break;
+      const retries=Number(mp.autoRetryCount)||0;
+      if(retries>=APP.autoRunRetryLimit){
+        mp.lastError+=' Automatic retry limit ('+APP.autoRunRetryLimit+') reached.';
+        await persistState();renderAll();break;
+      }
+      const journal=await dbGet('journals','runJournal'),partial=journal?.partialStageData;
+      resume=partial?.failed===mp.id?{stage:journal.stage||mp.stage,working:partial.working||null}:null;
+      mp.autoRetryCount=retries+1;mp.st='queued';
+      const delay=Math.min(15000,Math.max(1000,Number(mp.lastRetryAfterMs)||1000*Math.pow(2,retries)));
+      addFeed('Automatic recovery','System','retry '+mp.autoRetryCount+'/'+APP.autoRunRetryLimit+' for '+mp.id+' in '+Math.ceil(delay/1000)+'s');
+      await persistState();renderAll();
+      if(!await waitForAutoRun(delay)){mp.st='paused';await persistState();break}
+    }
     if(mp.id==='b5'&&mp.st==='done'&&APP.setterApproval==='Pause & Let Me Review/Edit List'){APP.paused=true;openQueueEditor();toast('B5 complete — review the queue','success');break}
   }
-  if(guard>=1000)toast('Auto-run stopped after its safety limit','error');
+  if(guard>=1000){setStatus('Auto-run safety limit reached');toast('Auto-run stopped after its safety limit','error');return}
+  const failed=APP.queue.filter(project=>project.st==='failed'),blocked=APP.queue.filter(project=>['queued','paused'].includes(project.st)&&project.deps.some(dependency=>APP.projects[dependency]?.st==='failed')),remaining=APP.queue.filter(project=>['queued','paused'].includes(project.st));
+  if(APP.paused){setStatus('Pipeline paused');toast('Pipeline paused safely; completed projects are preserved. Resume Auto-Run to continue.','success');return}
+  if(failed.length||blocked.length||remaining.length){
+    setStatus('Pipeline finished with blockers');
+    const details=[failed.length+' failed',blocked.length+' blocked by failed dependencies',remaining.length+' pending'].join(' · ');
+    toast('Auto-run stopped with visible blockers: '+details+'. Review the failed project cards and retry or fix the reported key/model issue.','error');
+  }else{
+    setStatus('Pipeline complete');toast('Auto-run completed all queued projects.','success');
+  }
 }
 function bindEvents(){
   document.querySelectorAll('[data-panel]').forEach(b=>b.onclick=()=>openPanel(b.dataset.panel));
@@ -1458,7 +1631,7 @@ function bindEvents(){
   };
   $('hubImportZipBtn').onclick=()=>$('zipImportInput').click();
   $('initializeBtn').onclick=initializeProject;$('runNextBtn').onclick=runNext;$('hubRunNextBtn').onclick=runNext;
-  $('pauseRunBtn').onclick=()=>{APP.paused=true;toast('Pause requested; active stage will stop before the next project')};
+  $('pauseRunBtn').onclick=()=>{APP.paused=true;toast('Pause requested; the active micro-project will finish before the pipeline pauses.')};
   $('clearQueueBtn').onclick=()=>{APP.queue=APP.queue.filter(p=>p.st==='done');const done=new Set(APP.queue.map(p=>p.id));Object.keys(APP.projects).forEach(id=>{if(!done.has(id))delete APP.projects[id]});rebuildGraphs();persistState();renderAll()};
   $('queueCheckpointBtn').onclick=()=>queueCheckpoint(APP.activeMpId||APP.queue.at(-1)?.id);$('queueCheckpointMainBtn').onclick=()=>$('queueCheckpointBtn').click();
   $('rebuildGraphsBtn').onclick=()=>{rebuildGraphs();toast('Seven graphs rebuilt','success')};$('graphRebuildBtn').onclick=()=>$('rebuildGraphsBtn').click();
@@ -1486,7 +1659,7 @@ function bindEvents(){
   $('preSetter').onchange=()=>{if($('preSetter').value.startsWith('Pause')&&APP.projects.b5?.st==='done')openQueueEditor()};
   $('startAutoRunBtn').onclick=async()=>{
     APP.thinking=$('preThinking').value;APP.cycleMode=$('preCycleMode').value;APP.setterApproval=$('preSetter').value;const depth=Number($('preDepth').value);APP.maxDepth=depth===-1?-1:Math.max(1,Math.min(8,depth||3));APP.splitThreshold=Math.max(500,Number($('preSplitThreshold').value)||6000);APP.checkpointInterval=Math.max(1,Number($('preCheckpoint').value)||10);APP.tpmLimit=Math.max(1,Number($('preTpm').value)||100000);APP.notesMax=Math.max(100,Math.min(10000,Number($('preNotesMax').value)||10000));
-    try{validateQueue()}catch(e){toast(e.message,'error');return}$('preRunModal').hidden=true;APP.paused=false;await persistState();await autoRun();
+    try{validateQueue()}catch(e){toast(e.message,'error');return}$('preRunModal').hidden=true;APP.queue.forEach(project=>{if(project.st==='failed'){project.st='queued';project.stage=0;project.autoRetryCount=0;project.lastError='';project.lastFailureRecoverable=false}});APP.paused=false;await persistState();await autoRun();
   };
   $('addQueueRowBtn').onclick=()=>{makeProject('plan','custom-'+Date.now(),'New Micro-Project','Define and implement this project',APP.projects.b5?['b5']:[]);openQueueEditor();renderAll()};
   $('resumeJournalBtn').onclick=resumeJournal;
@@ -1513,7 +1686,7 @@ function bindEvents(){
   $('settingsMaxDepth').onchange=()=>{const value=Number($('settingsMaxDepth').value);APP.maxDepth=value===-1?-1:Math.max(1,Math.min(8,value||3));persistState()};
   $('checkpointIntervalInput').onchange=()=>{APP.checkpointInterval=Math.max(1,Number($('checkpointIntervalInput').value)||10);persistState()};
   [['roleLead','Lead'],['roleCoder','Coder'],['roleStyler','Styler'],['roleAsset','Asset'],['roleBug','Bug'],['roleReviewer','Reviewer']].forEach(([id,role])=>$(id).onchange=()=>{APP.rolePins[role]=$(id).value;persistState()});
-  $('geminiKeys').onchange=()=>{APP.apiKeys=getKeys();dbPut('keys',{id:'apiKeys',keys:APP.apiKeys});renderQuota()};
+  $('geminiKeys').onchange=()=>{const previous=APP.apiKeys.slice(),next=getKeys();if(JSON.stringify(previous)!==JSON.stringify(next)){APP.keyHealth=Object.fromEntries(Object.entries(APP.keyHealth).filter(([key])=>next.includes(key)));APP.discoveredModels=[];APP.modelDiscoveryResults=[]}APP.apiKeys=next;APP.apiKeys.forEach((key,index)=>{const health=APP.keyHealth[key]||{calls:[],tokens:[],dailyCalls:0};APP.keyHealth[key]={...health,label:apiKeyLabel(key,index)}});dbPut('keys',{id:'apiKeys',keys:APP.apiKeys});renderModelHealth();renderQuota()};
   window.addEventListener('message',capturePreviewMessage);window.addEventListener('message',captureModuleTestResult);
   document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'){if(APP.keepAlive&&!APP.wakeLock)enableWakeLock();setupMedia()}});
   if('serviceWorker'in navigator)navigator.serviceWorker.register('./sw.js',{updateViaCache:'none'}).then(reg=>{$('pwaStatus').textContent='Service Worker registered.';APP.swRegistration=reg;reg.update().catch(e=>{$('pwaStatus').textContent='Service Worker update check failed: '+e.message})}).catch(e=>{$('pwaStatus').textContent='Service Worker unavailable: '+e.message});
@@ -1525,7 +1698,7 @@ async function boot(){
   const saved=await dbGet('kv','app-state').catch(()=>null);if(saved?.value){
     const needsMigration=Number(saved.value.stateSchemaVersion||0)<APP.stateSchemaVersion;
     Object.assign(APP,saved.value);APP.queue=Array.isArray(APP.queue)?APP.queue:[];APP.projects=APP.projects||{};APP.files=APP.files||{};APP.notes=APP.notes||{};APP.graphs=APP.graphs||{};APP.dist=APP.dist||{};
-    APP.rolePins={Lead:'',Coder:'',Styler:'',Asset:'',Bug:'',Reviewer:'',...APP.rolePins};APP.savedProjects=Array.isArray(APP.savedProjects)?APP.savedProjects:[];APP.patterns=Array.isArray(APP.patterns)?APP.patterns:[];APP.checkpointRules=Array.isArray(APP.checkpointRules)?APP.checkpointRules:[];APP.executionLog=Array.isArray(APP.executionLog)?APP.executionLog:[];APP.discoveredModels=Array.isArray(APP.discoveredModels)?APP.discoveredModels:[];
+    APP.rolePins={Lead:'',Coder:'',Styler:'',Asset:'',Bug:'',Reviewer:'',...APP.rolePins};APP.savedProjects=Array.isArray(APP.savedProjects)?APP.savedProjects:[];APP.patterns=Array.isArray(APP.patterns)?APP.patterns:[];APP.checkpointRules=Array.isArray(APP.checkpointRules)?APP.checkpointRules:[];APP.executionLog=Array.isArray(APP.executionLog)?APP.executionLog:[];APP.discoveredModels=Array.isArray(APP.discoveredModels)?APP.discoveredModels:[];APP.modelDiscoveryResults=Array.isArray(APP.modelDiscoveryResults)?APP.modelDiscoveryResults:[];
     APP.tokenMetrics=normalizeTokenMetricRecord({tokensSent:0,reportedInputTokens:0,estimatedInputTokens:0,reportedCalls:0,estimatedCalls:0,rawTokens:0,compactTokens:0,apiCalls:0,byProject:{},...APP.tokenMetrics});APP.tokenMetrics.byProject=APP.tokenMetrics.byProject&&typeof APP.tokenMetrics.byProject==='object'?APP.tokenMetrics.byProject:{};Object.values(APP.tokenMetrics.byProject).forEach(normalizeTokenMetricRecord);APP.highPriorityNotifications=Boolean(APP.highPriorityNotifications);APP.splitThreshold=needsMigration?6000:Math.max(500,Number(APP.splitThreshold)||6000);
     const savedDepth=Number(APP.maxDepth);APP.maxDepth=savedDepth===-1?-1:Math.max(1,Math.min(8,savedDepth||3));APP.checkpointInterval=Math.max(1,Number(APP.checkpointInterval)||10);APP.completed=Number(APP.completed)||0;APP.nonCheckpointCompleted=Number(APP.nonCheckpointCompleted)||0;APP.pipelineFilter=APP.pipelineFilter||'all';APP.activeTool=APP.activeTool||'all';
   }
