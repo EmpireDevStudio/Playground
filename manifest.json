@@ -1,13 +1,15 @@
 {
   "name": "A.I Dev Studio",
-  "short_name": "A.I Dev Studio",
-  "description": "Dynamic Multi-Model AI Engineering Environment with VFS, Modular Notes Library, Live Key Benchmarking & 3-File Compiler.",
+  "short_name": "AI Dev Studio",
+  "version": "11.0.0",
+  "description": "Dynamic Project-Setting, Hierarchical Micro-Project, Deterministic Graph & AI Team Development Studio",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
-  "background_color": "#090d14",
-  "theme_color": "#090d14",
   "orientation": "any",
+  "background_color": "#0b101b",
+  "theme_color": "#0b101b",
+  "categories": ["developer", "productivity", "utilities"],
   "icons": [
     {
       "src": "./icon-192.png",

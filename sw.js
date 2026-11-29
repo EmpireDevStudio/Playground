@@ -1,149 +1,87 @@
-/* A.I Dev Studio — Service Worker (Background Notifications & Offline App Shell) */
-const CACHE_NAME = 'ai-dev-studio-v10.0';
-const APP_SHELL = [
+/* A.I Dev Studio v11.0.0 — Service Worker (Offline Shell, Persistent Notifications & Self-Updater) */
+const CACHE_NAME = 'ai-dev-studio-v11.0.0';
+const SHELL_ASSETS = [
   './',
   './index.html',
   './style.css',
   './script.js',
-  './v9-core.js',
-  './v9-notes.js',
-  './v9-team.js',
-  './v9-ui.js',
-  './manifest.json',
-  './lucide.min.js'
+  './manifest.json'
 ];
-
-let swBuildState = {
-  mode: 'idle',
-  title: 'A.I Dev Studio',
-  body: 'Idle',
-  stepNum: 0,
-  totalSteps: 50,
-  updatedAt: 0
-};
 
 self.addEventListener('install', (event) => {
   event.waitUntil(
-    caches.open(CACHE_NAME)
-      .then((cache) => cache.addAll(APP_SHELL).catch(() => {}))
-      .then(() => self.skipWaiting())
+    caches.open(CACHE_NAME).then((cache) => cache.addAll(SHELL_ASSETS)).catch(() => {})
   );
+  self.skipWaiting();
 });
 
 self.addEventListener('activate', (event) => {
   event.waitUntil(
-    caches.keys()
-      .then((keys) => Promise.all(
+    caches.keys().then((keys) =>
+      Promise.all(
         keys.filter((k) => k !== CACHE_NAME).map((k) => caches.delete(k))
-      ))
-      .then(() => self.clients.claim())
+      )
+    ).then(() => self.clients.claim())
   );
 });
 
 self.addEventListener('fetch', (event) => {
   const req = event.request;
   if (req.method !== 'GET') return;
-
   const url = new URL(req.url);
-  // Never intercept Gemini API calls
-  if (url.hostname.includes('generativelanguage.googleapis.com')) return;
+  if (url.origin !== self.location.origin) return;
 
-  // Network-first for same-origin app shell files so updates arrive promptly; cache fallback offline
-  if (url.origin === self.location.origin) {
-    event.respondWith(
-      fetch(req)
-        .then((res) => {
-          if (res && res.ok) {
-            const copy = res.clone();
-            caches.open(CACHE_NAME).then((cache) => cache.put(req, copy)).catch(() => {});
-          }
-          return res;
-        })
-        .catch(() => caches.match(req))
-    );
-  }
+  event.respondWith(
+    fetch(req)
+      .then((res) => {
+        if (res && res.status === 200) {
+          const clone = res.clone();
+          caches.open(CACHE_NAME).then((c) => c.put(req, clone)).catch(() => {});
+        }
+        return res;
+      })
+      .catch(() => caches.match(req).then((cached) => cached || caches.match('./index.html')))
+  );
 });
-
-function showStudioNotification(title, body, opts = {}) {
-  if (!self.registration || !self.registration.showNotification) return Promise.resolve();
-  return self.registration.showNotification(title || 'A.I Dev Studio', {
-    body: body || '',
-    tag: opts.tag || 'ai-dev-studio-pipeline',
-    renotify: Boolean(opts.renotify),
-    silent: opts.silent !== false,
-    requireInteraction: Boolean(opts.requireInteraction),
-    data: { url: './index.html', mode: swBuildState.mode, stepNum: swBuildState.stepNum }
-  }).catch(() => {});
-}
 
 self.addEventListener('message', (event) => {
   const data = event.data || {};
-  if (!data || !data.type) return;
-
-  if (data.type === 'PIPELINE_STATUS') {
-    swBuildState = {
-      mode: data.mode || 'running',
-      title: data.title || 'A.I Dev Studio',
-      body: data.body || '',
-      stepNum: data.stepNum || 0,
-      totalSteps: data.totalSteps || 50,
-      updatedAt: Date.now()
-    };
-    if (data.showNotification) {
-      event.waitUntil(showStudioNotification(swBuildState.title, swBuildState.body, data));
-    }
-  } else if (data.type === 'UPDATE_PROGRESS_NOTIFICATION') {
-    const p = data.payload || {};
-    swBuildState = {
-      mode: p.mode || 'running',
-      title: p.title || 'A.I Dev Studio',
-      body: p.body || '',
-      stepNum: p.stepNum || 0,
-      totalSteps: p.totalSteps || 50,
-      updatedAt: Date.now()
-    };
-    event.waitUntil(showStudioNotification(swBuildState.title, swBuildState.body, {
-      tag: p.tag || 'ai-dev-studio-pipeline',
-      renotify: Boolean(p.renotify),
-      silent: p.silent !== false,
-      requireInteraction: Boolean(p.requireInteraction)
-    }));
-  } else if (data.type === 'SHOW_ALERT_NOTIFICATION') {
-    event.waitUntil(showStudioNotification(data.title || 'A.I Dev Studio Alert', data.body || '', {
-      tag: data.tag || 'ai-dev-studio-alert',
-      renotify: true,
-      silent: false,
-      requireInteraction: true
-    }));
-  } else if (data.type === 'CLEAR_NOTIFICATIONS' || data.type === 'CLEAR_PROGRESS_NOTIFICATION') {
-    swBuildState.mode = 'idle';
-    if (self.registration && self.registration.getNotifications) {
-      event.waitUntil(
-        self.registration.getNotifications({ tag: 'ai-dev-studio-pipeline' })
-          .then((list) => list.forEach((n) => n.close()))
-          .catch(() => {})
-      );
-    }
-  } else if (data.type === 'HEARTBEAT_PING' || data.type === 'KEEPALIVE_PING') {
-    if (event.source && event.source.postMessage) {
-      event.source.postMessage({ type: 'HEARTBEAT_PONG', ts: Date.now(), state: swBuildState });
-    }
-  } else if (data.type === 'SKIP_WAITING') {
+  if (data.type === 'SKIP_WAITING') {
     self.skipWaiting();
+    return;
+  }
+  if (data.type === 'PROGRESS_NOTIFICATION') {
+    const title = data.title || 'A.I Dev Studio';
+    const body = data.body || 'Pipeline running in background';
+    const tag = data.tag || 'ai-dev-studio-progress';
+    event.waitUntil(
+      self.registration.showNotification(title, {
+        body,
+        tag,
+        renotify: !!data.renotify,
+        silent: !!data.silent,
+        requireInteraction: !!data.requireInteraction,
+        data: { screen: data.screen || 'projects' }
+      }).catch(() => {})
+    );
+  }
+  if (data.type === 'CLEAR_NOTIFICATIONS') {
+    event.waitUntil(
+      self.registration.getNotifications({ tag: data.tag || 'ai-dev-studio-progress' })
+        .then((list) => list.forEach((n) => n.close()))
+        .catch(() => {})
+    );
   }
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const targetAction = event.action || 'focus';
-
   event.waitUntil(
     self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
       for (const client of clients) {
         if ('focus' in client) {
           client.focus();
-          client.postMessage({ type: 'NOTIFICATION_CLICK', action: targetAction });
-          client.postMessage({ type: 'SW_ACTION', action: targetAction });
+          client.postMessage({ type: 'FOCUS_SCREEN', screen: (event.notification.data && event.notification.data.screen) || 'projects' });
           return;
         }
       }
@@ -154,12 +92,11 @@ self.addEventListener('notificationclick', (event) => {
   );
 });
 
-// Periodic background sync (where supported by Chrome Android / Edge)
 self.addEventListener('periodicsync', (event) => {
-  if (event.tag === 'wbs-build-keepalive' || event.tag === 'ai-dev-studio-keepalive') {
+  if (event.tag === 'ai-dev-studio-heartbeat') {
     event.waitUntil(
-      self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clients) => {
-        clients.forEach((c) => c.postMessage({ type: 'SW_WAKE_CHECK', ts: Date.now() }));
+      self.clients.matchAll({ type: 'window' }).then((clients) => {
+        clients.forEach((c) => c.postMessage({ type: 'SW_HEARTBEAT', ts: Date.now() }));
       })
     );
   }

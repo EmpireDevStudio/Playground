@@ -3,1992 +3,501 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>A.I Dev Studio</title>
-
-  <!-- PWA & Mobile Installability -->
-  <link rel="manifest" href="./manifest.json" />
-  <meta name="theme-color" content="#090d14" />
-  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="theme-color" content="#0b101b" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="A.I Dev Studio" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
-  <link rel="apple-touch-icon" href="./icon-192.png" />
-
-  <link rel="stylesheet" href="./tailwind.css" />
-  <script src="./lucide.min.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <title>A.I Dev Studio v11.0</title>
+  <link rel="manifest" href="./manifest.json" />
   <link rel="stylesheet" href="./style.css" />
 </head>
-<body class="fixed inset-0 w-full h-full flex flex-col overflow-hidden antialiased selection:bg-indigo-500/30 selection:text-indigo-200" data-v9-screen="studio" data-v9-arr="single">
+<body>
+  <!-- TOP HEADER BAR (Clean, Organized, Zero Overlap) -->
+  <header class="app-header" id="appHeader">
+    <div class="header-left">
+      <button type="button" class="hamburger-btn" id="v9HamburgerBtn" aria-label="Open Navigation Menu" aria-expanded="false" aria-controls="v9NavHub">
+        <span class="hamburger-lines" aria-hidden="true"><span></span><span></span><span></span></span>
+        <span class="hamburger-label">Menu</span>
+      </button>
+      <div class="brand-block">
+        <span class="brand-title">A.I Dev Studio</span>
+        <span class="brand-version" id="v9VersionBadge">v11.0.0</span>
+      </div>
+    </div>
 
-  <header class="shrink-0 safe-top-pad border-b border-slate-800/80 bg-[#0d131f]/95 backdrop-blur px-3 sm:px-4 py-1.5">
-    <div class="max-w-[1920px] mx-auto flex items-center justify-between gap-2">
-        <!-- v9: Mobile Hamburger -> full-screen Navigation Hub -->
-        <button id="v9HamburgerBtn" type="button" class="lg:hidden touch-target p-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700/70 text-slate-200 transition shrink-0" title="Open Navigation Hub" aria-label="Open navigation menu">
-          <i data-lucide="menu" class="w-4 h-4"></i>
+    <div class="header-center">
+      <div class="active-project-pill" id="headerActiveProjectPill" title="Active Project">
+        <span class="status-dot" id="headerRunDot"></span>
+        <span id="headerProjectName">No Project Selected</span>
+      </div>
+      <span class="model-badge" id="modelBadge">Auto-Route • 100k TPM</span>
+    </div>
+
+    <div class="header-right">
+      <!-- Organized Dropdown for Quick Actions (Saves Space, Zero Overlap) -->
+      <div class="dropdown-wrap" id="headerQuickDropdownWrap">
+        <button type="button" class="btn btn-secondary dropdown-trigger" id="headerQuickMenuBtn" aria-expanded="false">
+          Quick Actions ▾
         </button>
-            <!-- Brand -->
-      <div class="flex items-center gap-2 min-w-0">
-        <div class="w-7 h-7 rounded-lg bg-gradient-to-br from-indigo-500 via-cyan-500 to-emerald-500 flex items-center justify-center shrink-0 shadow-sm shadow-indigo-500/20">
-          <i data-lucide="boxes" class="w-4 h-4 text-white"></i>
-        </div>
-        <div class="min-w-0 flex items-center gap-2">
-          <h1 class="text-xs sm:text-sm font-semibold text-slate-100 truncate">
-            <span class="sm:hidden">A.I Dev Studio</span>
-            <span class="hidden sm:inline">A.I Dev Studio</span>
-          </h1>
-          <span id="modelBadge" class="hidden md:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-medium bg-emerald-500/10 text-emerald-300 border border-emerald-500/25 shrink-0">
-            gemini-4-hydrogen • xhigh
-          </span>
-          <span id="v9VersionBadge" class="hidden md:inline-flex items-center gap-1 px-2 py-0.5 rounded-full text-[10px] font-semibold bg-violet-500/15 text-violet-200 border border-violet-500/35 shrink-0" title="Dynamic Multi-File Architecture — 50-step minimum, expandable middle, 10+ checkpoints, VFS projects, Token Dynamics & 3-file compiler">
-            <i data-lucide="layers" class="w-3 h-3"></i> v9.0
-          </span>
+        <div class="dropdown-panel solid-surface" id="headerQuickMenuPanel" hidden>
+          <button type="button" class="dropdown-item" data-action="run-next">▶ Run Next Project</button>
+          <button type="button" class="dropdown-item" data-action="auto-run">⚡ Auto-Run Pipeline</button>
+          <button type="button" class="dropdown-item" data-action="pause-run">⏸ Pause / Stop</button>
+          <div class="dropdown-divider"></div>
+          <button type="button" class="dropdown-item" data-action="queue-checkpoint">🛡 Queue Checkpoint Now</button>
+          <button type="button" class="dropdown-item" data-action="rebuild-graphs">🕸 Rebuild All Graphs</button>
+          <button type="button" class="dropdown-item" data-action="compile-3file">📦 Compile 3-File + PWA</button>
+          <div class="dropdown-divider"></div>
+          <button type="button" class="dropdown-item" data-action="download-folder-zip">⬇ Download Full Folder ZIP</button>
+          <button type="button" class="dropdown-item" data-action="download-compiled-zip">⬇ Download 3-File + PWA ZIP</button>
         </div>
       </div>
 
-      <!-- Desktop Pane Layout Switcher (Saves & Expands Screen Real Estate) -->
-      <div id="layoutModeSwitcher" class="hidden lg:flex items-center gap-1 bg-[#090d14] border border-slate-800 rounded-lg p-0.5 shrink-0" role="group" aria-label="Workspace Layout">
-        <button type="button" data-layout="split" class="layout-mode-btn px-2.5 py-1 rounded-md text-[11px] font-medium bg-indigo-600/25 text-indigo-200 border border-indigo-500/40 transition" title="Show Steps & Workspace side-by-side">
-          Split View
+      <div class="dropdown-wrap" id="headerSystemDropdownWrap">
+        <button type="button" class="btn btn-ghost dropdown-trigger" id="headerSystemMenuBtn" aria-expanded="false">
+          System ▾
         </button>
-        <button type="button" data-layout="steps" class="layout-mode-btn px-2.5 py-1 rounded-md text-[11px] font-medium text-slate-400 hover:text-slate-200 border border-transparent transition" title="Expand 50-Step Planner to full width">
-          Focus Steps
-        </button>
-        <button type="button" data-layout="workspace" class="layout-mode-btn px-2.5 py-1 rounded-md text-[11px] font-medium text-slate-400 hover:text-slate-200 border border-transparent transition" title="Expand Notes, Code & Preview to full width">
-          Focus Output
-        </button>
-      </div>
-
-      <!-- Right Controls -->
-      <div class="flex items-center gap-1.5 shrink-0">
-        <!-- Quick Key Input (XL screens only so it never crowds) -->
-        <div class="hidden xl:flex relative w-48 items-center">
-          <input
-            id="apiKeyInput"
-            type="password"
-            placeholder="Paste API Key..."
-            autocomplete="off"
-            class="w-full bg-[#090d14] border border-slate-700/80 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 rounded-lg pl-2.5 pr-16 py-1 text-xs text-slate-200 placeholder-slate-500 outline-none transition"
-          />
-          <div class="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-0.5">
-            <button id="addKeyQuickBtn" type="button" title="Add key(s) to pool" class="px-1.5 py-0.5 rounded bg-indigo-600/30 hover:bg-indigo-600/50 text-indigo-200 text-[10px] font-semibold transition">
-              +Add
-            </button>
-            <button id="toggleKeyVisBtn" type="button" title="Show/hide input" class="p-1 text-slate-400 hover:text-slate-200 rounded transition">
-              <i data-lucide="eye" class="w-3 h-3"></i>
-            </button>
-          </div>
+        <div class="dropdown-panel solid-surface" id="headerSystemMenuPanel" hidden>
+          <button type="button" class="dropdown-item" data-action="enable-pwa-perms">🔔 Enable Notifications & Keep-Alive</button>
+          <button type="button" class="dropdown-item" data-action="discover-models">🔍 Discover & Benchmark Models</button>
+          <button type="button" class="dropdown-item" data-action="check-update">🔄 Check Self-Updater</button>
+          <button type="button" class="dropdown-item" data-action="open-settings">⚙ API Keys & TPM Settings</button>
         </div>
-
-        <button id="manageKeysBtn" type="button" title="Manage API Keys & Rate Limits" class="touch-target inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700/70 text-[11px] font-medium text-slate-200 transition shrink-0">
-          <span id="keyPoolDot" class="w-2 h-2 rounded-full bg-slate-500 shrink-0"></span>
-          <span id="keyPoolBadge" class="font-mono-code">Keys: 0/0</span>
-        </button>
-
-        <button id="androidBatteryHelpBtn" type="button" title="Mobile Lock-Screen & Background Readiness" class="touch-target inline-flex items-center gap-1.5 px-2 py-1 rounded-lg bg-cyan-950/50 hover:bg-cyan-900/50 border border-cyan-500/35 text-[11px] font-medium text-cyan-200 transition shrink-0">
-          <i data-lucide="shield-check" class="w-3.5 h-3.5 text-cyan-400"></i>
-          <span id="persistenceHeaderLabel" class="hidden sm:inline">Keep-Alive</span>
-        </button>
-
-        <button id="installAppBtn" type="button" title="Install App on Device" class="hidden touch-target items-center gap-1 px-2 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-[11px] font-medium text-emerald-200 transition shrink-0">
-          <i data-lucide="download-cloud" class="w-3.5 h-3.5"></i>
-          <span class="hidden sm:inline">Install</span>
-        </button>
-
-        <button id="settingsBtn" type="button" title="Model, pacing, updates & background settings" class="relative touch-target inline-flex items-center gap-1 px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700/90 border border-slate-700/70 text-[11px] font-medium text-slate-200 transition shrink-0">
-          <i data-lucide="sliders-horizontal" class="w-3.5 h-3.5 text-slate-400"></i>
-          <span class="hidden md:inline">Settings</span>
-          <span id="updateDot" class="hidden absolute -top-1 -right-1 w-2.5 h-2.5 rounded-full bg-emerald-400 border-2 border-[#0d131f] animate-pulse-soft"></span>
-        </button>
       </div>
     </div>
   </header>
 
-  <div class="shrink-0 border-b border-slate-800/70 bg-[#0b101b] px-3 sm:px-4 py-1">
-    <div class="max-w-[1920px] mx-auto space-y-1">
-      <div class="flex items-center justify-between gap-3">
-        <div class="hidden md:flex items-center gap-1 overflow-x-auto no-scrollbar" id="stageStepper">
-          <button type="button" data-stage-filter="1" class="stage-pill flex items-center gap-1.5 px-2 py-0.5 rounded border border-slate-800 bg-slate-900/70 text-[11px] font-medium text-slate-400 transition shrink-0">
-            <span class="stage-dot w-1.5 h-1.5 rounded-full bg-slate-600"></span>
-            <span>1. Discovery (1–10)</span>
-          </button>
-          <i data-lucide="chevron-right" class="w-3 h-3 text-slate-700 shrink-0"></i>
-          <button type="button" data-stage-filter="2" class="stage-pill flex items-center gap-1.5 px-2 py-0.5 rounded border border-slate-800 bg-slate-900/70 text-[11px] font-medium text-slate-400 transition shrink-0">
-            <span class="stage-dot w-1.5 h-1.5 rounded-full bg-slate-600"></span>
-            <span>2. Systems (11–20)</span>
-          </button>
-          <i data-lucide="chevron-right" class="w-3 h-3 text-slate-700 shrink-0"></i>
-          <button type="button" data-stage-filter="3" class="stage-pill flex items-center gap-1.5 px-2 py-0.5 rounded border border-slate-800 bg-slate-900/70 text-[11px] font-medium text-slate-400 transition shrink-0">
-            <span class="stage-dot w-1.5 h-1.5 rounded-full bg-slate-600"></span>
-            <span>3. Blueprint (21–30)</span>
-          </button>
-          <i data-lucide="chevron-right" class="w-3 h-3 text-slate-700 shrink-0"></i>
-          <button type="button" data-stage-filter="4" class="stage-pill flex items-center gap-1.5 px-2 py-0.5 rounded border border-slate-800 bg-slate-900/70 text-[11px] font-medium text-slate-400 transition shrink-0">
-            <span class="stage-dot w-1.5 h-1.5 rounded-full bg-slate-600"></span>
-            <span>4. Visual Craft (31–40)</span>
-          </button>
-          <i data-lucide="chevron-right" class="w-3 h-3 text-slate-700 shrink-0"></i>
-          <button type="button" data-stage-filter="5" class="stage-pill flex items-center gap-1.5 px-2 py-0.5 rounded border border-slate-800 bg-slate-900/70 text-[11px] font-medium text-slate-400 transition shrink-0">
-            <span class="stage-dot w-1.5 h-1.5 rounded-full bg-slate-600"></span>
-            <span>5. Build &amp; Code (41–50)</span>
-          </button>
+  <!-- SOLID OPAQUE HAMBURGER NAVIGATION HUB (High Contrast, Zero Glass Bleed-Through) -->
+  <div class="nav-hub-overlay" id="v9NavHub" hidden role="dialog" aria-modal="true" aria-label="Studio Navigation">
+    <div class="nav-hub-panel solid-surface">
+      <div class="nav-hub-header">
+        <div>
+          <h2 class="nav-hub-title">Studio Navigation</h2>
+          <p class="nav-hub-subtitle">Single-panel workspace • Solid high-contrast menu</p>
         </div>
-
-        <div class="flex items-center justify-between md:justify-end gap-2 text-[11px] text-slate-400 w-full md:w-auto min-w-0">
-          <span id="pipelineStatusText" class="text-slate-200 font-medium truncate">Ready — Choose your options &amp; describe your idea</span>
-          <div class="flex items-center gap-2 shrink-0">
-            <span id="stepProgressText" class="font-mono-code text-cyan-300">0 / 50</span>
-            <span class="hidden sm:inline text-slate-700">|</span>
-            <span id="requestCounterText" class="hidden sm:inline font-mono-code text-slate-400">Calls: 0</span>
-          </div>
-        </div>
+        <button type="button" class="btn btn-danger" id="v9NavHubCloseBtn" aria-label="Close Menu">✕ Close</button>
       </div>
 
-      <div class="w-full h-1 bg-slate-900 rounded-full overflow-hidden">
-        <div id="overallProgressBar" class="h-full w-0 bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 transition-all duration-300"></div>
+      <div class="nav-hub-grid" id="v9NavHubGrid">
+        <button type="button" class="nav-hub-btn active" data-screen="projects">
+          <span class="nav-hub-icon">🏠</span>
+          <span class="nav-hub-text">
+            <strong>Project Hub</strong>
+            <small>Create, select &amp; manage projects front &amp; center</small>
+          </span>
+        </button>
+        <button type="button" class="nav-hub-btn" data-screen="pipeline">
+          <span class="nav-hub-icon">🚀</span>
+          <span class="nav-hub-text">
+            <strong>Pipeline &amp; Micro-Projects</strong>
+            <small>5 Starters, Project-Setter, R&amp;D&amp;I Cycles &amp; Checkpoints</small>
+          </span>
+        </button>
+        <button type="button" class="nav-hub-btn" data-screen="graphs">
+          <span class="nav-hub-icon">🕸</span>
+          <span class="nav-hub-text">
+            <strong>Dynamic Graphs Viewer</strong>
+            <small>Read-only 7-graph inspector (JS, CSS, HTML, Impact, Checkpoints)</small>
+          </span>
+        </button>
+        <button type="button" class="nav-hub-btn" data-screen="notes">
+          <span class="nav-hub-icon">🧩</span>
+          <span class="nav-hub-text">
+            <strong>Code-Language JSON Notes</strong>
+            <small>Compact project &amp; area overview .notes.json (Zero notes.txt)</small>
+          </span>
+        </button>
+        <button type="button" class="nav-hub-btn" data-screen="files">
+          <span class="nav-hub-icon">📁</span>
+          <span class="nav-hub-text">
+            <strong>VFS Folder Explorer</strong>
+            <small>Folder-per-project scripts, fragments &amp; compiled outputs</small>
+          </span>
+        </button>
+        <button type="button" class="nav-hub-btn" data-screen="team">
+          <span class="nav-hub-icon">🤖</span>
+          <span class="nav-hub-text">
+            <strong>AI Team &amp; Model Router</strong>
+            <small>Parallel micro-project team, Single-Writer lock &amp; model discovery</small>
+          </span>
+        </button>
+        <button type="button" class="nav-hub-btn" data-screen="compiler">
+          <span class="nav-hub-icon">📦</span>
+          <span class="nav-hub-text">
+            <strong>3-File + PWA Compiler</strong>
+            <small>Deterministic assembly of HTML/CSS/JS/Manifest/SW &amp; ZIP exports</small>
+          </span>
+        </button>
+        <button type="button" class="nav-hub-btn" data-screen="preview">
+          <span class="nav-hub-icon">👁</span>
+          <span class="nav-hub-text">
+            <strong>Live App Preview</strong>
+            <small>Sandboxed render of compiled index.html + style.css + script.js</small>
+          </span>
+        </button>
+        <button type="button" class="nav-hub-btn" data-screen="settings">
+          <span class="nav-hub-icon">⚙</span>
+          <span class="nav-hub-text">
+            <strong>Tokens, Keys, PWA &amp; Updater</strong>
+            <small>Editable 100k TPM governor, API keys, persistent mode &amp; diagnostics</small>
+          </span>
+        </button>
       </div>
     </div>
   </div>
 
-  <div id="liveNotificationBar" class="hidden shrink-0 border-b border-indigo-500/40 bg-indigo-950/40 px-3 sm:px-4 py-1">
-    <div class="max-w-[1920px] mx-auto flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2 min-w-0 flex-1">
-        <span id="notifStatusDot" class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse-soft shrink-0"></span>
-        <span id="notifTitle" class="text-[11px] font-semibold text-slate-100 shrink-0">Active</span>
-        <span id="notifProgressText" class="font-mono-code text-[10px] text-indigo-200 shrink-0">0/50</span>
-        <span id="notifDetail" class="text-[11px] text-slate-300 truncate min-w-0">Initializing...</span>
-      </div>
+  <!-- MAIN SINGLE-PANEL STAGE (Strictly 1 Panel Visible at a Time) -->
+  <main class="main-stage" id="mainStage">
 
-      <div class="flex items-center gap-1 shrink-0">
-        <span id="notifKeyPill" class="hidden sm:inline-block px-1.5 py-0.5 rounded bg-slate-900/90 border border-slate-700/80 font-mono-code text-[10px] text-cyan-300">Key #1</span>
-        <span id="notifEtaPill" class="hidden md:inline-block px-1.5 py-0.5 rounded bg-slate-900/90 border border-slate-700/80 font-mono-code text-[10px] text-slate-300">0s</span>
-        <span id="notifCallsPill" class="hidden xl:inline-block px-1.5 py-0.5 rounded bg-slate-900/90 border border-slate-700/80 font-mono-code text-[10px] text-slate-400">Calls: 0</span>
-        <span id="notifBatteryBadge" class="hidden sm:inline-block px-1.5 py-0.5 rounded text-[10px] font-mono-code bg-slate-900/80 border border-slate-700/70 text-slate-300">Bat: --</span>
-        <span id="notifNetBadge" class="px-1.5 py-0.5 rounded text-[10px] font-mono-code bg-emerald-500/15 border border-emerald-500/35 text-emerald-300">Online</span>
-        <span id="notifWakeBadge" class="hidden lg:inline-block px-1.5 py-0.5 rounded text-[10px] font-mono-code bg-slate-900/80 border border-slate-700/70 text-slate-400">Wake: Off</span>
-        <span id="notifAudioBadge" class="hidden lg:inline-block px-1.5 py-0.5 rounded text-[10px] font-mono-code bg-slate-900/80 border border-slate-700/70 text-slate-400">BG: Off</span>
-        <button id="notifOsBtn" type="button" class="px-1.5 py-0.5 rounded text-[10px] font-mono-code bg-slate-900/80 hover:bg-slate-800 border border-slate-700/70 text-slate-300 transition">Notif</button>
-        <button id="notifPauseBtn" type="button" class="hidden px-2 py-0.5 rounded bg-amber-600/25 hover:bg-amber-600/40 border border-amber-500/40 text-amber-200 text-[11px] font-medium transition">Pause</button>
-        <button id="notifResumeBtn" type="button" class="hidden px-2 py-0.5 rounded bg-cyan-600/25 hover:bg-cyan-600/40 border border-cyan-500/40 text-cyan-200 text-[11px] font-medium transition">Resume</button>
-      </div>
-    </div>
-    <div class="max-w-[1920px] mx-auto mt-1 w-full h-0.5 bg-slate-900/90 rounded-full overflow-hidden">
-      <div id="notifProgressFill" class="h-full w-0 bg-gradient-to-r from-indigo-400 via-cyan-400 to-emerald-400 transition-all duration-300"></div>
-    </div>
-  </div>
-
-  <!-- v9 Main Workspace: Navigation Rail + Full-Width Dedicated Screens -->
-  <main id="appMain" class="flex-1 min-h-0 flex max-w-[1920px] w-full mx-auto relative overflow-hidden">
-
-    <!-- Desktop Navigation Rail (collapsible; icons + labels) -->
-    <nav id="v9NavRail" class="hidden lg:flex flex-col h-full shrink-0 border-r border-slate-800/80 bg-[#0b101b] transition-all duration-200 overflow-hidden" aria-label="Studio navigation">
-      <div class="flex flex-col gap-1 p-1.5 flex-1 overflow-y-auto no-scrollbar" id="v9RailButtons">
-        <button type="button" data-v9-nav="projects" class="v9-rail-btn" title="Projects Hub — multi-project library, imports &amp; device folder auto-save">
-          <i data-lucide="folder-kanban" class="w-[18px] h-[18px] shrink-0"></i><span class="v9-rail-label">Projects</span>
-        </button>
-        <button type="button" data-v9-nav="studio" class="v9-rail-btn" title="Studio &amp; Prompt — describe your idea, Prompt Guider, Improver &amp; Blueprint">
-          <i data-lucide="pen-line" class="w-[18px] h-[18px] shrink-0"></i><span class="v9-rail-label">Studio &amp; Prompt</span>
-        </button>
-        <button type="button" data-v9-nav="pipeline" class="v9-rail-btn" title="Dynamic Pipeline — 5 Beginning cycles, expandable 20-step module middle, 10+ checkpoints, 5 Finale cycles">
-          <i data-lucide="list-checks" class="w-[18px] h-[18px] shrink-0"></i><span class="v9-rail-label">Pipeline</span>
-        </button>
-        <button type="button" data-v9-nav="files" class="v9-rail-btn" title="File Explorer &amp; Code — VFS folder tree, multi-file tabs, AI Notice Boards, 3-File Compiler">
-          <i data-lucide="folder-tree" class="w-[18px] h-[18px] shrink-0"></i><span class="v9-rail-label">Files &amp; Code</span>
-        </button>
-        <button type="button" data-v9-nav="notes" class="v9-rail-btn" title="Notes Library (v9.1) — modular notes/*.json topics, selective AI context pulling, standalone Notes-Audits, Global Notes Bank &amp; the query bar">
-          <i data-lucide="notebook-pen" class="w-[18px] h-[18px] shrink-0"></i><span class="v9-rail-label">Notes Library</span>
-        </button>
-        <button type="button" data-v9-nav="preview" class="v9-rail-btn" title="Live Preview &amp; Console — full-bleed responsive preview, compiled 3-file toggle, runtime errors">
-          <i data-lucide="monitor-play" class="w-[18px] h-[18px] shrink-0"></i><span class="v9-rail-label">Preview</span>
-        </button>
-        <button type="button" data-v9-nav="team" class="v9-rail-btn" title="AI Team &amp; Benchmark — live per-key Gemini benchmark, Single-Writer Code Editor lock &amp; skill matrix">
-          <i data-lucide="cpu" class="w-4 h-4 shrink-0"></i>
-          <span class="v9-rail-label">AI Team</span>
-        </button>
-        <button type="button" data-v9-nav="diagnostics" class="v9-rail-btn" title="Diagnostics &amp; Polish — Update Studio, Bug Doctor, Link Integrity, Zero-Loss Review, Version Compare">
-          <i data-lucide="stethoscope" class="w-[18px] h-[18px] shrink-0"></i><span class="v9-rail-label">Diagnostics</span>
-        </button>
-        <button type="button" data-v9-nav="tokens" class="v9-rail-btn" title="Token Dynamics &amp; Keys — learned token profiles, budget modes, key pool, TPM governor &amp; v9 settings">
-          <i data-lucide="gauge" class="w-[18px] h-[18px] shrink-0"></i><span class="v9-rail-label">Tokens &amp; Keys</span>
-        </button>
-      </div>
-      <div class="p-1.5 border-t border-slate-800/70 flex flex-col gap-1 shrink-0">
-        <button type="button" id="v9RailSplitBtn" class="v9-rail-btn" title="Pin Studio + Workspace side-by-side (same as the Split View header switch)">
-          <i data-lucide="columns-2" class="w-[18px] h-[18px] shrink-0"></i><span class="v9-rail-label">Split View</span>
-        </button>
-        <button type="button" id="v9RailCollapseBtn" class="v9-rail-btn" title="Collapse / expand rail labels">
-          <i data-lucide="chevrons-left" class="w-[18px] h-[18px] shrink-0"></i><span class="v9-rail-label">Collapse</span>
-        </button>
-      </div>
-    </nav>
-
-    <!-- Screen Host -->
-    <div id="v9ScreenHost" class="flex-1 min-w-0 flex h-full relative">
-
-      <!-- LEFT PANE (v8 id preserved): Studio screen + Pipeline screen -->
-      <section id="leftPane" class="w-full lg:w-[46%] xl:w-[44%] flex flex-col h-full border-r border-slate-800/80 min-w-0 transition-all duration-200">
-
-        <!-- Screen: Studio & Prompt -->
-        <div id="v9StudioScreen" data-v9-screen="studio" class="flex flex-col min-h-0 flex-1 overflow-y-auto v9-screen-part">
-          <div class="w-full max-w-4xl mx-auto px-2.5 sm:px-4 py-3 sm:py-4 space-y-4">
-                  <!-- Clean Collapsible Pre-Prompt & Prompt Card -->
-      <div class="shrink-0 p-2.5 sm:p-3 border-b border-slate-800/80 bg-[#0d131f]/75">
-        <!-- Collapsed Bar -->
-        <div id="promptCollapsedBar" class="hidden items-center justify-between gap-2">
-          <button id="expandPromptBtn" type="button" class="flex-1 min-w-0 text-left flex items-center gap-2 px-2.5 py-1.5 rounded-lg bg-[#090d14] border border-slate-800 hover:border-slate-700 transition">
-            <i data-lucide="chevron-down" class="w-3.5 h-3.5 text-indigo-400 shrink-0"></i>
-            <span id="collapsedPromptPreview" class="text-xs text-slate-300 truncate">Show Prompt &amp; Setup Options...</span>
-          </button>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button id="collapsedResumeBtn" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-cyan-600/20 border border-cyan-500/40 text-cyan-200 text-xs font-medium">Resume</button>
-            <button id="collapsedPauseBtn" type="button" class="hidden px-2.5 py-1.5 rounded-lg bg-amber-600/20 border border-amber-500/40 text-amber-200 text-xs font-medium">Pause</button>
-          </div>
+    <!-- PANEL 1: PROJECT HUB (Front & Center Default) -->
+    <section class="studio-panel active" id="screen-projects" data-screen="projects">
+      <div class="panel-header">
+        <div>
+          <h1>Project Hub</h1>
+          <p class="panel-desc">Start with 5 dynamic Beginning Starter Projects, lock down the blueprint via Project-Setter, and build modular micro-projects.</p>
         </div>
-
-        <form id="buildForm" class="space-y-2">
-          <!-- Row 1: What are you building? + Quick Examples + Collapse -->
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex-1 min-w-0 flex items-center gap-1 overflow-x-auto no-scrollbar" id="projectTypeSelector" role="group" aria-label="Project Type">
-              <button type="button" data-type="app" class="proj-type-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition flex items-center gap-1 bg-indigo-600/25 text-indigo-200 border-indigo-500/50">
-                <i data-lucide="layout-dashboard" class="w-3 h-3"></i>
-                <span>App</span>
-              </button>
-              <button type="button" data-type="tool" class="proj-type-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition flex items-center gap-1 bg-slate-900/90 text-slate-400 border-slate-800 hover:text-slate-200">
-                <i data-lucide="wrench" class="w-3 h-3"></i>
-                <span>Tool</span>
-              </button>
-              <button type="button" data-type="game" class="proj-type-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition flex items-center gap-1 bg-slate-900/90 text-slate-400 border-slate-800 hover:text-slate-200">
-                <i data-lucide="gamepad-2" class="w-3 h-3"></i>
-                <span>Game</span>
-              </button>
-              <button type="button" data-type="experimental" class="proj-type-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition flex items-center gap-1 bg-slate-900/90 text-slate-400 border-slate-800 hover:text-slate-200">
-                <i data-lucide="flask-conical" class="w-3 h-3"></i>
-                <span>Create</span>
-              </button>
-              <button type="button" data-type="free" class="proj-type-btn shrink-0 px-2.5 py-1 rounded-lg text-[11px] font-semibold border transition flex items-center gap-1 bg-slate-900/90 text-slate-400 border-slate-800 hover:text-slate-200">
-                <i data-lucide="sparkles" class="w-3 h-3"></i>
-                <span>Free</span>
-              </button>
-            </div>
-
-            <div class="flex items-center gap-1 shrink-0">
-              <div id="dynamicSamplePrompts" class="hidden 2xl:flex items-center gap-1"></div>
-              <button id="collapsePromptBtn" type="button" title="Minimize prompt area for more step space" class="p-1 rounded-lg bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-slate-200 transition">
-                <i data-lucide="chevron-up" class="w-3.5 h-3.5"></i>
-              </button>
-            </div>
-          </div>
-
-          <!-- Row 2: Active Blueprint Summary + Paperclip Prompt Guider + Customize Options -->
-          <div class="flex items-center justify-between gap-2 px-2.5 py-1.5 rounded-xl bg-[#090d14] border border-slate-800/90">
-            <div id="blueprintSummaryChips" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[10px] min-w-0"></div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button id="openPromptGuiderBtn" type="button" title="Step-by-step interactive Prompt Guider journey" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/50 text-indigo-100 text-[11px] font-semibold transition shadow-sm shadow-indigo-500/15">
-                <i data-lucide="paperclip" class="w-3.5 h-3.5 text-indigo-300"></i>
-                <span>Prompt Guider</span>
-              </button>
-              <button id="openBlueprintModalBtn" type="button" title="Open full Pre-Prompt options menu" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/35 border border-cyan-500/45 text-cyan-200 text-[11px] font-semibold transition">
-                <i data-lucide="sliders" class="w-3 h-3"></i>
-                <span class="hidden sm:inline">Customize Options</span>
-                <span class="sm:hidden">Menu</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Row 3: Prompt Box -->
-          <div class="bg-[#090d14] border border-slate-700/80 focus-within:border-indigo-500 focus-within:ring-1 focus-within:ring-indigo-500 rounded-xl p-2 transition">
-            <textarea
-              id="promptInput"
-              rows="2"
-              placeholder="Describe your idea in plain English — the Dynamic Pipeline (50-step minimum) researches, blueprints, builds &amp; verifies it as a multi-file project..."
-              class="w-full bg-transparent resize-none text-xs sm:text-sm text-slate-100 placeholder-slate-500 px-1 py-0.5 outline-none"
-            ></textarea>
-            <div class="flex items-center justify-between gap-2 pt-1.5 border-t border-slate-800/80 mt-1">
-              <span class="hidden sm:block min-w-0 flex-1 truncate text-[11px] text-slate-500">Outputs: notes.txt + index.html + style.css + script.js</span>
-              <div class="flex items-center gap-1.5 ml-auto shrink-0">
-                <button id="openImproverBtn" type="button" title="Improve & uncover your idea — guided questions, AI help, sparkers & more" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-fuchsia-600/20 hover:bg-fuchsia-600/35 border border-fuchsia-500/45 text-fuchsia-200 text-xs font-semibold transition disabled:opacity-45 disabled:cursor-not-allowed">
-                  <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
-                  <span class="hidden xs:inline sm:inline">Improve</span>
-                  <span class="sm:hidden">Improve Prompt</span>
-                </button>
-                <button id="resetRunBtn" type="button" title="Reset 50-step progress & clear outputs" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-medium transition">
-                  Reset
-                </button>
-                <button id="resumeBtn" type="button" class="hidden items-center gap-1.5 px-3 py-1 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/40 text-cyan-200 text-xs font-medium transition">
-                  <i data-lucide="play" class="w-3.5 h-3.5"></i>
-                  <span id="resumeBtnLabel">Resume</span>
-                </button>
-                <button id="pauseBtn" type="button" class="hidden items-center gap-1.5 px-3 py-1 rounded-lg bg-amber-600/20 hover:bg-amber-600/30 border border-amber-500/40 text-amber-200 text-xs font-medium transition">
-                  <i data-lucide="pause" class="w-3.5 h-3.5"></i>
-                  <span>Pause</span>
-                </button>
-                <button id="startBuildBtn" type="submit" class="inline-flex items-center gap-1.5 px-3 py-1 rounded-lg bg-indigo-600 hover:bg-indigo-500 disabled:opacity-45 disabled:cursor-not-allowed text-white text-xs font-semibold transition shadow-sm shadow-indigo-600/25">
-                  <i data-lucide="rocket" class="w-3.5 h-3.5"></i>
-                  <span>Run Dynamic Pipeline</span>
-                </button>
-              </div>
-            </div>
-          </div>
-        </form>
-
-        <!-- Error Banner -->
-        <div id="errorBanner" class="hidden mt-2 rounded-xl border border-rose-500/45 bg-rose-950/60 p-2.5 text-xs text-rose-200">
-          <div class="flex items-start justify-between gap-2">
-            <div class="flex items-start gap-2 min-w-0">
-              <i data-lucide="alert-triangle" class="w-4 h-4 text-rose-400 shrink-0 mt-0.5"></i>
-              <div class="min-w-0">
-                <div class="font-semibold text-rose-100">API Error Details</div>
-                <div id="errorBannerText" class="mt-1 whitespace-pre-wrap break-words text-[11px] leading-relaxed text-rose-200/90"></div>
-              </div>
-            </div>
-            <button id="dismissErrorBannerBtn" type="button" class="p-1 text-rose-300 hover:text-white shrink-0" title="Dismiss error">
-              <i data-lucide="x" class="w-3.5 h-3.5"></i>
-            </button>
-          </div>
+        <div class="panel-actions">
+          <button type="button" class="btn btn-primary" id="newProjectModalBtn">+ New Project</button>
+          <button type="button" class="btn btn-secondary" id="importProjectZipBtn">📂 Import Folder ZIP</button>
+          <input type="file" id="importProjectZipInput" accept=".zip" hidden />
         </div>
       </div>
 
-
-            <!-- v9 Studio extras: spacious quick actions -->
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-              <button type="button" id="v9QuickGuiderBtn" class="v9-action-card group">
-                <span class="v9-action-icon bg-indigo-600/20 border-indigo-500/40 text-indigo-300"><i data-lucide="paperclip" class="w-4 h-4"></i></span>
-                <span class="min-w-0">
-                  <span class="block text-xs font-semibold text-slate-100">Prompt Guider</span>
-                  <span class="block text-[11px] text-slate-400 leading-snug">One easy question at a time — every pick adapts all build steps.</span>
-                </span>
-                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-600 group-hover:text-indigo-300 transition ml-auto shrink-0"></i>
-              </button>
-              <button type="button" id="v9QuickImproverBtn" class="v9-action-card group">
-                <span class="v9-action-icon bg-fuchsia-600/20 border-fuchsia-500/40 text-fuchsia-300"><i data-lucide="wand-2" class="w-4 h-4"></i></span>
-                <span class="min-w-0">
-                  <span class="block text-xs font-semibold text-slate-100">Prompt Improver</span>
-                  <span class="block text-[11px] text-slate-400 leading-snug">Guided questions, AI help &amp; sparkers pull the idea out of you.</span>
-                </span>
-                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-600 group-hover:text-fuchsia-300 transition ml-auto shrink-0"></i>
-              </button>
-              <button type="button" id="v9QuickBlueprintBtn" class="v9-action-card group">
-                <span class="v9-action-icon bg-cyan-600/20 border-cyan-500/40 text-cyan-300"><i data-lucide="sliders" class="w-4 h-4"></i></span>
-                <span class="min-w-0">
-                  <span class="block text-xs font-semibold text-slate-100">Customize Options</span>
-                  <span class="block text-[11px] text-slate-400 leading-snug">Full Pre-Prompt menu: visuals, textures, back-light studio, tech.</span>
-                </span>
-                <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-600 group-hover:text-cyan-300 transition ml-auto shrink-0"></i>
-              </button>
-            </div>
-
-            <!-- v9 Idea Gallery (rendered from STUDIO_CATALOG sample prompts) -->
-            <div class="rounded-xl border border-slate-800 bg-[#0d131f]/70 p-3.5 space-y-2.5">
-              <div class="flex items-center justify-between gap-2">
-                <div class="min-w-0">
-                  <h3 class="text-xs font-semibold text-slate-100 uppercase tracking-wider">Spark an Idea</h3>
-                  <p class="text-[11px] text-slate-400">Fresh examples for your current project type — tap one to drop it into the prompt box.</p>
-                </div>
-                <span class="px-2 py-0.5 rounded text-[10px] font-mono-code bg-violet-500/15 text-violet-200 border border-violet-500/30 shrink-0" id="v9IdeaTypeBadge">app</span>
-              </div>
-              <div id="v9IdeaGallery" class="grid grid-cols-1 md:grid-cols-3 gap-2.5"></div>
-            </div>
-
-            <!-- v9 How the Dynamic Pipeline works -->
-            <div class="rounded-xl border border-indigo-500/25 bg-indigo-950/15 p-3.5 space-y-2">
-              <div class="flex items-center gap-2">
-                <i data-lucide="git-branch" class="w-4 h-4 text-indigo-300 shrink-0"></i>
-                <h3 class="text-xs font-semibold text-indigo-100 uppercase tracking-wider">How the v9 Dynamic Pipeline Works</h3>
-              </div>
-              <div class="grid grid-cols-1 md:grid-cols-4 gap-2 text-[11px]">
-                <div class="rounded-lg bg-[#090d14] border border-slate-800 p-2.5">
-                  <div class="font-semibold text-indigo-200 mb-0.5">1 &middot; 5 Beginning Cycles</div>
-                  <p class="text-slate-400 leading-snug">Deconstruct the prompt, build &amp; expand the skeleton, map the folder structure, schedule the queue.</p>
-                </div>
-                <div class="rounded-lg bg-[#090d14] border border-slate-800 p-2.5">
-                  <div class="font-semibold text-cyan-200 mb-0.5">2 &middot; Expandable Middle</div>
-                  <p class="text-slate-400 leading-snug">Every module runs the full 20-step model — 10 R&amp;D steps, then 10 Blueprint &amp; Build steps.</p>
-                </div>
-                <div class="rounded-lg bg-[#090d14] border border-slate-800 p-2.5">
-                  <div class="font-semibold text-amber-200 mb-0.5">3 &middot; 10+ Checkpoints</div>
-                  <p class="text-slate-400 leading-snug">Live popups with a 5-minute auto-accept timer — or flip to fully Automatic mode at any time.</p>
-                </div>
-                <div class="rounded-lg bg-[#090d14] border border-slate-800 p-2.5">
-                  <div class="font-semibold text-emerald-200 mb-0.5">4 &middot; 5 Finale Cycles</div>
-                  <p class="text-slate-400 leading-snug">Integrate, bug-review, harmonize, clean AI Notice Boards &amp; verify release readiness.</p>
-                </div>
-              </div>
-              <p class="text-[11px] text-slate-500 leading-snug">Minimum 50 steps for any project &middot; configurable cap (default 1,000) in Tokens &amp; Keys &rarr; v9 Settings &middot; prefer the classic experience? Use <span class="text-slate-300 font-medium">Run Classic 50</span> in the Pipeline screen.</p>
-            </div>
+      <!-- New / Active Idea Prompt Card -->
+      <div class="card highlight-card">
+        <div class="card-header-row">
+          <h2>Active App Concept &amp; Idea Guider</h2>
+          <div class="card-header-controls">
+            <span class="pill" id="hubPhaseBadge">Phase: Idle</span>
+            <span class="pill" id="hubProgressBadge">0 / 0 Projects</span>
           </div>
         </div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="projectTitleInput">Project Name</label>
+            <input type="text" id="projectTitleInput" placeholder="e.g., PulseTask Offline Planner" />
+          </div>
+          <div class="form-field">
+            <label for="projectCheckpointIntervalInput">Checkpoint Interval (projects)</label>
+            <input type="number" id="projectCheckpointIntervalInput" min="2" max="50" value="10" />
+          </div>
+        </div>
+        <div class="form-field">
+          <label for="projectIdeaInput">App Idea &amp; Architectural Vision</label>
+          <textarea id="projectIdeaInput" rows="4" placeholder="Describe your app in detail. The 5 Beginning Starter Projects will research, refine, lock down, and decompose this into individual JS, CSS, HTML, JSON, Planning, Refinement, Improvement, and Review projects..."></textarea>
+        </div>
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" id="createAndInitProjectBtn">🚀 Initialize 5-Starter Project</button>
+          <button type="button" class="btn btn-secondary" id="improveIdeaBtn">✨ AI Refine Idea</button>
+          <button type="button" class="btn btn-secondary" id="jumpToPipelineBtn">Open Pipeline View →</button>
+        </div>
+      </div>
 
-        <!-- Screen: Dynamic Pipeline -->
-        <div id="v9PipelineScreen" data-v9-screen="pipeline" class="hidden flex-col min-h-0 flex-1 v9-screen-part">
-          <!-- v9 Phase Map + controls -->
-          <div class="shrink-0 px-2.5 sm:px-3.5 pt-2 pb-1.5 border-b border-slate-800/60 bg-[#0b101b] space-y-1.5">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <div id="v9PhaseMap" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar text-[11px] min-w-0"></div>
-            <div id="v9PipelineFiltersBar" class="flex items-center gap-2 flex-wrap text-[10px] mt-1.5">
-              <div id="v9SnapshotsBar" class="flex items-center gap-1.5 overflow-x-auto no-scrollbar"></div>
-            </div>
-              <div class="flex items-center gap-1.5 shrink-0">
-                <span id="v9QueueCountBadge" class="px-2 py-0.5 rounded font-mono-code text-[10px] bg-slate-900 border border-slate-700 text-cyan-300">queue: —</span>
-                <select id="v9ScopePresetSelect" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-slate-900 border border-slate-700 text-slate-200" title="Dynamic Engine Scope Preset">
-                <option value="focused">Focused (50–80)</option>
-                <option value="deep">Deep (100–250)</option>
-                <option value="marathon" selected>Marathon (500–1000)</option>
-              </select>
-              <button type="button" id="v9JumpEndBtn" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-amber-600/20 hover:bg-amber-600/35 border border-amber-500/45 text-amber-200 transition" title="Jump to the 5 Ending Cycles Now">Jump to 5 Ending Cycles</button>
-              <button type="button" id="v9CreateSnapBtn" class="px-2 py-0.5 rounded text-[10px] font-semibold bg-indigo-600/20 hover:bg-indigo-600/35 border border-indigo-500/45 text-indigo-200 transition" title="Save Alpha/Beta Version Snapshot">Save Snapshot</button>
-                <div class="flex items-center gap-1.5 px-2 py-0.5 rounded bg-slate-900 border border-slate-700">
-                  <span class="text-[10px] font-semibold text-slate-300">Checkpoints</span>
-                  <button type="button" id="v9CheckpointModeBtn" class="relative w-8 h-4 rounded-full bg-amber-500/70 transition" title="Toggle Interactive Checkpoint Popups (switchable any time, even mid-run)" aria-label="Toggle interactive checkpoints">
-                    <span id="v9CheckpointModeKnob" class="absolute top-0.5 left-0.5 w-3 h-3 rounded-full bg-white transition-all"></span>
-                  </button>
-                  <span id="v9CheckpointModeLabel" class="text-[10px] font-mono-code text-amber-200 w-[54px]">popup</span>
-                </div>
-              </div>
+      <!-- KPI Strip -->
+      <div class="kpi-grid" id="hubKpiGrid">
+        <div class="kpi-card">
+          <span class="kpi-label">Micro-Projects</span>
+          <strong class="kpi-value" id="kpiTotalProjects">0</strong>
+          <small id="kpiCompletedProjects">0 completed</small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Active Graphs</span>
+          <strong class="kpi-value" id="kpiGraphCount">7</strong>
+          <small id="kpiGraphNodes">0 nodes • 0 edges</small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Code-Lang Notes</span>
+          <strong class="kpi-value" id="kpiNotesCount">0</strong>
+          <small id="kpiNotesTokens">0 est. tokens</small>
+        </div>
+        <div class="kpi-card">
+          <span class="kpi-label">Next Checkpoint</span>
+          <strong class="kpi-value" id="kpiNextCheckpoint">10</strong>
+          <small id="kpiCheckpointStatus">Auto every 10 projects</small>
+        </div>
+      </div>
+
+      <!-- Saved Projects List -->
+      <div class="card">
+        <div class="card-header-row">
+          <h2>Saved Projects</h2>
+          <span class="muted-text" id="savedProjectsCount">0 projects in IndexedDB</span>
+        </div>
+        <div class="projects-list" id="savedProjectsList"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: PIPELINE & MICRO-PROJECTS -->
+    <section class="studio-panel" id="screen-pipeline" data-screen="pipeline" hidden>
+      <div class="panel-header">
+        <div>
+          <h1>Pipeline &amp; Micro-Projects</h1>
+          <p class="panel-desc">Every item is a full R&amp;D&amp;I project (Research → Plan → Build → Improve → Review) with dynamic sub-splitting and 10-project checkpoints.</p>
+        </div>
+        <div class="panel-actions">
+          <div class="dropdown-wrap">
+            <button type="button" class="btn btn-secondary dropdown-trigger" id="pipelineFilterBtn">Filter: All ▾</button>
+            <div class="dropdown-panel solid-surface" id="pipelineFilterPanel" hidden>
+              <button type="button" class="dropdown-item" data-filter="all">All Projects</button>
+              <button type="button" class="dropdown-item" data-filter="starter">5 Beginning Starters</button>
+              <button type="button" class="dropdown-item" data-filter="js">JS Micro-Projects</button>
+              <button type="button" class="dropdown-item" data-filter="css">CSS Micro-Projects</button>
+              <button type="button" class="dropdown-item" data-filter="html">HTML Micro-Projects</button>
+              <button type="button" class="dropdown-item" data-filter="checkpoint">Checkpoints &amp; Reviews</button>
+              <button type="button" class="dropdown-item" data-filter="pending">Pending Only</button>
             </div>
           </div>
-                <!-- Stage Filter Pills -->
-      <div class="shrink-0 flex items-center justify-between gap-2 px-2.5 sm:px-3 py-1.5 border-b border-slate-800/70 bg-[#0b101b]">
-        <div class="flex items-center gap-1 overflow-x-auto no-scrollbar" id="checklistFilterBar">
-          <button type="button" data-filter="all" class="filter-btn shrink-0 px-2.5 py-1 rounded text-[11px] font-medium bg-indigo-600/25 text-indigo-200 border border-indigo-500/40">All Steps</button>
-          <button type="button" data-filter="1" class="filter-btn shrink-0 px-2.5 py-1 rounded text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200">1. Discovery</button>
-          <button type="button" data-filter="2" class="filter-btn shrink-0 px-2.5 py-1 rounded text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200">2. Systems</button>
-          <button type="button" data-filter="3" class="filter-btn shrink-0 px-2.5 py-1 rounded text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200">3. Blueprint</button>
-          <button type="button" data-filter="4" class="filter-btn shrink-0 px-2.5 py-1 rounded text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200">4. Visuals</button>
-          <button type="button" data-filter="5" class="filter-btn shrink-0 px-2.5 py-1 rounded text-[11px] font-medium bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200">5. Build</button>
+          <button type="button" class="btn btn-primary" id="runNextStepBtn">▶ Run Next Project</button>
+          <button type="button" class="btn btn-accent" id="autoRunPipelineBtn">⚡ Auto-Run All</button>
+          <button type="button" class="btn btn-danger" id="stopPipelineBtn">⏹ Stop</button>
         </div>
-        <span class="flex items-center gap-2 shrink-0">
-          <select id="v9ModelFilter" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-[10px] text-slate-300" title="Filter steps by assigned AI model">
-            <option value="all">All Models</option>
+      </div>
+
+      <!-- Active Micro-Project Cycle Progress -->
+      <div class="card" id="activeCycleCard">
+        <div class="card-header-row">
+          <h2 id="activeCycleTitle">No Active Micro-Project Running</h2>
+          <span class="pill" id="activeCycleStageBadge">Idle</span>
+        </div>
+        <div class="cycle-steps" id="activeCycleStages">
+          <span class="cycle-chip" data-stage="research">1. Research &amp; Graph Slice</span>
+          <span class="cycle-chip" data-stage="plan">2. Spec &amp; Contract Plan</span>
+          <span class="cycle-chip" data-stage="build">3. Parallel Team Build</span>
+          <span class="cycle-chip" data-stage="improve">4. Improve &amp; Split Check</span>
+          <span class="cycle-chip" data-stage="review">5. Review &amp; Notes Commit</span>
+        </div>
+        <div class="log-box" id="pipelineLiveLog">Ready. Initialize a project in the Project Hub or run the next micro-project.</div>
+      </div>
+
+      <!-- Queue Controls & Micro-Project Cards -->
+      <div class="card">
+        <div class="card-header-row">
+          <h2>Project Queue &amp; Hierarchy</h2>
+          <div class="card-header-controls">
+            <button type="button" class="btn btn-secondary" id="queueCheckpointManualBtn">🛡 Queue Checkpoint</button>
+            <button type="button" class="btn btn-secondary" id="addCustomMicroProjectBtn">+ Add Micro-Project</button>
+          </div>
+        </div>
+        <div class="micro-project-list" id="microProjectList"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: DYNAMIC GRAPHS VIEWER (Read-Only for User & AI) -->
+    <section class="studio-panel" id="screen-graphs" data-screen="graphs" hidden>
+      <div class="panel-header">
+        <div>
+          <h1>Dynamic Graphs Viewer</h1>
+          <p class="panel-desc">Deterministic VFS-derived graphs stored in <code>graphs/</code>. Read-only for both AI and user to guarantee architectural truth.</p>
+        </div>
+        <div class="panel-actions">
+          <select id="graphSelector" class="select-input" aria-label="Select Graph">
+            <option value="script-dependency">graphs/script-dependency.graph.json</option>
+            <option value="html-dom-structure">graphs/html-dom-structure.graph.json</option>
+            <option value="css-selector-cascade">graphs/css-selector-cascade.graph.json</option>
+            <option value="cross-project-impact">graphs/cross-project-impact.graph.json</option>
+            <option value="checkpoint-coverage">graphs/checkpoint-coverage.graph.json</option>
+            <option value="asset-and-contract">graphs/asset-and-contract.graph.json</option>
+            <option value="lifecycle-and-split">graphs/lifecycle-and-split.graph.json</option>
           </select>
-          <select id="v9ModuleFilter" class="px-2 py-0.5 rounded bg-slate-900 border border-slate-800 text-[10px] text-slate-300" title="Filter steps by module">
-            <option value="all">All Modules</option>
-          </select>
-          <button id="backToBuildBtn" type="button" class="hidden px-2 py-0.5 rounded bg-violet-600/20 hover:bg-violet-600/35 border border-violet-500/40 text-violet-200 text-[10px] font-semibold transition" title="Return to the 50-step build plan checklist">&larr; Build Plan</button>
-          <span class="text-[10px] text-slate-500 hidden sm:inline">Tap any step to view output</span>
-        </span>
-      </div>
-
-                <!-- 50-Point Interactive Task List (Maximum Vertical Space) -->
-      <div id="checklistContainer" class="flex-1 overflow-y-auto p-2.5 sm:p-3.5 space-y-2.5"></div>
-        </div>
-      </section>
-
-      <!-- RIGHT PANE (v8 id preserved): Files & Code screen + Preview screen -->
-      <aside id="rightPane" class="hidden lg:flex flex-col flex-1 min-w-0 bg-[#0b101b] h-full transition-all duration-200">
-        <!-- v9 Files toolbar (File Explorer & Compiler controls) -->
-        <div id="v9FilesToolbar" class="shrink-0 flex items-center justify-between gap-2 px-2.5 py-1 border-b border-slate-800/70 bg-[#0a0e18] overflow-x-auto no-scrollbar">
-          <div class="flex items-center gap-1.5 min-w-0">
-            <button type="button" id="v9TreeToggleBtn" class="px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[11px] font-medium text-slate-200 transition shrink-0" title="Show / hide the project folder tree">
-              <i data-lucide="folder-tree" class="w-3.5 h-3.5 inline-block text-cyan-300"></i> <span class="hidden sm:inline">Tree</span>
-            </button>
-            <button type="button" id="v9NewFileBtn" class="px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[11px] font-medium text-slate-200 transition shrink-0" title="Create a new file in the virtual project (e.g. scripts/feature.js)">
-              <i data-lucide="file-plus-2" class="w-3.5 h-3.5 inline-block text-emerald-300"></i> <span class="hidden sm:inline">New File</span>
-            </button>
-            <span id="v9VfsStatsBadge" class="px-2 py-0.5 rounded font-mono-code text-[10px] bg-slate-900 border border-slate-700 text-slate-400 shrink-0" title="Virtual File System — files and total size">vfs: 4 files</span>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" id="v9CompileBtn" class="px-2 py-1 rounded-lg bg-violet-600/20 hover:bg-violet-600/35 border border-violet-500/45 text-[11px] font-medium text-violet-200 transition shrink-0" title="Deterministic 3-File Compiler — merges the multi-file VFS into minified index.html + style.css + script.js (100% local, zero AI)">
-              <i data-lucide="combine" class="w-3.5 h-3.5 inline-block"></i> <span class="hidden sm:inline">Compile 3-File</span>
-            </button>
-            <button type="button" id="v9CompiledPreviewBtn" class="px-2 py-1 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[11px] font-medium text-slate-400 transition shrink-0" title="Preview the compiled minified 3-file build instead of the full folder">
-              <i data-lucide="zap" class="w-3.5 h-3.5 inline-block"></i> <span class="hidden sm:inline">Compiled</span>
-            </button>
-            <button type="button" id="v9Download3ZipBtn" class="px-2 py-1 rounded-lg bg-cyan-600/15 hover:bg-cyan-600/30 border border-cyan-500/35 text-[11px] font-medium text-cyan-200 transition shrink-0" title="Download the compiled 3-file bundle as ZIP">
-              <i data-lucide="package" class="w-3.5 h-3.5 inline-block"></i> <span class="hidden lg:inline">3-File ZIP</span>
-            </button>
-            <button type="button" id="v9DownloadVfsZipBtn" class="px-2 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/45 text-[11px] font-medium text-emerald-200 transition shrink-0" title="Download the FULL multi-file folder structure as ZIP">
-              <i data-lucide="archive" class="w-3.5 h-3.5 inline-block"></i> <span class="hidden lg:inline">Folder ZIP</span>
-            </button>
-          </div>
-        </div>
-
-        <div class="flex-1 min-h-0 flex">
-          <!-- v9 VFS Folder Tree -->
-          <div id="v9FileTree" class="hidden w-60 shrink-0 border-r border-slate-800/70 bg-[#080c14] flex-col">
-            <div class="flex items-center justify-between px-2.5 py-1.5 border-b border-slate-800/70 shrink-0">
-              <span class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider flex items-center gap-1">
-                <i data-lucide="folder-open" class="w-3 h-3 text-cyan-300"></i> Project Files
-              </span>
-              <span class="font-mono-code text-[9px] text-slate-600" id="v9TreeRootName">/</span>
-            </div>
-            <div id="v9TreeBody" class="flex-1 overflow-y-auto p-1.5 text-[11px]"></div>
-          </div>
-
-          <div class="flex-1 min-w-0 flex flex-col">
-            
-      <div id="workspaceTabsRow" class="shrink-0 flex items-center justify-between gap-2 px-2.5 sm:px-3.5 py-1.5 border-b border-slate-800/80 bg-[#0f1624]">
-        <div class="flex-1 min-w-0 flex items-center gap-1 overflow-x-auto no-scrollbar" id="workspaceTabs">
-          <button type="button" data-tab="notes" class="ws-tab shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-indigo-600/20 text-indigo-200 border border-indigo-500/40 transition">
-            <i data-lucide="file-text" class="w-3.5 h-3.5 text-cyan-400"></i>
-            <span class="font-mono-code">notes.txt</span>
-            <span id="badgeNotes" class="text-[10px] text-slate-400 font-mono-code">0</span>
-          </button>
-          <button type="button" data-tab="html" class="ws-tab shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900/70 text-slate-400 border border-slate-800 hover:text-slate-200 transition">
-            <i data-lucide="file-code" class="w-3.5 h-3.5 text-orange-400"></i>
-            <span class="font-mono-code">index.html</span>
-            <span id="badgeHtml" class="text-[10px] text-slate-500 font-mono-code">0</span>
-          </button>
-          <button type="button" data-tab="css" class="ws-tab shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900/70 text-slate-400 border border-slate-800 hover:text-slate-200 transition">
-            <i data-lucide="palette" class="w-3.5 h-3.5 text-sky-400"></i>
-            <span class="font-mono-code">style.css</span>
-            <span id="badgeCss" class="text-[10px] text-slate-500 font-mono-code">0</span>
-          </button>
-          <button type="button" data-tab="js" class="ws-tab shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900/70 text-slate-400 border border-slate-800 hover:text-slate-200 transition">
-            <i data-lucide="braces" class="w-3.5 h-3.5 text-amber-400"></i>
-            <span class="font-mono-code">script.js</span>
-            <span id="badgeJs" class="text-[10px] text-slate-500 font-mono-code">0</span>
-          </button>
-          <button type="button" data-tab="preview" class="ws-tab shrink-0 inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-slate-900/70 text-slate-400 border border-slate-800 hover:text-slate-200 transition">
-            <i data-lucide="monitor-play" class="w-3.5 h-3.5 text-emerald-400"></i>
-            <span>Preview</span>
-          </button>
-        </div>
-
-        <div class="flex items-center gap-1 shrink-0">
-          <button id="uploadBtn" type="button" title="Upload your own index.html, style.css & script.js files into the workspace" class="inline-flex items-center gap-1 px-2 py-1.5 rounded bg-sky-600/15 hover:bg-sky-600/30 border border-sky-500/35 text-[11px] font-medium text-sky-200 transition">
-            <i data-lucide="upload" class="w-3 h-3"></i>
-            <span class="hidden sm:inline">Upload</span>
-          </button>
-          <button id="updateStudioBtn" type="button" title="50-Step Update Pipeline — researches, designs & delivers updated files into a NEW version tab (V2, V3…)" class="inline-flex items-center gap-1 px-2 py-1.5 rounded bg-violet-600/20 hover:bg-violet-600/35 border border-violet-500/45 text-[11px] font-medium text-violet-200 transition">
-            <i data-lucide="rocket" class="w-3 h-3"></i>
-            <span class="hidden sm:inline">Update</span>
-          </button>
-          <button id="bugScanBtn" type="button" title="Bug Doctor — scans the active files with real bug-finding techniques, then AI-fixes the exact bugs into a new version" class="inline-flex items-center gap-1 px-2 py-1.5 rounded bg-rose-600/15 hover:bg-rose-600/30 border border-rose-500/35 text-[11px] font-medium text-rose-200 transition">
-            <i data-lucide="bug" class="w-3 h-3"></i>
-            <span class="hidden sm:inline">Bugs</span>
-          </button>
-          <button id="polishBtn" type="button" title="10-Step Graphic Design Polish — refines and perfects every visual element (detail, not redesign)" class="inline-flex items-center gap-1 px-2 py-1.5 rounded bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/45 text-[11px] font-medium text-emerald-200 transition">
-            <i data-lucide="sparkles" class="w-3 h-3"></i>
-            <span class="hidden sm:inline">Polish</span>
-          </button>
-          <button id="copyActiveBtn" type="button" title="Copy active file" class="inline-flex items-center gap-1 px-2 py-1.5 rounded bg-slate-800 hover:bg-slate-700 text-[11px] text-slate-200 transition">
-            <i data-lucide="copy" class="w-3 h-3"></i>
-            <span class="hidden sm:inline">Copy</span>
-          </button>
-          <button id="downloadActiveBtn" type="button" title="Download active file" class="inline-flex items-center gap-1 px-2 py-1.5 rounded bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/35 text-[11px] font-medium text-cyan-200 transition">
-            <i data-lucide="download" class="w-3 h-3"></i>
-            <span id="downloadActiveLabel" class="hidden lg:inline">Download</span>
-          </button>
-          <button id="downloadAllBtn" type="button" title="Download ZIP bundle — active files plus every saved version" class="inline-flex items-center gap-1 px-2 py-1.5 rounded bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/35 text-[11px] font-medium text-emerald-200 transition">
-            <i data-lucide="archive" class="w-3 h-3"></i>
-            <span class="hidden sm:inline">ZIP</span>
-          </button>
+          <input type="search" id="graphSearchInput" class="text-input" placeholder="Filter nodes..." />
+          <button type="button" class="btn btn-primary" id="rebuildGraphsBtn">🔄 Rebuild Graphs</button>
         </div>
       </div>
 
-      <!-- Version Tabs (V1 Original / V2 Updated / V3 Polished …) -->
-      <input id="uploadFileInput" type="file" accept=".html,.htm,.css,.js,.mjs,.jsx,.txt,.md" multiple class="hidden" />
-      <div id="versionStrip" class="hidden shrink-0 flex items-center gap-1.5 px-2.5 sm:px-3.5 py-1 border-b border-slate-800/70 bg-[#0a0e18] overflow-x-auto no-scrollbar">
-        <span class="text-[10px] font-semibold text-slate-500 uppercase tracking-wider shrink-0 flex items-center gap-1">
-          <i data-lucide="layers" class="w-3 h-3"></i>Versions
-        </span>
-        <div id="versionChips" class="flex items-center gap-1.5"></div>
-        <span class="text-[9px] text-slate-600 shrink-0 hidden sm:inline">each update / polish / bug-fix run creates a new tab — the active tab is what Preview, downloads & the next update use</span>
-      </div>
-
-      <div id="notesSubBar" class="shrink-0 flex items-center justify-between px-3 sm:px-4 py-1 border-b border-slate-800/70 bg-[#090d14] text-[11px] text-slate-400">
-        <div class="flex items-center gap-2 min-w-0">
-          <span class="truncate hidden sm:inline">Every step reads and builds upon this shared engineering notebook.</span>
-          <span class="sm:hidden text-slate-400">Shared 50-step notebook</span>
-          <span id="notesTokenEstimate" class="font-mono-code text-[10px] text-slate-500 shrink-0">(~0 tok)</span>
+      <div class="card">
+        <div class="card-header-row">
+          <h2 id="graphViewerTitle">Script Dependency Graph</h2>
+          <span class="pill" id="graphStatsPill">0 nodes • 0 edges</span>
         </div>
-        <div class="flex items-center gap-2 shrink-0">
-          <button id="linkFileBtn" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-300 transition">
-            <i data-lucide="hard-drive" class="w-3 h-3"></i>
-            <span id="linkFileLabel">Save Disk</span>
-          </button>
-          <span id="fileSyncBadge" class="hidden sm:inline text-[10px] text-slate-500">Browser buffer</span>
+        <div class="graph-canvas-wrap">
+          <svg id="graphSvgCanvas" class="graph-svg" viewBox="0 0 960 460" preserveAspectRatio="xMidYMid meet"></svg>
         </div>
       </div>
 
-      <div id="previewSubBar" class="hidden shrink-0 items-center justify-between gap-2 px-3 sm:px-4 py-1 border-b border-slate-800/70 bg-[#090d14] text-[11px] text-slate-400">
-        <div class="flex items-center gap-1">
-          <button type="button" data-vp="100%" class="vp-btn px-2 py-0.5 rounded bg-indigo-600/25 text-indigo-200 border border-indigo-500/40">Full</button>
-          <button type="button" data-vp="768px" class="vp-btn hidden sm:inline-block px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">Tablet</button>
-          <button type="button" data-vp="390px" class="vp-btn px-2 py-0.5 rounded bg-slate-800 text-slate-300 border border-slate-700">Mobile</button>
+      <div class="card">
+        <div class="card-header-row">
+          <h2>Node &amp; Edge Inspector (Read-Only)</h2>
+          <span class="muted-text" id="selectedGraphNodeLabel">Click a node above to inspect dependencies &amp; dependents</span>
         </div>
-        <div class="flex items-center gap-1.5">
-          <span id="previewErrorCountBadge" class="hidden px-2 py-0.5 rounded bg-rose-500/20 border border-rose-500/40 text-rose-300 font-mono-code text-[10px]">0 err</span>
-          <button id="refreshPreviewBtn" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-slate-200 transition">
-            <i data-lucide="refresh-cw" class="w-3 h-3"></i>
-            <span>Reload</span>
-          </button>
-          <button id="openPreviewTabBtn" type="button" class="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/35 text-emerald-200 transition">
-            <i data-lucide="external-link" class="w-3 h-3"></i>
-            <span class="hidden sm:inline">Pop Out</span>
-          </button>
+        <pre class="code-viewer" id="graphNodeInspector">{}</pre>
+      </div>
+    </section>
+
+    <!-- PANEL 4: CODE-LANGUAGE JSON NOTES (Zero notes.txt) -->
+    <section class="studio-panel" id="screen-notes" data-screen="notes" hidden>
+      <div class="panel-header">
+        <div>
+          <h1>Code-Language JSON Notes</h1>
+          <p class="panel-desc">Compact shorthand <code>.notes.json</code> files per project and area overview. Replaces <code>notes.txt</code> completely to save input tokens.</p>
+        </div>
+        <div class="panel-actions">
+          <select id="notesFileSelector" class="select-input" aria-label="Select JSON Note"></select>
+          <button type="button" class="btn btn-secondary" id="auditNotesBtn">🔍 Audit Token Budget</button>
         </div>
       </div>
 
-      <div id="editorStack" class="flex-1 min-h-0 relative flex flex-col">
-        <textarea id="notesEditor" spellcheck="false" placeholder="# notes.txt&#10;All 50 stages (Discovery, Systems, Blueprint, Visual Craft, Build & Code) build upon each other here..." class="tab-panel w-full flex-1 bg-[#070a10] text-slate-300 font-mono-code text-xs leading-relaxed p-3 sm:p-4 outline-none resize-none"></textarea>
+      <div class="card">
+        <div class="card-header-row">
+          <h2 id="selectedNotePath">projects/_master.json</h2>
+          <span class="pill" id="selectedNoteTokenBadge">0 tokens</span>
+        </div>
+        <pre class="code-viewer" id="notesJsonViewer">{}</pre>
+      </div>
+    </section>
 
-        <textarea id="htmlEditor" spellcheck="false" placeholder="<!-- index.html will be crafted in Step 48 (or paste/edit HTML directly to preview) -->" class="tab-panel hidden w-full flex-1 bg-[#070a10] text-orange-100/90 font-mono-code text-xs leading-relaxed p-3 sm:p-4 outline-none resize-none"></textarea>
-
-        <textarea id="cssEditor" spellcheck="false" placeholder="/* style.css will be crafted in Step 49 (or paste/edit CSS directly to preview) */" class="tab-panel hidden w-full flex-1 bg-[#070a10] text-sky-100/90 font-mono-code text-xs leading-relaxed p-3 sm:p-4 outline-none resize-none"></textarea>
-
-        <textarea id="jsEditor" spellcheck="false" placeholder="// script.js will be crafted in Step 50 (or paste/edit JS directly to preview)" class="tab-panel hidden w-full flex-1 bg-[#070a10] text-amber-100/90 font-mono-code text-xs leading-relaxed p-3 sm:p-4 outline-none resize-none"></textarea>
-
-        <div id="previewPanel" class="tab-panel hidden w-full flex-1 min-h-0 flex flex-col bg-[#05070b]">
-          <div class="flex-1 min-h-0 flex items-center justify-center p-0 sm:p-4 overflow-auto">
-            <div id="previewFrameWrapper" class="w-full h-full bg-white rounded-none sm:rounded-xl overflow-hidden border-0 sm:border border-slate-700/80 shadow-2xl transition-all duration-300">
-              <iframe id="previewIframe" title="Generated Web App Live Preview" sandbox="allow-scripts allow-forms allow-modals allow-downloads allow-popups" class="w-full h-full border-0 bg-white"></iframe>
-            </div>
-          </div>
-          <div id="previewConsoleBar" class="hidden shrink-0 max-h-36 overflow-y-auto border-t border-rose-500/40 bg-rose-950/90 px-3 py-2 text-[11px] font-mono-code text-rose-200">
-            <div class="flex items-center justify-between mb-1">
-              <span class="font-semibold text-rose-100">Preview Runtime Errors</span>
-              <button id="clearPreviewErrorsBtn" type="button" class="text-[10px] px-2 py-0.5 rounded bg-rose-900/70 hover:bg-rose-800 text-rose-100">Clear</button>
-            </div>
-            <div id="previewConsoleList" class="space-y-1"></div>
-          </div>
+    <!-- PANEL 5: VFS FOLDER EXPLORER -->
+    <section class="studio-panel" id="screen-files" data-screen="files" hidden>
+      <div class="panel-header">
+        <div>
+          <h1>VFS Folder Explorer</h1>
+          <p class="panel-desc">Folder-per-project structure keeping each script/fragment together with its <code>.notes.json</code>.</p>
+        </div>
+        <div class="panel-actions">
+          <input type="search" id="vfsSearchInput" class="text-input" placeholder="Search path..." />
+          <button type="button" class="btn btn-secondary" id="downloadFullZipBtn">⬇ Download Full Folder ZIP</button>
         </div>
       </div>
+
+      <div class="card">
+        <div class="card-header-row">
+          <h2>Project Files</h2>
+          <span class="pill" id="vfsFileCountBadge">0 files</span>
+        </div>
+        <div class="vfs-file-list" id="vfsFileList"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-row">
+          <h2 id="vfsPreviewTitle">Select a file to inspect</h2>
+          <span class="pill" id="vfsPreviewSize">0 B</span>
+        </div>
+        <pre class="code-viewer" id="vfsFileViewer">// Select a file from the list above</pre>
+      </div>
+    </section>
+
+    <!-- PANEL 6: AI TEAM & MODEL ROUTER -->
+    <section class="studio-panel" id="screen-team" data-screen="team" hidden>
+      <div class="panel-header">
+        <div>
+          <h1>AI Team &amp; Model Router</h1>
+          <p class="panel-desc">All AIs collaborate in parallel on the same active micro-project with a Single-Writer Lock. Includes fixed multi-model discovery.</p>
+        </div>
+        <div class="panel-actions">
+          <button type="button" class="btn btn-primary" id="discoverModelsBtn">🔍 Discover Available Models</button>
+          <button type="button" class="btn btn-secondary" id="benchmarkModelsBtn">⚡ Benchmark Latency</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-row">
+          <h2>Parallel Micro-Project Team Roles</h2>
+          <span class="pill" id="singleWriterLockBadge">Single-Writer Lock: Free</span>
+        </div>
+        <div class="team-roles-grid" id="teamRolesGrid"></div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-row">
+          <h2>Discovered Gemini Models &amp; Routing Tiers</h2>
+          <span class="pill" id="discoveredModelsCount">0 models</span>
+        </div>
+        <div class="models-list" id="discoveredModelsList"></div>
+      </div>
+    </section>
+
+    <!-- PANEL 7: 3-FILE + PWA COMPILER -->
+    <section class="studio-panel" id="screen-compiler" data-screen="compiler" hidden>
+      <div class="panel-header">
+        <div>
+          <h1>Deterministic 3-File + PWA Compiler</h1>
+          <p class="panel-desc">Assembles all modular HTML, CSS, and JS fragments into <code>index.html</code>, <code>style.css</code>, <code>script.js</code>, plus <code>manifest.json</code> and <code>sw.js</code>.</p>
+        </div>
+        <div class="panel-actions">
+          <button type="button" class="btn btn-primary" id="runCompilerBtn">⚙ Compile 3-File + PWA</button>
+          <button type="button" class="btn btn-secondary" id="downloadCompiledZipBtn">⬇ Download 3-File + PWA ZIP</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-header-row">
+          <h2>Compilation Report &amp; Topological Order</h2>
+          <span class="pill" id="compilerStatusBadge">Not Compiled</span>
+        </div>
+        <pre class="code-viewer" id="compilerReportViewer">Click "Compile 3-File + PWA" to deterministically assemble your modular project.</pre>
+      </div>
+    </section>
+
+    <!-- PANEL 8: LIVE PREVIEW -->
+    <section class="studio-panel" id="screen-preview" data-screen="preview" hidden>
+      <div class="panel-header">
+        <div>
+          <h1>Live App Preview</h1>
+          <p class="panel-desc">Renders your deterministically compiled <code>index.html</code> + <code>style.css</code> + <code>script.js</code> in an isolated iframe.</p>
+        </div>
+        <div class="panel-actions">
+          <button type="button" class="btn btn-primary" id="refreshPreviewBtn">🔄 Compile &amp; Refresh Preview</button>
+        </div>
+      </div>
+      <div class="card preview-card">
+        <iframe id="livePreviewFrame" class="preview-iframe" sandbox="allow-scripts allow-forms allow-modals" title="Compiled App Preview"></iframe>
+      </div>
+    </section>
+
+    <!-- PANEL 9: SETTINGS, TOKENS, PWA & SELF-UPDATER -->
+    <section class="studio-panel" id="screen-settings" data-screen="settings" hidden>
+      <div class="panel-header">
+        <div>
+          <h1>Tokens, Keys, PWA &amp; Self-Updater</h1>
+          <p class="panel-desc">Configure API keys, editable TPM governor (default 100,000), persistent lockscreen/notifications, and self-updater.</p>
+        </div>
+      </div>
+
+      <div class="card">
+        <h2>Gemini API Keys &amp; Editable TPM Governor</h2>
+        <div class="form-field">
+          <label for="apiKeysTextarea">Gemini API Keys (one per line for automatic rotation &amp; 429 cooldowns)</label>
+          <textarea id="apiKeysTextarea" rows="3" placeholder="AIza..."></textarea>
+        </div>
+        <div class="form-grid">
+          <div class="form-field">
+            <label for="tpmLimitInput">Input Tokens Per Minute (TPM) Limit</label>
+            <input type="number" id="tpmLimitInput" min="10000" max="2000000" step="5000" value="100000" />
+          </div>
+          <div class="form-field">
+            <label for="splitComplexityThresholdInput">Dynamic Sub-Split Complexity Threshold</label>
+            <input type="number" id="splitComplexityThresholdInput" min="2" max="20" value="6" />
           </div>
         </div>
-      </aside>
-
-      <!-- Screen: Projects Hub -->
-      <section id="v9ProjectsScreen" data-v9-screen="projects" class="v9-screen-full hidden flex-col min-h-0 absolute inset-0 bg-[#0b101b] z-20">
-        <div class="shrink-0 px-3 sm:px-5 py-3 border-b border-slate-800/70 bg-[#0d131f]/80">
-          <div class="flex items-center justify-between gap-3 flex-wrap">
-            <div class="min-w-0">
-              <h2 class="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
-                <i data-lucide="folder-kanban" class="w-4 h-4 text-indigo-300"></i> Projects Hub
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-emerald-500/10 text-emerald-300 border border-emerald-500/25">IndexedDB library</span>
-              </h2>
-              <p class="text-[11px] text-slate-400">Every project keeps its own notes ledger, dynamic pipeline state, Token Dynamics stats and version history.</p>
-            </div>
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <div class="relative">
-                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
-                <input id="v9ProjectSearch" type="search" placeholder="Search projects &amp; tags..." class="w-44 sm:w-56 bg-[#090d14] border border-slate-700 focus:border-indigo-500 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 outline-none transition" />
-              </div>
-              <button type="button" id="v9ImportMenuBtn" class="px-2.5 py-1.5 rounded-lg bg-sky-600/15 hover:bg-sky-600/30 border border-sky-500/35 text-[11px] font-medium text-sky-200 transition" title="Import files, a whole folder, or a ZIP archive as a new project">
-                <i data-lucide="upload" class="w-3.5 h-3.5 inline-block"></i> Import
-              </button>
-              <button type="button" id="v9DiskLinkBtn" class="px-2.5 py-1.5 rounded-lg bg-amber-600/15 hover:bg-amber-600/30 border border-amber-500/35 text-[11px] font-medium text-amber-200 transition" title="Link a device folder for automatic project saving">
-                <i data-lucide="hard-drive" class="w-3.5 h-3.5 inline-block"></i> <span class="hidden sm:inline">Device Folder</span>
-              </button>
-              <button type="button" id="v9NewProjectBtn" class="px-2.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-[11px] font-semibold transition shadow-sm shadow-indigo-600/25">
-                <i data-lucide="plus" class="w-3.5 h-3.5 inline-block"></i> New Project
-              </button>
-            </div>
-          </div>
-          <div id="v9ImportMenu" class="hidden mt-2 rounded-xl border border-sky-500/35 bg-[#0a1220] p-2 flex items-center gap-2 flex-wrap text-[11px]"></div>
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" id="saveSettingsBtn">💾 Save Keys &amp; Governor Settings</button>
+          <span class="pill" id="tpmUsageMeter">TPM Used: 0 / 100,000</span>
         </div>
-        <div class="shrink-0 px-3 sm:px-5 py-1.5 border-b border-slate-800/60 bg-[#0a0e18] flex items-center justify-between gap-2 text-[11px]">
-          <span class="text-slate-400 min-w-0 truncate">Active: <span id="v9ActiveProjectName" class="text-slate-200 font-semibold">—</span> <span id="v9ActiveProjectMeta" class="text-slate-500 font-mono-code"></span></span>
-          <span id="v9ProjectCountBadge" class="font-mono-code text-[10px] text-slate-500 shrink-0">0 projects</span>
+      </div>
+
+      <div class="card">
+        <h2>Persistent Execution, Lockscreen &amp; Notifications</h2>
+        <p class="muted-text">Grants Notification permission, Wake Lock, silent audio loop, and MediaSession lockscreen progress controls.</p>
+        <div class="action-row">
+          <button type="button" class="btn btn-primary" id="grantPwaPermsBtn">🔔 Request Permissions &amp; Activate Keep-Alive</button>
+          <button type="button" class="btn btn-secondary" id="testNotificationBtn">📣 Test Lockscreen &amp; Notification</button>
+          <span class="pill" id="pwaStatusBadge">Keep-Alive: Standby</span>
         </div>
-        <div id="v9ProjectGrid" class="flex-1 overflow-y-auto p-3 sm:p-5 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 content-start"></div>
-        <input id="v9ImportFilesInput" type="file" accept=".html,.htm,.css,.js,.mjs,.jsx,.json,.svg,.png,.jpg,.jpeg,.webp,.gif,.woff2,.woff,.ttf,.txt,.md,.webmanifest" multiple class="hidden" />
-        <input id="v9ImportFolderInput" type="file" webkitdirectory directory multiple class="hidden" />
-        <input id="v9ImportZipInput" type="file" accept=".zip,application/zip" class="hidden" />
-      </section>
+      </div>
 
-      <!-- Screen: Diagnostics & Polish -->
-
-      <!-- AI Team & Benchmark Screen -->
-      <section id="v9TeamScreen" data-v9-screen="team" class="v9-screen-full hidden flex-col min-h-0 absolute inset-0 bg-[#0b101b] z-20 overflow-y-auto">
-        <div class="max-w-6xl w-full mx-auto p-4 sm:p-6 space-y-5">
-          <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-800/80 pb-4">
-            <div>
-              <h2 class="text-lg font-bold text-white flex items-center gap-2">
-                <i data-lucide="cpu" class="w-5 h-5 text-indigo-400"></i>
-                AI Team &amp; Live Per-Key Gemini Benchmark
-              </h2>
-              <p class="text-xs text-slate-400 mt-0.5">Probes every API key &times; Gemini model, assigns 1–10 skill tags, and enforces the Strict Single-Writer Code Editor Law.</p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2">
-              <button type="button" id="v9BenchQuickBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-indigo-600 hover:bg-indigo-500 text-white transition">Quick Benchmark</button>
-              <button type="button" id="v9BenchDeepBtn" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-cyan-600/25 hover:bg-cyan-600/40 border border-cyan-500/45 text-cyan-200 transition">Deep Stress Benchmark</button>
-              <button type="button" id="v9BenchCancelBtn" class="hidden px-3 py-1.5 rounded-lg text-xs font-semibold bg-rose-600/25 hover:bg-rose-600/40 border border-rose-500/45 text-rose-200 transition">Cancel</button>
-              <button type="button" id="v9BenchExportBtn" class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition">Export JSON</button>
-              <label class="px-2.5 py-1.5 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 transition cursor-pointer">
-                Import JSON
-                <input type="file" id="v9BenchImportInput" accept=".json,application/json" class="hidden" />
-              </label>
-            </div>
-          </div>
-
-          <div id="v9BenchStaleBanner" class="hidden rounded-xl border border-amber-500/40 bg-amber-950/25 p-3 flex items-center justify-between gap-3">
-            <div class="text-xs text-amber-200">
-              <strong>30-Day Re-Benchmark Reminder:</strong> Your saved benchmark profile is over 30 days old. Run a Quick Benchmark to refresh model quotas &amp; ceilings.
-            </div>
-            <div class="flex items-center gap-2 shrink-0">
-              <button type="button" id="v9BenchStaleRunBtn" class="px-2.5 py-1 rounded text-[11px] font-semibold bg-amber-500 text-slate-950">Run Now</button>
-              <button type="button" id="v9BenchStaleDismissBtn" class="px-2 py-1 rounded text-[11px] text-amber-300 hover:text-white">Dismiss</button>
-            </div>
-          </div>
-
-          <!-- Team Coordinator Roles -->
-          <div class="ai-team-card p-4 space-y-3">
-            <div class="flex items-center justify-between gap-2 flex-wrap">
-              <h3 class="text-xs font-bold uppercase tracking-wider text-indigo-300">Active AI Team Assignments (Strict Single-Writer Law)</h3>
-              <div class="flex items-center gap-2">
-                <input id="v9CustomModelInput" type="text" placeholder="Add custom model ID (e.g. gemini-2.5-pro)" class="px-2.5 py-1 rounded-lg bg-slate-950 border border-slate-700 text-xs text-slate-200 w-56" />
-                <button type="button" id="v9AddCustomModelBtn" class="px-2.5 py-1 rounded-lg text-xs font-semibold bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200">Add Model</button>
-              </div>
-            </div>
-            <div id="v9TeamRolesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5 text-xs"></div>
-          </div>
-
-          <!-- Live Benchmark Log -->
-          <div id="v9BenchProgressWrap" class="hidden ai-team-card p-3.5 space-y-2">
-            <div class="flex items-center justify-between text-xs text-cyan-200">
-              <span id="v9BenchProgressLabel">Running benchmark...</span>
-              <span id="v9BenchProgressPct" class="font-mono-code">0%</span>
-            </div>
-            <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
-              <div id="v9BenchProgressBar" class="h-full bg-gradient-to-r from-indigo-500 to-cyan-400 transition-all" style="width:0%"></div>
-            </div>
-            <pre id="v9BenchLog" class="text-[10px] font-mono-code text-slate-400 max-h-32 overflow-y-auto whitespace-pre-wrap"></pre>
-          </div>
-
-          <!-- Benchmarked Model Roster -->
-          <div class="space-y-2">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Benchmarked Models &amp; Skill Ratings (1–10)</h3>
-            <div id="v9BenchModelsList" class="grid grid-cols-1 md:grid-cols-2 gap-3"></div>
-          </div>
-
-          <!-- Per-Key Model Matrix -->
-          <div class="ai-team-card p-4 space-y-2 overflow-x-auto">
-            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-400">Per-Key &times; Model Readiness Matrix</h3>
-            <div id="v9BenchMatrixWrap" class="text-xs text-slate-300"></div>
-          </div>
+      <div class="card">
+        <h2>Self-Updater &amp; Diagnostics</h2>
+        <div class="action-row">
+          <button type="button" class="btn btn-secondary" id="selfUpdateCheckBtn">🔄 Check &amp; Apply Update</button>
+          <button type="button" class="btn btn-secondary" id="runDiagnosticsBtn">🩺 Run Integrity Check</button>
         </div>
-      </section>
+        <pre class="code-viewer" id="diagnosticsOutput">Diagnostics idle.</pre>
+      </div>
+    </section>
 
-      <section id="v9DiagnosticsScreen" data-v9-screen="diagnostics" class="v9-screen-full hidden flex-col min-h-0 absolute inset-0 bg-[#0b101b] z-20 overflow-y-auto">
-        <div class="shrink-0 px-3 sm:px-5 py-3 border-b border-slate-800/70 bg-[#0d131f]/80 sticky top-0 z-10">
-          <h2 class="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
-            <i data-lucide="stethoscope" class="w-4 h-4 text-rose-300"></i> Diagnostics &amp; Polish
-          </h2>
-          <p class="text-[11px] text-slate-400">Update, heal, verify and compare your project — every tool creates a new version tab, never destroying your work.</p>
-        </div>
-        <div class="p-3 sm:p-5 space-y-4 max-w-6xl w-full mx-auto">
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <button type="button" id="v9ToolUpdateBtn" class="v9-tool-card group">
-              <span class="v9-action-icon bg-violet-600/20 border-violet-500/40 text-violet-300"><i data-lucide="rocket" class="w-4 h-4"></i></span>
-              <span class="min-w-0 flex-1">
-                <span class="block text-xs font-semibold text-slate-100">Update Studio</span>
-                <span class="block text-[11px] text-slate-400 leading-snug">Research questions &amp; AI ideas, then a 50-step (or v9 dynamic) update run into a NEW version tab.</span>
-              </span>
-              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-600 group-hover:text-violet-300 transition shrink-0"></i>
-            </button>
-            <button type="button" id="v9ToolBugBtn" class="v9-tool-card group">
-              <span class="v9-action-icon bg-rose-600/20 border-rose-500/40 text-rose-300"><i data-lucide="bug" class="w-4 h-4"></i></span>
-              <span class="min-w-0 flex-1">
-                <span class="block text-xs font-semibold text-slate-100">Bug Doctor</span>
-                <span class="block text-[11px] text-slate-400 leading-snug">Real static bug-finding across HTML / CSS / JS (+ v9 multi-file link integrity), then AI repair into a new version.</span>
-              </span>
-              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-600 group-hover:text-rose-300 transition shrink-0"></i>
-            </button>
-            <button type="button" id="v9ToolPolishBtn" class="v9-tool-card group">
-              <span class="v9-action-icon bg-emerald-600/20 border-emerald-500/40 text-emerald-300"><i data-lucide="sparkles" class="w-4 h-4"></i></span>
-              <span class="min-w-0 flex-1">
-                <span class="block text-xs font-semibold text-slate-100">Design Polish</span>
-                <span class="block text-[11px] text-slate-400 leading-snug">10-step graphic design refinement pass — detail, not redesign — into a new version.</span>
-              </span>
-              <i data-lucide="arrow-up-right" class="w-3.5 h-3.5 text-slate-600 group-hover:text-emerald-300 transition shrink-0"></i>
-            </button>
-          </div>
-
-          <!-- Link Integrity -->
-          <div class="rounded-xl border border-slate-800 bg-[#0d131f]/70 overflow-hidden">
-            <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-slate-800/80">
-              <div class="min-w-0">
-                <h3 class="text-xs font-semibold text-slate-100 flex items-center gap-1.5"><i data-lucide="link-2" class="w-3.5 h-3.5 text-cyan-300"></i> Link Integrity Checker</h3>
-                <p class="text-[11px] text-slate-400">Verifies every &lt;link&gt;, &lt;script&gt;, fetch() and asset path in the active version resolves to a real VFS file.</p>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span id="v9IntegrityBadge" class="px-2 py-0.5 rounded font-mono-code text-[10px] bg-slate-900 border border-slate-700 text-slate-400">not run</span>
-                <button type="button" id="v9RunIntegrityBtn" class="px-2.5 py-1 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/35 border border-cyan-500/40 text-cyan-200 text-[11px] font-semibold transition">Run Check</button>
-              </div>
-            </div>
-            <div id="v9IntegrityReport" class="p-3 space-y-1.5 text-[11px] max-h-64 overflow-y-auto"></div>
-          </div>
-
-          <!-- Zero-Loss Review -->
-          <div class="rounded-xl border border-emerald-500/25 bg-emerald-950/10 overflow-hidden">
-            <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-emerald-500/15">
-              <div class="min-w-0">
-                <h3 class="text-xs font-semibold text-emerald-100 flex items-center gap-1.5"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-emerald-300"></i> Zero-Loss Upgrade Review</h3>
-                <p class="text-[11px] text-emerald-200/60">Confirms every v8.2.2 capability survived the v9.0 upgrade at full fidelity.</p>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <span id="v9ZeroLossBadge" class="px-2 py-0.5 rounded font-mono-code text-[10px] bg-slate-900 border border-slate-700 text-slate-400">idle</span>
-                <button type="button" id="v9ZeroLossBtn" class="px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-200 text-[11px] font-semibold transition">Verify Now</button>
-              </div>
-            </div>
-            <div id="v9ZeroLossReport" class="p-3 grid grid-cols-1 md:grid-cols-2 gap-1.5 text-[11px] max-h-72 overflow-y-auto"></div>
-          </div>
-
-          <!-- Version Compare -->
-          <div class="rounded-xl border border-slate-800 bg-[#0d131f]/70 overflow-hidden">
-            <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-slate-800/80 flex-wrap">
-              <div class="min-w-0">
-                <h3 class="text-xs font-semibold text-slate-100 flex items-center gap-1.5"><i data-lucide="git-compare" class="w-3.5 h-3.5 text-violet-300"></i> Version Comparison</h3>
-                <p class="text-[11px] text-slate-400">Compare any two saved versions — file trees, sizes, sources and step counts side by side.</p>
-              </div>
-              <div class="flex items-center gap-2 shrink-0">
-                <select id="v9CmpA" class="bg-[#090d14] border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200 outline-none focus:border-indigo-500"></select>
-                <span class="text-slate-500 text-[11px]">vs</span>
-                <select id="v9CmpB" class="bg-[#090d14] border border-slate-700 rounded-lg px-2 py-1 text-[11px] text-slate-200 outline-none focus:border-indigo-500"></select>
-              </div>
-            </div>
-            <div id="v9CmpTable" class="p-3 overflow-x-auto text-[11px]"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Screen: Token Dynamics & Keys -->
-      <section id="v9TokensScreen" data-v9-screen="tokens" class="v9-screen-full hidden flex-col min-h-0 absolute inset-0 bg-[#0b101b] z-20 overflow-y-auto">
-        <div class="shrink-0 px-3 sm:px-5 py-3 border-b border-slate-800/70 bg-[#0d131f]/80 sticky top-0 z-10 flex items-center justify-between gap-2 flex-wrap">
-          <div class="min-w-0">
-            <h2 class="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
-              <i data-lucide="gauge" class="w-4 h-4 text-amber-300"></i> Token Dynamics &amp; Keys
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/10 text-amber-300 border border-amber-500/25">adaptive learning</span>
-            </h2>
-            <p class="text-[11px] text-slate-400">Learns the exact token behaviour of each (model &times; project type &times; step category) from Step 1 of every run.</p>
-          </div>
-          <div class="flex items-center gap-1.5 shrink-0">
-            <button type="button" id="v9ExportTokenBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[11px] font-medium text-slate-200 transition">Export JSON</button>
-            <button type="button" id="v9ImportTokenBtn" class="px-2.5 py-1.5 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-[11px] font-medium text-slate-200 transition">Import JSON</button>
-            <input id="v9ImportTokenFile" type="file" accept=".json,application/json" class="hidden" />
-          </div>
-        </div>
-        <div class="p-3 sm:p-5 space-y-4 max-w-6xl w-full mx-auto">
-          <!-- Budget modes -->
-          <div class="rounded-xl border border-slate-800 bg-[#0d131f]/70 p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="text-xs font-semibold text-slate-100 uppercase tracking-wider">Token Budget Mode</h3>
-              <span class="text-[10px] text-slate-500">steers output length vs thinking depth</span>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2" id="v9BudgetModes">
-              <button type="button" data-v9-budget="saver" class="v9-budget-card">
-                <span class="block text-xs font-semibold text-slate-100">Speed / Saver</span>
-                <span class="block text-[11px] text-slate-400 leading-snug">Tighter outputs, fewer tokens per step — best for quick builds &amp; low quotas.</span>
-              </button>
-              <button type="button" data-v9-budget="balanced" class="v9-budget-card">
-                <span class="block text-xs font-semibold text-slate-100">Balanced</span>
-                <span class="block text-[11px] text-slate-400 leading-snug">Full code detail on build steps, lean planning steps.</span>
-              </button>
-              <button type="button" data-v9-budget="maxdepth" class="v9-budget-card">
-                <span class="block text-xs font-semibold text-slate-100">Maximum Depth</span>
-                <span class="block text-[11px] text-slate-400 leading-snug">Highest output ceilings + deepest thinking budget for every step.</span>
-              </button>
-            </div>
-          </div>
-
-          <!-- Learned profiles -->
-          <div class="rounded-xl border border-slate-800 bg-[#0d131f]/70 overflow-hidden">
-            <div class="flex items-center justify-between gap-2 px-3.5 py-2.5 border-b border-slate-800/80">
-              <h3 class="text-xs font-semibold text-slate-100 uppercase tracking-wider">Learned Profiles <span class="text-slate-500 font-normal normal-case">(model &times; type &times; category)</span></h3>
-              <span id="v9TokenObsCount" class="font-mono-code text-[10px] text-slate-500">0 observations</span>
-            </div>
-            <div id="v9TokenTable" class="p-3 overflow-x-auto"></div>
-          </div>
-
-          <!-- v9 Settings -->
-          <div class="rounded-xl border border-indigo-500/25 bg-indigo-950/10 p-3.5 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="text-xs font-semibold text-indigo-100 uppercase tracking-wider">v9 Pipeline Settings</h3>
-              <button type="button" id="v9OpenFullSettingsBtn" class="px-2.5 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-[11px] font-medium text-slate-200 transition">Open Full Settings</button>
-            </div>
-            <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-[11px]">
-              <label class="rounded-lg bg-[#090d14] border border-slate-800 p-2.5 block">
-                <span class="block font-semibold text-slate-200 mb-1">Step Cap: <span id="v9StepCapValue" class="font-mono-code text-cyan-300">1000</span></span>
-                <input id="v9StepCapInput" type="range" min="50" max="1000" step="10" value="1000" class="w-full accent-indigo-500" />
-                <span class="block text-slate-500">Dynamic queue ceiling (minimum floor: 50). Larger projects auto-consolidate modules to fit.</span>
-              </label>
-              <div class="rounded-lg bg-[#090d14] border border-slate-800 p-2.5 space-y-2">
-                <span class="block font-semibold text-slate-200">Automation</span>
-                <label class="flex items-center justify-between gap-2 cursor-pointer">
-                  <span class="text-slate-400">Device folder auto-save (Chrome/Edge)</span>
-                  <input id="v9DiskAutoToggle" type="checkbox" class="accent-indigo-500 w-3.5 h-3.5" />
-                </label>
-                <label class="flex items-center justify-between gap-2 cursor-pointer">
-                  <span class="text-slate-400">ZIP fallback per new version (mobile)</span>
-                  <input id="v9ZipFallbackToggle" type="checkbox" class="accent-indigo-500 w-3.5 h-3.5" />
-                </label>
-                <label class="flex items-center justify-between gap-2 cursor-pointer">
-                  <span class="text-slate-400">Auto-switch to Preview when a run completes</span>
-                  <input id="v9AutoPreviewToggle" type="checkbox" class="accent-indigo-500 w-3.5 h-3.5" />
-                </label>
-              </div>
-            </div>
-          </div>
-
-          <!-- Key pool quick view -->
-          <div class="rounded-xl border border-slate-800 bg-[#0d131f]/70 p-3.5 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <h3 class="text-xs font-semibold text-slate-100 uppercase tracking-wider flex items-center gap-1.5"><i data-lucide="key-round" class="w-3.5 h-3.5 text-cyan-300"></i> API Key Pool &amp; TPM Governor</h3>
-              <button type="button" id="v9OpenKeysBtn" class="px-2.5 py-1 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/35 border border-cyan-500/40 text-cyan-200 text-[11px] font-semibold transition">Manage Keys</button>
-            </div>
-            <div id="v9KeysQuick" class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]"></div>
-          </div>
-        </div>
-      </section>
-
-      <!-- Screen: Notes Library (v9.1 — modular notes/*.json, selective context, audits, Global Bank) -->
-      <section id="v9NotesScreen" data-v9-screen="notes" class="v9-screen-full hidden flex-col min-h-0 absolute inset-0 bg-[#0b101b] z-20">
-        <div class="shrink-0 px-3 sm:px-5 py-3 border-b border-slate-800/70 bg-[#0d131f]/80">
-          <div class="flex items-center justify-between gap-3 flex-wrap">
-            <div class="min-w-0">
-              <h2 class="text-sm sm:text-base font-bold text-slate-100 flex items-center gap-2">
-                <i data-lucide="notebook-pen" class="w-4 h-4 text-cyan-300"></i> Notes Library
-                <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-cyan-500/10 text-cyan-300 border border-cyan-500/25">notes/*.json · schema 1.0</span>
-              </h2>
-              <p class="text-[11px] text-slate-400">Modular topic notes with hybrid deterministic + AI selective context pulling — nothing is force-included, audits verify every implementedIn citation against the code, and the Global Bank reuses patterns across projects.</p>
-            </div>
-            <div class="flex items-center gap-1.5 flex-wrap">
-              <div class="relative">
-                <i data-lucide="search" class="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
-                <input id="v9NotesSearch" type="search" placeholder="Search titles, tags, facts, tasks..." class="w-44 sm:w-56 bg-[#090d14] border border-slate-700 focus:border-indigo-500 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 outline-none transition" />
-              </div>
-              <select id="v9NotesPrioFilter" class="bg-[#090d14] border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-200 outline-none focus:border-indigo-500" title="Filter by priority">
-                <option value="all">Priority: all</option>
-                <option value="high">high</option>
-                <option value="medium">medium</option>
-                <option value="low">low</option>
-                <option value="completed">completed</option>
-              </select>
-              <select id="v9NotesDomainFilter" class="bg-[#090d14] border border-slate-700 rounded-lg px-2 py-1.5 text-[11px] text-slate-200 outline-none focus:border-indigo-500" title="Filter by domain">
-                <option value="all">Domain: all</option>
-                <option value="architecture">architecture</option>
-                <option value="ui-visual">ui-visual</option>
-                <option value="state-data">state-data</option>
-                <option value="module-spec">module-spec</option>
-                <option value="bug-audit">bug-audit</option>
-                <option value="constraints">constraints</option>
-              </select>
-              <input id="v9NotesTagFilter" type="text" placeholder="#tag" class="w-20 bg-[#090d14] border border-slate-700 focus:border-indigo-500 rounded-lg px-2 py-1.5 text-[11px] text-slate-200 placeholder-slate-500 outline-none transition" title="Filter by tag (substring match)" />
-              <div class="flex items-center gap-1 bg-slate-900/70 border border-slate-800 rounded-lg p-0.5">
-                <button type="button" id="v9NotesViewHuman" class="px-2.5 py-1 rounded-lg text-[11px] font-medium bg-cyan-600/20 text-cyan-200 border border-cyan-500/40 transition" title="Human-readable cards grid">Human</button>
-                <button type="button" id="v9NotesViewRaw" class="px-2.5 py-1 rounded-lg text-[11px] font-medium text-slate-400 hover:text-slate-200 border border-transparent transition" title="Raw notes/*.json library export">Raw JSON</button>
-              </div>
-              <button type="button" id="v9NotesBankBtn" class="px-2.5 py-1.5 rounded-lg bg-amber-600/15 hover:bg-amber-600/30 border border-amber-500/35 text-[11px] font-medium text-amber-200 transition" title="Global Reusable Notes Bank — save reusable pattern notes and pull them into any project">
-                <i data-lucide="banknote" class="w-3.5 h-3.5 inline-block"></i> <span class="hidden sm:inline">Global Bank</span>
-              </button>
-              <button type="button" id="v9NotesExportBtn" class="px-2.5 py-1.5 rounded-lg bg-sky-600/15 hover:bg-sky-600/30 border border-sky-500/35 text-[11px] font-medium text-sky-200 transition" title="Export the whole Notes Library as one JSON file">
-                <i data-lucide="save" class="w-3.5 h-3.5 inline-block"></i> <span class="hidden sm:inline">Export</span>
-              </button>
-              <button type="button" id="v9NotesImportBtn" class="px-2.5 py-1.5 rounded-lg bg-sky-600/15 hover:bg-sky-600/30 border border-sky-500/35 text-[11px] font-medium text-sky-200 transition" title="Import a Notes Library JSON export (merge into this project)">
-                <i data-lucide="upload" class="w-3.5 h-3.5 inline-block"></i> <span class="hidden sm:inline">Import</span>
-              </button>
-            </div>
-          </div>
-        </div>
-        <div id="v9NotesMeta" class="shrink-0 px-3 sm:px-5 py-1.5 border-b border-slate-800/60 bg-[#0a0e18] flex items-center justify-between gap-2 text-[11px] text-slate-400"></div>
-        <div class="shrink-0 px-3 sm:px-5 py-2 border-b border-slate-800/60 bg-[#0d131f]/60">
-          <div class="max-w-4xl mx-auto flex items-center gap-2">
-            <div class="relative flex-1 min-w-0">
-              <i data-lucide="message-square-quote" class="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2"></i>
-              <input id="v9NotesQueryInput" type="text" placeholder="Query notes / request a change — e.g. &quot;Make sure keyboard shortcuts don't fire while typing in search&quot; or &quot;Check if export handles empty lists&quot;" class="w-full bg-[#090d14] border border-slate-700 focus:border-cyan-500 rounded-lg pl-8 pr-3 py-1.5 text-xs text-slate-200 placeholder-slate-500 outline-none transition" />
-            </div>
-            <button type="button" id="v9NotesQueryBtn" class="shrink-0 px-3 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-semibold transition shadow-sm">
-              <i data-lucide="send" class="w-3.5 h-3.5 inline-block"></i> <span class="hidden sm:inline">Inject into Pipeline</span>
-            </button>
-          </div>
-          <p class="text-[10px] text-slate-500 mt-1 max-w-4xl mx-auto leading-snug">Natural language only — you never tick tasks or pin priorities by hand. The system analyzes your query against notes/index.json, creates/updates the matching note task, and dynamically inserts a targeted step at the optimal position of the pipeline queue.</p>
-        </div>
-        <div id="v9NotesBankDrawer" class="hidden shrink-0 border-b border-cyan-500/25 bg-[#0a1220]/95"></div>
-        <div class="flex-1 min-h-0 overflow-y-auto p-3 sm:p-5">
-          <div class="max-w-6xl mx-auto">
-            <div id="v9NotesGrid" class="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-3 content-start"></div>
-            <pre id="v9NotesRaw" class="hidden rounded-xl border border-slate-800 bg-[#070a10] p-3 text-[11px] font-mono-code text-slate-300 whitespace-pre-wrap overflow-y-auto"></pre>
-          </div>
-        </div>
-        <input id="v9NotesImportFile" type="file" accept=".json,application/json" class="hidden" />
-      </section>
-
-    </div>
   </main>
 
-  <!-- v8 Mobile Bottom Nav (compat node — superseded by the Navigation Hub) -->
-    <nav id="mobileBottomNav" class="lg:hidden shrink-0 border-t border-slate-800/90 bg-[#0d131f]/95 backdrop-blur safe-bottom-pad">
-    <div class="grid grid-cols-4 h-12">
-      <button type="button" data-mobile-view="build" class="mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-indigo-300">
-        <i data-lucide="list-checks" class="w-4 h-4"></i>
-        <span>Build</span>
-      </button>
-      <button type="button" data-mobile-view="notes" class="mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-slate-400">
-        <i data-lucide="file-text" class="w-4 h-4"></i>
-        <span>Notes</span>
-      </button>
-      <button type="button" data-mobile-view="code" class="mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-slate-400">
-        <i data-lucide="code-2" class="w-4 h-4"></i>
-        <span>Code</span>
-      </button>
-      <button type="button" data-mobile-view="preview" class="mob-nav-btn flex flex-col items-center justify-center gap-0.5 text-[11px] font-medium text-slate-400">
-        <i data-lucide="monitor-play" class="w-4 h-4"></i>
-        <span>Preview</span>
-      </button>
-    </div>
-  </nav>
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
 
-  <!-- v9 Mobile Navigation Hub (full-screen) -->
-  <div id="v9NavHub" class="hidden fixed inset-0 z-[65] bg-[#070a10]/98 backdrop-blur-sm flex-col" role="dialog" aria-modal="true" aria-label="Navigation Hub">
-    <div class="shrink-0 safe-top-pad px-4 py-3 border-b border-slate-800 flex items-center justify-between gap-2">
-      <div class="flex items-center gap-2.5 min-w-0">
-        <div class="w-8 h-8 rounded-xl bg-gradient-to-br from-indigo-500 via-cyan-500 to-emerald-500 flex items-center justify-center shrink-0">
-          <i data-lucide="boxes" class="w-4 h-4 text-white"></i>
-        </div>
-        <div class="min-w-0">
-          <div class="text-sm font-bold text-slate-100 leading-tight">A.I Dev Studio <span class="text-violet-300 font-mono-code text-[10px]">v9</span></div>
-          <div class="text-[11px] text-slate-400 truncate" id="v9HubProjectName">Active project: —</div>
-        </div>
-      </div>
-      <button type="button" id="v9HubCloseBtn" class="p-2 rounded-lg bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 transition" aria-label="Close navigation">
-        <i data-lucide="x" class="w-4 h-4"></i>
-      </button>
-    </div>
-    <div class="flex-1 overflow-y-auto p-4 space-y-2.5" id="v9HubCards"></div>
-    <div class="shrink-0 safe-bottom-pad px-4 py-3 border-t border-slate-800 grid grid-cols-3 gap-2">
-      <button type="button" id="v9HubKeysBtn" class="px-3 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition flex flex-col items-center gap-1">
-        <i data-lucide="key-round" class="w-4 h-4 text-cyan-300"></i> Keys
-      </button>
-      <button type="button" id="v9HubSettingsBtn" class="px-3 py-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold transition flex flex-col items-center gap-1">
-        <i data-lucide="sliders-horizontal" class="w-4 h-4 text-slate-300"></i> Settings
-      </button>
-      <button type="button" id="v9HubInstallBtn" class="px-3 py-2.5 rounded-xl bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-200 text-xs font-semibold transition flex flex-col items-center gap-1">
-        <i data-lucide="download-cloud" class="w-4 h-4"></i> Install
-      </button>
-    </div>
-  </div>
-
-  <!-- ======================= v8 MODALS (preserved verbatim) ======================= -->
-
-    <div id="promptGuiderModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4" role="dialog" aria-modal="true" aria-label="Prompt Guider">
-    <div class="w-full max-w-6xl rounded-2xl bg-[#0e1523] border border-indigo-500/35 shadow-2xl overflow-hidden flex flex-col max-h-[94dvh]">
-      <!-- Guider Header -->
-      <div class="flex items-center justify-between gap-3 px-4 sm:px-6 py-2.5 border-b border-slate-800 bg-[#0b101b] shrink-0">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-xl bg-indigo-600/25 border border-indigo-400/40 flex items-center justify-center shrink-0">
-            <i data-lucide="paperclip" class="w-4 h-4 text-indigo-300"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="text-sm sm:text-base font-semibold text-slate-100">Prompt Guider</h3>
-              <span id="guiderStepCounterBadge" class="px-2 py-0.5 rounded-full text-[10px] font-mono-code font-semibold bg-indigo-500/20 text-indigo-200 border border-indigo-500/40">Step 1</span>
-              <span id="guiderModeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-cyan-500/15 text-cyan-200 border border-cyan-500/35 uppercase">WEB APP</span>
-              <span id="guiderVisionCount" class="hidden sm:inline-flex items-center px-2 py-0.5 rounded-full text-[10px] font-mono-code bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">0 set</span>
-            </div>
-            <p class="text-[11px] text-slate-400 truncate">One easy question at a time — every pick adapts all 50 build steps.</p>
-          </div>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="guiderOpenFullMenuBtn" type="button" class="hidden sm:inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-[11px] font-medium transition">
-            <i data-lucide="sliders" class="w-3 h-3 text-cyan-300"></i>
-            <span>Full Menu</span>
-          </button>
-          <button id="closePromptGuiderBtn" type="button" class="text-slate-400 hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-800 transition" title="Close Prompt Guider">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- Slim Progress + Jump Segments -->
-      <div class="shrink-0 bg-[#0b101b] border-b border-slate-800/80 px-4 sm:px-6 py-2 space-y-1.5">
-        <div class="w-full h-1.5 bg-slate-900 rounded-full overflow-hidden">
-          <div id="guiderProgressBar" class="h-full w-0 bg-gradient-to-r from-indigo-500 via-cyan-400 to-emerald-400 transition-all duration-300"></div>
-        </div>
-        <div id="guiderStepPills" class="flex items-center gap-1 overflow-x-auto no-scrollbar"></div>
-      </div>
-
-      <!-- Guider Main Content -->
-      <div class="scroll-fade-bottom flex-1 min-h-0 overflow-y-auto p-4 sm:p-6">
-        <div class="grid grid-cols-1 lg:grid-cols-10 gap-5 items-start">
-          <!-- Main Question Stage -->
-          <div id="guiderStageWrap" class="lg:col-span-6 space-y-4">
-            <div class="space-y-1.5">
-              <div class="flex items-center justify-between gap-2">
-                <div id="guiderBranchBadge" class="hidden inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-200 border border-amber-500/35">
-                  <i data-lucide="git-branch" class="w-3 h-3"></i>
-                  <span id="guiderBranchBadgeText">Adaptive follow-up</span>
-                </div>
-                <button id="guiderWhyToggle" type="button" class="ml-auto shrink-0 inline-flex items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold text-indigo-300 hover:text-indigo-200 hover:bg-indigo-500/10 border border-indigo-500/25 transition">
-                  <i data-lucide="lightbulb" class="w-3.5 h-3.5"></i>
-                  <span>Why this matters</span>
-                </button>
-              </div>
-              <h2 id="guiderQuestionTitle" class="text-base sm:text-lg font-bold text-slate-100 leading-snug"></h2>
-              <p id="guiderQuestionSubtitle" class="text-xs text-slate-300 leading-relaxed"></p>
-            </div>
-
-            <!-- Collapsible Adaptive "Why This Matters" Box -->
-            <div id="guiderWhyBox" class="hidden rounded-xl border border-indigo-500/30 bg-indigo-950/20 p-3 flex items-start gap-2.5 text-xs submenu-reveal">
-              <i data-lucide="lightbulb" class="w-4 h-4 text-amber-300 shrink-0 mt-0.5"></i>
-              <p id="guiderWhyText" class="text-slate-300 leading-relaxed text-[11px] min-w-0"></p>
-            </div>
-
-            <!-- Options Grid / Interactive Controls -->
-            <div id="guiderOptionsArea" class="space-y-3"></div>
-
-            <!-- Inline Conditional Sub-Menu -->
-            <div id="guiderInlineSubMenu" class="hidden rounded-xl border border-cyan-500/35 bg-cyan-950/15 p-3.5 space-y-3 submenu-reveal"></div>
-          </div>
-
-          <!-- Right Sidebar (visual steps only: live specimen; final step: vision summary) -->
-          <aside id="guiderAside" class="lg:col-span-4 space-y-3.5">
-            <div id="guiderSpecimenWrap" class="hidden rounded-xl border border-slate-800 bg-[#090d14] p-3.5 space-y-2.5 lg:sticky lg:top-0">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-semibold text-slate-200 uppercase tracking-wider">Live Style Specimen</span>
-                <span class="text-[10px] font-mono-code text-cyan-300">Interactive</span>
-              </div>
-              <div id="guiderLiveSpecimen"></div>
-            </div>
-
-            <div id="guiderVisionWrap" class="hidden rounded-xl border border-slate-800 bg-[#090d14] p-3.5 space-y-2">
-              <div class="flex items-center justify-between gap-2">
-                <span class="text-[11px] font-semibold text-slate-200 uppercase tracking-wider">Your Vision So Far</span>
-                <span class="text-[10px] text-slate-500">Tap a row to jump back</span>
-              </div>
-              <div id="guiderVisionSummary" class="scroll-fade-bottom space-y-1.5 max-h-[46dvh] overflow-y-auto pr-1 text-[11px]"></div>
-            </div>
-          </aside>
-        </div>
-      </div>
-
-      <!-- Guider Footer Navigation -->
-      <div class="px-4 sm:px-6 py-3 bg-[#0b101b] border-t border-slate-800 flex items-center justify-between gap-2 shrink-0">
-        <button id="guiderBackBtn" type="button" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 disabled:opacity-40 disabled:cursor-not-allowed text-slate-200 text-xs font-medium transition">
-          <i data-lucide="arrow-left" class="w-3.5 h-3.5"></i>
-          <span>Back</span>
-        </button>
-
-        <div class="flex items-center gap-2">
-          <span class="hidden lg:inline text-[10px] text-slate-500">← / → keys work too</span>
-          <button id="guiderDraftPromptBtn" type="button" title="Generate or enrich your main prompt box using your choices" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-200 text-xs font-medium transition">
-            <i data-lucide="wand-2" class="w-3.5 h-3.5"></i>
-            <span>Weave Into Prompt</span>
-          </button>
-          <button id="guiderNextBtn" type="button" class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition shadow-sm shadow-indigo-600/25">
-            <span id="guiderNextBtnLabel">Next</span>
-            <i data-lucide="arrow-right" class="w-3.5 h-3.5"></i>
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-    <div id="blueprintModal" class="hidden fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4">
-    <div class="w-full max-w-5xl rounded-2xl bg-[#0e1523] border border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]">
-      <!-- Modal Header -->
-      <div class="flex items-center justify-between px-4 sm:px-6 py-3.5 border-b border-slate-800 bg-[#0b101b] shrink-0">
-        <div class="min-w-0">
-          <div class="flex items-center gap-2">
-            <h3 class="text-sm sm:text-base font-semibold text-slate-100">Pre-Prompt Studio Customizer</h3>
-            <span id="bpModalTypeBadge" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-indigo-500/20 text-indigo-200 border border-indigo-500/40 uppercase">WEB APP</span>
-          </div>
-          <p class="text-[11px] text-slate-400 truncate">Full control menu — choosing options here unlocks deeper sub-menus and syncs with the Prompt Guider.</p>
-        </div>
-        <div class="flex items-center gap-1.5 shrink-0">
-          <button id="switchFromMenuToGuiderBtn" type="button" class="hidden sm:inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-indigo-600/25 hover:bg-indigo-600/40 border border-indigo-400/45 text-indigo-100 text-[11px] font-medium transition">
-            <i data-lucide="paperclip" class="w-3 h-3 text-indigo-300"></i>
-            <span>Step-by-Step Guider</span>
-          </button>
-          <button id="closeBlueprintModalBtn" type="button" class="text-slate-400 hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-800 transition">
-            <i data-lucide="x" class="w-4 h-4"></i>
-          </button>
-        </div>
-      </div>
-
-      <!-- Modal Sub-Navigation Tabs -->
-      <div class="shrink-0 flex items-center justify-between gap-2 px-4 sm:px-6 py-2 border-b border-slate-800/80 bg-[#0d131f]" id="blueprintTabs">
-        <div class="flex flex-1 min-w-0 items-center gap-1.5 overflow-x-auto no-scrollbar">
-          <button type="button" data-bp-tab="essentials" class="bp-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-indigo-600/25 text-indigo-200 border border-indigo-500/40 transition shrink-0">
-            1. Goals, Mode &amp; Sub-Menus
-          </button>
-          <button type="button" data-bp-tab="visuals" class="bp-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200 transition shrink-0">
-            2. Look, Color &amp; Live Preview
-          </button>
-          <button type="button" data-bp-tab="htmlcss" class="bp-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200 transition shrink-0">
-            3. Browser Superpowers
-          </button>
-          <button type="button" data-bp-tab="jslibs" class="bp-tab-btn px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200 transition shrink-0">
-            4. Smart Engine &amp; Add-Ons
-          </button>
-          <button id="gameStudioTabBtn" type="button" data-bp-tab="gamestudio" class="bp-tab-btn hidden px-3 py-1.5 rounded-lg text-xs font-medium bg-slate-900 text-slate-400 border border-slate-800 hover:text-slate-200 transition shrink-0">
-            5. Game Studio
-          </button>
-        </div>
-        <button id="applyRecommendedPresetBtn" type="button" class="shrink-0 px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/35 border border-emerald-500/40 text-emerald-200 text-[11px] font-medium transition">
-          Reset to Mode Defaults
-        </button>
-      </div>
-
-      <!-- Modal Body -->
-      <div class="scroll-fade-bottom flex-1 overflow-y-auto p-4 sm:p-6 space-y-6 text-xs">
-
-        <!-- TAB 1: Goals, Experience & Conditional Sub-Menus -->
-        <div id="bpTab-essentials" class="bp-tab-panel space-y-5">
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div class="rounded-xl border border-slate-800 bg-[#090d14] p-3.5 space-y-3">
-              <div>
-                <label for="bpTargetPlatform" class="block font-semibold text-slate-200 mb-1">Where will people use this?</label>
-                <select id="bpTargetPlatform" class="w-full bg-[#0d131f] border border-slate-700 rounded-lg px-3 py-2 text-slate-200 outline-none focus:border-indigo-500">
-                  <option value="responsive-parity">Both Phone &amp; Computer (Adapts cleanly to any screen)</option>
-                  <option value="mobile-first-thumb">Phone First (Easy one-handed thumb controls at bottom)</option>
-                  <option value="desktop-pro">Computer Power Workspace (Side-by-side panels &amp; shortcuts)</option>
-                  <option value="fullscreen-arcade">Full-Screen Stage (Zero distractions, edge-to-edge)</option>
-                  <option value="tablet-split">Tablet Split View (Two panels side-by-side)</option>
-                  <option value="kiosk-display">Kiosk / Big Screen (Huge text &amp; giant touch targets)</option>
-                </select>
-              </div>
-              <div>
-                <label for="bpDataPersistence" class="block font-semibold text-slate-200 mb-1">How should user work &amp; progress be saved?</label>
-                <select id="bpDataPersistence" class="w-full bg-[#0d131f] border border-slate-700 rounded-lg px-3 py-2 text-slate-200 outline-none focus:border-indigo-500">
-                  <option value="localstorage-json">Auto-Save in Browser + Backup/Restore File (JSON)</option>
-                  <option value="indexeddb-heavy">Large Browser Database (IndexedDB) for big projects + Backup</option>
-                  <option value="localstorage-csv">Auto-Save in Browser + Spreadsheet (CSV) &amp; Copy Export</option>
-                  <option value="ephemeral">Fresh Start Every Visit (No saving, instant reset)</option>
-                </select>
-              </div>
-              <div>
-                <label for="bpComplexity" class="block font-semibold text-slate-200 mb-1">How deep &amp; feature-rich should it be?</label>
-                <select id="bpComplexity" class="w-full bg-[#0d131f] border border-slate-700 rounded-lg px-3 py-2 text-slate-200 outline-none focus:border-indigo-500">
-                  <option value="focused-minimal">Focused &amp; Simple (Do one thing effortlessly well)</option>
-                  <option value="balanced-complete">Balanced &amp; Complete (Polished everyday features)</option>
-                  <option value="powerhouse-deep">Deep Powerhouse (Rich controls, analytics, presets &amp; shortcuts)</option>
-                  <option value="modular-progressive">Simple Core + Power Drawer (Calm start, depth on demand)</option>
-                </select>
-              </div>
-            </div>
-
-            <div class="rounded-xl border border-slate-800 bg-[#090d14] p-3.5 space-y-3">
-              <div>
-                <label for="bpSensoryAudio" class="block font-semibold text-slate-200 mb-1">Sound &amp; Touch Feedback</label>
-                <select id="bpSensoryAudio" class="w-full bg-[#0d131f] border border-slate-700 rounded-lg px-3 py-2 text-slate-200 outline-none focus:border-indigo-500">
-                  <option value="web-audio-subtle">Gentle Clicks &amp; Chimes (Built-in sound with Mute button)</option>
-                  <option value="web-audio-arcade">Rich Arcade Sound Effects &amp; Synth (Built-in audio)</option>
-                  <option value="haptic-visual">Phone Vibration &amp; Visual Flash Only (Silent)</option>
-                  <option value="silent-clean">Completely Silent (Purely visual feedback)</option>
-                </select>
-              </div>
-              <div>
-                <label for="bpA11yMotion" class="block font-semibold text-slate-200 mb-1">Readability &amp; Animation Speed</label>
-                <select id="bpA11yMotion" class="w-full bg-[#0d131f] border border-slate-700 rounded-lg px-3 py-2 text-slate-200 outline-none focus:border-indigo-500">
-                  <option value="wcag-aa-fluid">Easy to Read + Smooth Animations (Respects reduce-motion)</option>
-                  <option value="wcag-aaa-high">Extra High Contrast + Screen-Reader Priority</option>
-                  <option value="high-refresh-120">Ultra-Smooth 120fps Motion (Great for games &amp; canvas)</option>
-                  <option value="battery-eco">Battery Saver (Crisp &amp; instant, minimal motion)</option>
-                </select>
-              </div>
-              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-                <div>
-                  <label for="bpNavStyle" class="block font-semibold text-slate-200 mb-1">How users move around</label>
-                  <select id="bpNavStyle" class="w-full bg-[#0d131f] border border-slate-700 rounded-lg px-2.5 py-2 text-slate-200 outline-none focus:border-indigo-500">
-                    <option value="single-screen">Single Screen (Everything visible)</option>
-                    <option value="tabbed-views">Clean Tabs / Views</option>
-                    <option value="guided-steps">Step-by-Step Flow</option>
-                    <option value="floating-dock">Floating Dock / Canvas HUD</option>
-                    <option value="sidebar-rail">Slim Side Rail (Icon rail)</option>
-                    <option value="hub-dashboard">Home Hub Dashboard (Central cards)</option>
-                  </select>
-                </div>
-                <div>
-                  <label for="bpStarterExp" class="block font-semibold text-slate-200 mb-1">First-5-Seconds Experience</label>
-                  <select id="bpStarterExp" class="w-full bg-[#0d131f] border border-slate-700 rounded-lg px-2.5 py-2 text-slate-200 outline-none focus:border-indigo-500">
-                    <option value="realistic-demo">Pre-filled Realistic Examples</option>
-                    <option value="quick-tour">Quick Interactive Hint Banner</option>
-                    <option value="template-picker">Starter Presets / Templates</option>
-                    <option value="clean-blank">Clean Blank Canvas</option>
-                    <option value="bring-your-own">Bring Your Own Data (Import first run)</option>
-                    <option value="playground-first">Mini Playground First (Try before setup)</option>
-                  </select>
-                </div>
-              </div>
-            </div>
-          </div>
-
-          <!-- Dynamic Mode-Specific Deep Dive Sub-Menu -->
-          <div id="bpModeDeepDiveSection" class="rounded-xl border border-cyan-500/35 bg-cyan-950/15 p-4 space-y-3 submenu-reveal"></div>
-
-          <!-- Conditional Sub-Menus (Audio Engine & Persistence Backup) -->
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-            <div id="bpAudioSubSection" class="hidden rounded-xl border border-fuchsia-500/35 bg-fuchsia-950/10 p-3.5 space-y-2.5 submenu-reveal"></div>
-            <div id="bpPersistenceSubSection" class="hidden rounded-xl border border-emerald-500/35 bg-emerald-950/10 p-3.5 space-y-2.5 submenu-reveal"></div>
-          </div>
-
-          <!-- Conditional GitHub Update Checker Sub-Menu (unlocked by the Update Checker option) -->
-          <div id="bpUpdateSubSection" class="hidden rounded-xl border border-cyan-500/35 bg-cyan-950/10 p-3.5 space-y-2.5 submenu-reveal"></div>
-
-          <!-- Dynamic Category-Specific Essentials -->
-          <div class="rounded-xl border border-indigo-500/30 bg-indigo-950/15 p-4 space-y-3">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <h4 id="dynamicEssentialsTitle" class="text-xs font-semibold text-indigo-200">Recommended Features for This Mode</h4>
-                <p id="dynamicEssentialsSubtitle" class="text-[11px] text-slate-400">Toggle the capabilities you want woven into the 50-step design.</p>
-              </div>
-              <span id="dynamicEssentialsBadge" class="px-2 py-0.5 rounded text-[10px] font-mono-code bg-indigo-500/20 text-indigo-200 border border-indigo-500/35">Active</span>
-            </div>
-            <div id="dynamicCategoryEssentials" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2"></div>
-          </div>
-
-          <!-- Plain-English Custom Guidance -->
-          <div class="grid grid-cols-1 md:grid-cols-3 gap-3">
-            <div>
-              <label for="bpTargetAudience" class="block font-semibold text-slate-200 mb-1">Who is this made for? (Optional)</label>
-              <input id="bpTargetAudience" type="text" placeholder="e.g., Busy parents, indie musicians, students, casual puzzle fans..." class="w-full bg-[#090d14] border border-slate-700 rounded-lg px-3 py-2 text-slate-200 placeholder-slate-500 outline-none focus:border-indigo-500" />
-            </div>
-            <div>
-              <label for="bpExtraConstraints" class="block font-semibold text-slate-200 mb-1">Must-Have Details (Optional)</label>
-              <input id="bpExtraConstraints" type="text" placeholder="e.g., Must work offline, print-friendly summary, keyboard shortcuts..." class="w-full bg-[#090d14] border border-slate-700 rounded-lg px-3 py-2 text-slate-200 placeholder-slate-500 outline-none focus:border-indigo-500" />
-            </div>
-            <div>
-              <label for="bpAntiGoals" class="block font-semibold text-slate-200 mb-1">Things to Avoid (Optional)</label>
-              <input id="bpAntiGoals" type="text" placeholder="e.g., No cluttered menus, no harsh neon, no tiny text..." class="w-full bg-[#090d14] border border-slate-700 rounded-lg px-3 py-2 text-slate-200 placeholder-slate-500 outline-none focus:border-indigo-500" />
-            </div>
-          </div>
-        </div>
-
-        <!-- TAB 2: Look, Color, Typography, Lighting & Live Interactive Specimen -->
-        <div id="bpTab-visuals" class="bp-tab-panel hidden space-y-6">
-          <!-- Live Interactive Visual Specimen -->
-          <div class="rounded-xl border border-indigo-500/30 bg-[#090d14] p-4 space-y-2.5">
-            <div class="flex items-center justify-between gap-2">
-              <div>
-                <h4 class="text-xs font-semibold text-indigo-200 uppercase tracking-wider">Live Visual Style Preview</h4>
-                <p class="text-[11px] text-slate-400">Updates in real time as you pick your Layout, Design Style, Colors, Fonts, Buttons &amp; Lighting below.</p>
-              </div>
-              <span class="px-2 py-0.5 rounded text-[10px] font-mono-code bg-cyan-500/15 text-cyan-300 border border-cyan-500/30">Interactive</span>
-            </div>
-            <div id="bpLiveVisualSpecimen"></div>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h4 class="text-xs font-semibold text-slate-100 uppercase tracking-wider">1. Screen Layout (How things are arranged)</h4>
-              <span class="text-[11px] text-slate-400">Pick 1 layout</span>
-            </div>
-            <div id="interfaceGallery" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h4 class="text-xs font-semibold text-slate-100 uppercase tracking-wider">2. Overall Look &amp; Feel (Visual personality)</h4>
-              <span class="text-[11px] text-slate-400">Pick 1 style</span>
-            </div>
-            <div id="designStyleGallery" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
-          </div>
-
-          <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
-            <div>
-              <div class="flex items-center justify-between mb-2">
-                <h4 class="text-xs font-semibold text-slate-100 uppercase tracking-wider">3. Color Palette &amp; Mood</h4>
-                <span class="text-[11px] text-slate-400">Pick 1 palette</span>
-              </div>
-              <div id="colorMoodGallery" class="grid grid-cols-2 sm:grid-cols-3 gap-2"></div>
-            </div>
-            <div>
-              <div class="flex items-center justify-between mb-2">
-                <h4 class="text-xs font-semibold text-slate-100 uppercase tracking-wider">4. Typography &amp; Text Voice</h4>
-                <span class="text-[11px] text-slate-400">Pick 1 font voice</span>
-              </div>
-              <div id="typographyStyleGallery" class="grid grid-cols-2 gap-2"></div>
-            </div>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h4 class="text-xs font-semibold text-slate-100 uppercase tracking-wider">5. Buttons, Cards &amp; Controls Style</h4>
-              <span class="text-[11px] text-slate-400">Pick 1 style</span>
-            </div>
-            <div id="elementStyleGallery" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <h4 class="text-xs font-semibold text-slate-100 uppercase tracking-wider">6. Lighting, Glow &amp; Depth</h4>
-              <span class="text-[11px] text-slate-400">Pick 1 lighting mood</span>
-            </div>
-            <div id="lightingStyleGallery" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <div>
-                <h4 class="text-xs font-semibold text-amber-200 uppercase tracking-wider">7. Light Sources &amp; Behaviour <span class="text-slate-500 font-normal normal-case">(where light comes from)</span></h4>
-                <p class="text-[11px] text-slate-400">One honest light source makes every shadow agree — that is what "designed" feels like. This is separate from element back-lighting.</p>
-              </div>
-              <span class="text-[11px] text-slate-400 shrink-0">Pick 1 light source</span>
-            </div>
-            <div id="lightBehaviourGallery" class="grid grid-cols-2 sm:grid-cols-3 gap-2.5"></div>
-            <div id="lightAdvancedSection" class="mt-3 rounded-xl border border-amber-500/25 bg-amber-950/10 p-3.5 space-y-2.5"></div>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <div>
-                <h4 class="text-xs font-semibold text-fuchsia-200 uppercase tracking-wider">8. Back-Lighting &amp; Element Glow <span class="text-slate-500 font-normal normal-case">(the light behind controls)</span></h4>
-                <p class="text-[11px] text-slate-400">Apple-style toggle halos and glowing buttons. Pick a design, then use the Back-Light Studio below to tune colours, intensity, physics and per-element treatment — with a live preview over real elements.</p>
-              </div>
-              <span class="text-[11px] text-slate-400 shrink-0">Pick 1 design</span>
-            </div>
-            <div id="backlightGallery" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
-            <div id="backlightStudioPanel" class="mt-3 rounded-xl border border-fuchsia-500/30 bg-fuchsia-950/10 p-3.5"></div>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <div>
-                <h4 class="text-xs font-semibold text-teal-200 uppercase tracking-wider">9. Surface Textures <span class="text-slate-500 font-normal normal-case">(what it's made of)</span></h4>
-                <p class="text-[11px] text-slate-400">Every swatch below is the real CSS recipe — completely unique feels, or Pure Plain for zero texture.</p>
-              </div>
-              <span class="text-[11px] text-slate-400 shrink-0">Pick 1 material</span>
-            </div>
-            <div id="textureGallery" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <div>
-                <h4 class="text-xs font-semibold text-violet-200 uppercase tracking-wider">10. Live Backgrounds <span class="text-slate-500 font-normal normal-case">(the moving world behind the app)</span></h4>
-                <p class="text-[11px] text-slate-400">Each card is a live animated preview — floating icons rising from the bottom, physics playgrounds, aurora ribbons, drifting starfields… or calm static.</p>
-              </div>
-              <span class="text-[11px] text-slate-400 shrink-0">Pick 1 motion layer</span>
-            </div>
-            <div id="liveBackgroundGallery" class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-2.5"></div>
-            <div id="liveBgSubSection" class="mt-3 rounded-xl border border-violet-500/30 bg-violet-950/10 p-3.5 space-y-2.5"></div>
-          </div>
-
-          <!-- Section 11: Fine Surface & Atmosphere Tuning -->
-          <div id="bpVisualFinishSection" class="rounded-xl border border-slate-800 bg-[#090d14] p-4 space-y-3"></div>
-        </div>
-
-        <!-- TAB 3: Browser Superpowers (Plain-Language HTML5 & CSS3) -->
-        <div id="bpTab-htmlcss" class="bp-tab-panel hidden space-y-5">
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <div>
-                <h4 class="text-xs font-semibold text-orange-200 uppercase tracking-wider">Built-in Browser Capabilities (HTML5)</h4>
-                <p class="text-[11px] text-slate-400">Plain-English features the browser gives us natively without extra bloat.</p>
-              </div>
-              <span id="html5SelectedCount" class="font-mono-code text-[11px] text-orange-300">0 selected</span>
-            </div>
-            <div id="html5OptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
-          </div>
-
-          <div class="pt-3 border-t border-slate-800">
-            <div class="flex items-center justify-between mb-2">
-              <div>
-                <h4 class="text-xs font-semibold text-sky-200 uppercase tracking-wider">Visual Polish &amp; Responsive Styling (CSS3)</h4>
-                <p class="text-[11px] text-slate-400">Modern styling rules that keep the app crisp, fast, and comfortable on every screen.</p>
-              </div>
-              <span id="css3SelectedCount" class="font-mono-code text-[11px] text-sky-300">0 selected</span>
-            </div>
-            <div id="css3OptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
-          </div>
-        </div>
-
-        <!-- TAB 4: Smart Engine & Add-Ons (Plain-Language JS & Conditional Library Sub-Menus) -->
-        <div id="bpTab-jslibs" class="bp-tab-panel hidden space-y-5">
-          <div>
-            <div class="flex items-center justify-between mb-2">
-              <div>
-                <h4 class="text-xs font-semibold text-amber-200 uppercase tracking-wider">How the App Thinks &amp; Responds (JavaScript Architecture)</h4>
-                <p class="text-[11px] text-slate-400">Under-the-hood engineering patterns explained in everyday language.</p>
-              </div>
-              <span id="jsArchSelectedCount" class="font-mono-code text-[11px] text-amber-300">0 selected</span>
-            </div>
-            <div id="jsArchOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
-          </div>
-
-          <div class="pt-3 border-t border-slate-800">
-            <div class="flex items-center justify-between mb-2">
-              <div>
-                <h4 class="text-xs font-semibold text-emerald-200 uppercase tracking-wider">Optional Power-Up Libraries (CDN Add-Ons)</h4>
-                <p class="text-[11px] text-slate-400">Leave unchecked for a 100% pure, zero-dependency build, or pick add-ons (some unlock extra configuration menus below!).</p>
-              </div>
-              <span id="jsLibsSelectedCount" class="font-mono-code text-[11px] text-emerald-300">0 selected</span>
-            </div>
-            <div id="jsLibsOptionsGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2"></div>
-          </div>
-
-          <!-- Conditional Library Sub-Menus -->
-          <div id="bpLibsSubMenusContainer" class="space-y-3"></div>
-        </div>
-
-        <!-- TAB 5: Game Studio (Games only — hidden for other modes) -->
-        <div id="bpTab-gamestudio" class="bp-tab-panel hidden space-y-6">
-          <div class="rounded-xl border border-fuchsia-500/25 bg-fuchsia-950/10 p-3.5 space-y-1.5">
-            <div class="flex items-center gap-2">
-              <span class="w-8 h-8 rounded-xl bg-fuchsia-600/20 border border-fuchsia-500/40 flex items-center justify-center shrink-0">
-                <i data-lucide="gamepad-2" class="w-4 h-4 text-fuchsia-300"></i>
-              </span>
-              <div>
-                <h4 class="text-xs font-bold text-fuchsia-100">Game Studio — 20 game types, 17 classic art styles &amp; 10 game app flows</h4>
-                <p class="text-[10px] text-slate-400">Build a wider range of game styles and ideas with real visual references. Gameplay pacing, camera, controls &amp; fail-loop tuning live in Tab 1's Game sub-menu.</p>
-              </div>
-            </div>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <div>
-                <h4 class="text-xs font-semibold text-slate-100 uppercase tracking-wider">1. Game Type <span class="text-slate-500 font-normal normal-case">(the core loop)</span></h4>
-                <p class="text-[11px] text-slate-400">Each card carries its core mechanics — dodgers, platformers, tower defense, tactics, rhythm, idle…</p>
-              </div>
-              <span class="text-[11px] text-slate-400 shrink-0">Pick 1 type</span>
-            </div>
-            <div id="gameTypeGallery" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <div>
-                <h4 class="text-xs font-semibold text-slate-100 uppercase tracking-wider">2. Classic Game Art <span class="text-slate-500 font-normal normal-case">(the era it feels born from)</span></h4>
-                <p class="text-[11px] text-slate-400">8-bit and 16-bit pixels, neon vector, Game Boy 4-shade, watercolor storybook, claymation, cyberpunk glitch…</p>
-              </div>
-              <span class="text-[11px] text-slate-400 shrink-0">Pick 1 art style</span>
-            </div>
-            <div id="gameArtGallery" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-          </div>
-
-          <div>
-            <div class="flex items-center justify-between gap-2 mb-2">
-              <div>
-                <h4 class="text-xs font-semibold text-slate-100 uppercase tracking-wider">3. Game App Flow <span class="text-slate-500 font-normal normal-case">(what happens between rounds)</span></h4>
-                <p class="text-[11px] text-slate-400">Straight-to-play, title hubs, level maps, campaigns, daily challenges, shop loops, loadout lobbies…</p>
-              </div>
-              <span class="text-[11px] text-slate-400 shrink-0">Pick 1 flow</span>
-            </div>
-            <div id="gameFlowGallery" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5"></div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Modal Footer -->
-      <div class="px-4 sm:px-6 py-3 bg-[#0b101b] border-t border-slate-800 flex items-center justify-between gap-2 shrink-0">
-        <div class="text-[11px] text-slate-400 truncate">
-          Saved automatically — every choice shapes all 50 steps.
-        </div>
-        <button id="doneBlueprintModalBtn" type="button" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-semibold transition shrink-0">
-          Apply &amp; Close
-        </button>
-      </div>
-    </div>
-  </div>
-
-    <div id="keysModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="w-full max-w-lg rounded-2xl bg-[#111827] border border-slate-800 shadow-2xl overflow-hidden flex flex-col max-h-[90dvh]">
-      <div class="flex items-center justify-between px-4 sm:px-5 py-3.5 border-b border-slate-800 shrink-0">
-        <div>
-          <h3 class="text-sm font-semibold text-slate-100">API Key Pool &amp; Rate-Limit Monitor</h3>
-          <p class="text-[11px] text-slate-400">Keys rotate automatically. Rate-limited keys wait at least 1 hour; if Google specifies a later reset, the app waits until then. Keys in the same Google Cloud project share its quota.</p>
-        </div>
-        <button id="closeKeysModalBtn" type="button" class="text-slate-400 hover:text-slate-200 p-1">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <div class="p-4 sm:p-5 space-y-4 overflow-y-auto text-xs">
-        <div class="rounded-lg border border-amber-500/30 bg-amber-950/20 p-3 text-amber-100 leading-relaxed">
-          <strong>Credential safety:</strong> API keys are saved in this browser for convenience. Use this app only on trusted devices, and clear the key pool when keys should no longer remain available.
-        </div>
-        <div>
-          <div class="flex items-center justify-between gap-2 mb-1.5">
-            <label for="bulkKeysInput" class="block font-medium text-slate-300">Add API Keys (paste or upload CSV)</label>
-            <div class="flex items-center gap-1.5">
-              <input id="csvKeysFileInput" type="file" accept=".csv,.txt,text/csv,text/plain" class="hidden" />
-              <button id="uploadCsvKeysBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-cyan-600/20 hover:bg-cyan-600/30 border border-cyan-500/40 text-cyan-200 text-[11px] font-medium transition">
-                <i data-lucide="upload" class="w-3.5 h-3.5"></i>
-                <span>Upload CSV</span>
-              </button>
-              <button id="exportCsvKeysBtn" type="button" class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-emerald-600/20 hover:bg-emerald-600/30 border border-emerald-500/40 text-emerald-200 text-[11px] font-medium transition">
-                <i data-lucide="download" class="w-3.5 h-3.5"></i>
-                <span>Export CSV</span>
-              </button>
-            </div>
-          </div>
-          <textarea id="bulkKeysInput" rows="3" placeholder="AIzaSy...key1&#10;AIzaSy...key2&#10;Or upload a .csv / .txt file of API keys" class="w-full bg-[#090d14] border border-slate-700 rounded-lg p-2.5 text-slate-200 font-mono-code text-xs outline-none focus:border-indigo-500"></textarea>
-          <div class="flex flex-wrap items-center justify-between gap-2 mt-2">
-            <div class="flex items-center gap-1.5">
-              <button id="resetAllCooldownsBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-300 text-[11px] font-medium transition">
-                Reset All Cooldowns
-              </button>
-              <button id="clearInvalidKeysBtn" type="button" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-rose-900/50 text-slate-300 hover:text-rose-200 text-[11px] font-medium transition">
-                Clear Invalid
-              </button>
-            </div>
-            <button id="addBulkKeysBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition">
-              Add to Pool
-            </button>
-          </div>
-        </div>
-
-        <div class="space-y-2">
-          <div class="flex items-center justify-between text-[11px] text-slate-400">
-            <span>Configured Keys &amp; Live Timers</span>
-            <span id="modalPoolSummary" class="font-mono-code text-cyan-300">0 Ready</span>
-          </div>
-          <div id="keysListContainer" class="space-y-2"></div>
-        </div>
-      </div>
-    </div>
-  </div>
-
-    <div id="settingsModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="w-full max-w-lg rounded-2xl bg-[#111827] border border-slate-800 shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col">
-      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800 shrink-0">
-        <h3 class="text-sm font-semibold text-slate-100">Model, Pacing, Updates &amp; Background</h3>
-        <button id="closeSettingsBtn" type="button" class="text-slate-400 hover:text-slate-200 p-1">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <div class="scroll-fade-bottom p-5 space-y-4 text-xs overflow-y-auto">
-        <div class="rounded-lg bg-indigo-950/40 border border-indigo-500/30 p-3 text-indigo-200 leading-relaxed">
-          <strong>Strict Primary Model Mode:</strong> Always uses your chosen model. Rotates across your API keys on rate limits and waits safely if all keys are cooling down.
-        </div>
-        <div>
-          <label for="modelInput" class="block font-medium text-slate-300 mb-1">Primary Model ID</label>
-          <input id="modelInput" type="text" value="gemini-4-hydrogen" class="w-full bg-[#090d14] border border-slate-700 rounded-lg px-3 py-2 text-slate-200 font-mono-code outline-none focus:border-indigo-500" />
-        </div>
-        <div class="grid grid-cols-2 gap-3">
-          <div>
-            <label for="thinkingLevelSelect" class="block font-medium text-slate-300 mb-1">Reasoning Depth</label>
-            <select id="thinkingLevelSelect" class="w-full bg-[#090d14] border border-slate-700 rounded-lg px-3 py-2 text-slate-200 outline-none focus:border-indigo-500">
-              <option value="low">low (Fastest)</option>
-              <option value="medium">medium (Balanced)</option>
-              <option value="high">high (Deep)</option>
-              <option value="xhigh" selected>xhigh (Deepest)</option>
-            </select>
-          </div>
-          <div>
-            <label for="maxTokensInput" class="block font-medium text-slate-300 mb-1">Max Output Tokens</label>
-            <input id="maxTokensInput" type="number" min="2048" max="65536" step="1024" value="65536" class="w-full bg-[#090d14] border border-slate-700 rounded-lg px-3 py-2 text-slate-200 font-mono-code outline-none focus:border-indigo-500" />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-          <div>
-            <label for="delayInput" class="block font-medium text-slate-300 mb-1">Step Pause (ms)</label>
-            <input id="delayInput" type="number" min="1000" max="60000" step="500" value="4000" class="w-full bg-[#090d14] border border-slate-700 rounded-lg px-2 py-2 text-slate-200 font-mono-code outline-none focus:border-indigo-500" />
-          </div>
-          <div>
-            <label for="defaultCooldownInput" class="block font-medium text-slate-300 mb-1">429 Cooldown (s)</label>
-            <input id="defaultCooldownInput" type="number" min="3600" max="86400" step="3600" value="3600" class="w-full bg-[#090d14] border border-slate-700 rounded-lg px-2 py-2 text-slate-200 font-mono-code outline-none focus:border-indigo-500" />
-          </div>
-          <div>
-            <label for="retryBaseInput" class="block font-medium text-slate-300 mb-1">Retry Base (s)</label>
-            <input id="retryBaseInput" type="number" min="5" max="3600" step="5" value="20" class="w-full bg-[#090d14] border border-slate-700 rounded-lg px-2 py-2 text-slate-200 font-mono-code outline-none focus:border-indigo-500" />
-          </div>
-          <div>
-            <label for="retryCapInput" class="block font-medium text-slate-300 mb-1">Retry Cap (s)</label>
-            <input id="retryCapInput" type="number" min="15" max="86400" step="15" value="3600" class="w-full bg-[#090d14] border border-slate-700 rounded-lg px-2 py-2 text-slate-200 font-mono-code outline-none focus:border-indigo-500" />
-          </div>
-        </div>
-        <div class="grid grid-cols-2 gap-2.5 pt-2 border-t border-slate-800">
-          <div>
-            <label for="tpmLimitInput" class="block font-medium text-slate-300 mb-1">TPM Limit</label>
-            <input id="tpmLimitInput" type="number" min="1000" max="1000000" step="1000" value="45000" class="w-full bg-[#090d14] border border-slate-700 rounded-lg px-2 py-2 text-slate-200 font-mono-code outline-none focus:border-indigo-500" />
-          </div>
-          <div>
-            <label for="tpmSafetyMarginInput" class="block font-medium text-slate-300 mb-1">Safety Margin</label>
-            <input id="tpmSafetyMarginInput" type="number" min="0.50" max="1" step="0.05" value="0.85" class="w-full bg-[#090d14] border border-slate-700 rounded-lg px-2 py-2 text-slate-200 font-mono-code outline-none focus:border-indigo-500" />
-          </div>
-        </div>
-        <div class="rounded-lg border border-slate-700/70 bg-slate-900/50 p-3 text-[11px] text-slate-400 leading-relaxed">
-          <strong class="text-slate-300">Free-tier and output limits:</strong>
-          The default Gemini 4 Hydrogen model is listed as free of charge and supports up to 65,536 output tokens per synchronous request; the current output default is set to that model maximum (including any reasoning tokens). Google’s free-tier RPM/TPM quotas vary by project and are not guaranteed by one universal number. The 45,000 TPM setting is the app’s local input-token pacing cap, not a Google quota guarantee; check your active limits in
-          <a href="https://aistudio.google.com/rate-limit?timeRange=last-28-days" target="_blank" rel="noopener noreferrer" class="text-cyan-300 underline">Google AI Studio</a>.
-          See the
-          <a href="https://aistudio.google.com/docs/models/gemini-4-hydrogen" target="_blank" rel="noopener noreferrer" class="text-cyan-300 underline">Gemini 4 Hydrogen model limits</a>.
-        </div>
-
-        <div class="space-y-2.5 pt-2 border-t border-slate-800">
-          <label class="flex items-start gap-2.5 cursor-pointer">
-            <input id="bgKeepAliveToggle" type="checkbox" checked class="mt-0.5 rounded border-slate-600 bg-slate-900 text-indigo-500 focus:ring-indigo-500" />
-            <div>
-              <div class="font-medium text-slate-200">Background &amp; Lock-Screen Keep-Alive</div>
-              <div class="text-[11px] text-slate-400">Keeps the build running smoothly when your phone screen locks or you switch tabs.</div>
-            </div>
-          </label>
-          <label class="flex items-start gap-2.5 cursor-pointer">
-            <input id="osNotifToggle" type="checkbox" checked class="mt-0.5 rounded border-slate-600 bg-slate-900 text-indigo-500 focus:ring-indigo-500" />
-            <div>
-              <div class="font-medium text-slate-200">Live Lock-Screen Progress Notification</div>
-              <div class="text-[11px] text-slate-400">Shows current step, progress bar, and cooldown timers in your notification shade.</div>
-            </div>
-          </label>
-          <label class="flex items-start gap-2.5 cursor-pointer">
-            <input id="autoResumeOnReloadToggle" type="checkbox" checked class="mt-0.5 rounded border-slate-600 bg-slate-900 text-indigo-500 focus:ring-indigo-500" />
-            <div>
-              <div class="font-medium text-slate-200">Auto-Resume Interrupted Runs</div>
-              <div class="text-[11px] text-slate-400">Automatically picks up from the exact step if the browser reloads during a long run.</div>
-            </div>
-          </label>
-        </div>
-
-        <!-- GitHub Update Checker -->
-        <div class="space-y-3 pt-2 border-t border-slate-800">
-          <div class="flex items-center justify-between gap-2">
-            <div class="flex items-center gap-1.5">
-              <i data-lucide="github" class="w-4 h-4 text-cyan-300"></i>
-              <span class="font-semibold text-slate-200">App Updates — GitHub Repo</span>
-            </div>
-            <span id="appVersionChip" class="font-mono-code text-[10px] px-2 py-0.5 rounded bg-indigo-500/15 text-indigo-200 border border-indigo-500/30 shrink-0">v—</span>
-          </div>
-          <p class="text-[11px] text-slate-400 leading-relaxed -mt-1.5">Works for installs served from HTTPS GitHub Pages. After each release, update the version in manifest.json and wait for Pages to finish deploying; Update Now then refreshes the installed app in place.</p>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-            <div class="sm:col-span-2">
-              <label for="updateRepoInput" class="block text-[11px] font-medium text-slate-300 mb-1">Repository (owner/repo or full GitHub URL)</label>
-              <input id="updateRepoInput" type="text" placeholder="e.g., myname/50-point-studio" class="w-full bg-[#090d14] border border-slate-700 rounded-lg px-3 py-2 text-slate-200 font-mono-code text-xs outline-none focus:border-cyan-500" />
-            </div>
-            <div>
-              <label for="updateBranchInput" class="block text-[11px] font-medium text-slate-300 mb-1">Branch (optional — auto-detects main/master)</label>
-              <input id="updateBranchInput" type="text" placeholder="main" class="w-full bg-[#090d14] border border-slate-700 rounded-lg px-3 py-2 text-slate-200 font-mono-code text-xs outline-none focus:border-cyan-500" />
-            </div>
-            <div class="flex items-end">
-              <label class="flex items-start gap-2.5 cursor-pointer pb-1.5">
-                <input id="autoCheckUpdatesToggle" type="checkbox" checked class="mt-0.5 rounded border-slate-600 bg-slate-900 text-cyan-500 focus:ring-cyan-500" />
-                <div>
-                  <div class="font-medium text-slate-200 text-xs">Auto-check daily</div>
-                  <div class="text-[10px] text-slate-400">Silent check on launch, badge when newer</div>
-                </div>
-              </label>
-            </div>
-          </div>
-          <div class="flex items-center justify-between gap-2">
-            <div id="updateStatusLine" class="text-[11px] text-slate-400 leading-relaxed min-w-0 flex-1">Current version: —</div>
-            <div class="flex items-center gap-1.5 shrink-0">
-              <button id="checkUpdatesBtn" type="button" class="px-3 py-1.5 rounded-lg bg-cyan-600/25 hover:bg-cyan-600/40 border border-cyan-500/45 text-cyan-100 text-xs font-medium transition">Check for Updates</button>
-              <button id="applyUpdateBtn" type="button" class="hidden px-3 py-1.5 rounded-lg bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-semibold transition">Update Now</button>
-            </div>
-          </div>
-        </div>
-      </div>
-      <div class="px-5 py-3 bg-[#0b101b] border-t border-slate-800 flex items-center justify-between gap-3 shrink-0">
-        <button id="resetSettingsBtn" type="button" title="Restore model, token, pacing, background, and update settings to their defaults" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium transition">
-          Reset to Defaults
-        </button>
-        <button id="saveSettingsBtn" type="button" class="px-4 py-1.5 rounded-lg bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-medium transition">
-          Save Settings
-        </button>
-      </div>
-    </div>
-  </div>
-
-    <div id="mobileReadinessModal" class="hidden fixed inset-0 z-50 bg-black/75 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4">
-    <div class="w-full max-w-md rounded-2xl bg-[#111827] border border-slate-800 shadow-2xl overflow-hidden max-h-[90dvh] flex flex-col">
-      <div class="flex items-center justify-between px-5 py-3.5 border-b border-slate-800 shrink-0">
-        <div>
-          <h3 class="text-sm font-semibold text-slate-100">Mobile &amp; Background Readiness</h3>
-          <p class="text-[11px] text-slate-400">Ensure unattended runs survive lock screens, sleep mode, and low battery.</p>
-        </div>
-        <button id="closeReadinessBtn" type="button" class="text-slate-400 hover:text-slate-200 p-1">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <div class="p-5 space-y-3 text-xs overflow-y-auto">
-        <div id="readinessChecklist" class="space-y-2"></div>
-
-        <div class="rounded-xl border border-amber-500/35 bg-amber-950/25 p-3 space-y-1.5 text-amber-100">
-          <div class="font-semibold flex items-center gap-1.5 text-amber-200">
-            <i data-lucide="battery-charging" class="w-4 h-4"></i>
-            <span>Android Battery Optimization Tip</span>
-          </div>
-          <p class="text-[11px] text-amber-100/90 leading-relaxed">
-            Android may pause background browsers after 10–30 minutes unless set to Unrestricted:
-          </p>
-          <ol class="list-decimal list-inside text-[11px] text-amber-100/85 space-y-0.5">
-            <li>Open Android <strong>Settings → Apps → Chrome</strong> (or <strong>A.I Dev Studio</strong>)</li>
-            <li>Tap <strong>Battery</strong> → select <strong>Unrestricted</strong></li>
-            <li>In <strong>Notifications</strong>, enable <strong>Show on lock screen</strong></li>
-          </ol>
-        </div>
-      </div>
-      <div class="px-5 py-3 bg-[#0b101b] border-t border-slate-800 flex items-center justify-between gap-2 shrink-0">
-        <button id="testLockNotifBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition">
-          Test Notification
-        </button>
-        <button id="enableAllReadinessBtn" type="button" class="px-3.5 py-1.5 rounded-lg bg-cyan-600 hover:bg-cyan-500 text-white text-xs font-medium transition">
-          Enable Always-Active Mode
-        </button>
-      </div>
-    </div>
-  </div>
-
-    <div id="updateStudioModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4" role="dialog" aria-modal="true" aria-label="Update Studio">
-    <div class="w-full max-w-4xl rounded-2xl bg-[#0e1523] border border-violet-500/35 shadow-2xl overflow-hidden flex flex-col max-h-[94dvh]">
-      <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-2.5 border-b border-slate-800 bg-[#0b101b] shrink-0">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-xl bg-violet-600/25 border border-violet-400/40 flex items-center justify-center shrink-0">
-            <i data-lucide="rocket" class="w-4 h-4 text-violet-300"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="text-sm sm:text-base font-semibold text-slate-100">Update Studio</h3>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono-code font-semibold bg-violet-500/15 text-violet-200 border border-violet-500/35">50 steps • 5 phases</span>
-            </div>
-            <p class="text-[11px] text-slate-400 truncate">Research → Design → Blueprint → Verify → Deliver — your prompt, notes.txt &amp; the three active files ride along every step.</p>
-          </div>
-        </div>
-        <button id="closeUpdateStudioBtn" type="button" class="text-slate-400 hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-800 transition" title="Close Update Studio">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <div id="updateStudioBody" class="scroll-fade-bottom flex-1 min-h-0 overflow-y-auto p-4 sm:p-5"></div>
-      <div id="updateStudioFooter" class="px-4 sm:px-5 py-3 bg-[#0b101b] border-t border-slate-800 flex items-center justify-between gap-2 shrink-0"></div>
-    </div>
-  </div>
-
-    <div id="bugScanModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4" role="dialog" aria-modal="true" aria-label="Bug Doctor">
-    <div class="w-full max-w-2xl rounded-2xl bg-[#0e1523] border border-rose-500/35 shadow-2xl overflow-hidden flex flex-col max-h-[94dvh]">
-      <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-2.5 border-b border-slate-800 bg-[#0b101b] shrink-0">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-xl bg-rose-600/25 border border-rose-500/40 flex items-center justify-center shrink-0">
-            <i data-lucide="bug" class="w-4 h-4 text-rose-300"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="text-sm sm:text-base font-semibold text-slate-100">Bug Doctor</h3>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-rose-500/15 text-rose-200 border border-rose-500/35">Scan first — AI never invents bugs</span>
-            </div>
-            <p class="text-[11px] text-slate-400 truncate">Real bug-finding techniques over the active files, then optional AI repair into a new version tab.</p>
-          </div>
-        </div>
-        <button id="closeBugScanBtn" type="button" class="text-slate-400 hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-800 transition" title="Close Bug Doctor">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <div id="bugScanBody" class="scroll-fade-bottom flex-1 min-h-0 overflow-y-auto p-4 sm:p-5"></div>
-      <div id="bugScanFooter" class="px-4 sm:px-5 py-3 bg-[#0b101b] border-t border-slate-800 flex items-center justify-between gap-2 shrink-0">
-        <span class="text-[10px] text-slate-500">The scanner runs 100% locally — no API key needed. The AI repair uses your key pool.</span>
-        <div class="flex items-center gap-2">
-          <button id="bugScanStartBtn" type="button" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-medium transition">Scan for Bugs</button>
-          <button id="bugFixBtn" type="button" disabled class="inline-flex items-center gap-1.5 px-4 py-1.5 rounded-lg bg-rose-600 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed text-white text-xs font-bold transition">
-            <i data-lucide="wrench" class="w-3.5 h-3.5"></i>
-            Fix with AI
-          </button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-    <div id="polishModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4" role="dialog" aria-modal="true" aria-label="Design Polish">
-    <div class="w-full max-w-3xl rounded-2xl bg-[#0e1523] border border-emerald-500/35 shadow-2xl overflow-hidden flex flex-col max-h-[94dvh]">
-      <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-2.5 border-b border-slate-800 bg-[#0b101b] shrink-0">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-xl bg-emerald-600/25 border border-emerald-500/40 flex items-center justify-center shrink-0">
-            <i data-lucide="sparkles" class="w-4 h-4 text-emerald-300"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="text-sm sm:text-base font-semibold text-slate-100">Graphic Design Polish</h3>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-mono-code font-semibold bg-emerald-500/15 text-emerald-200 border border-emerald-500/35">10 steps • refinement only</span>
-            </div>
-            <p class="text-[11px] text-slate-400 truncate">Finds every visual element that can be polished, tidied &amp; perfected — then emits the finished files into a new version tab.</p>
-          </div>
-        </div>
-        <button id="closePolishBtn" type="button" class="text-slate-400 hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-800 transition" title="Close Design Polish">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-      <div id="polishBody" class="scroll-fade-bottom flex-1 min-h-0 overflow-y-auto p-4 sm:p-5"></div>
-      <div id="polishFooter" class="px-4 sm:px-5 py-3 bg-[#0b101b] border-t border-slate-800 flex items-center justify-between gap-2 shrink-0"></div>
-    </div>
-  </div>
-
-    <div id="toastContainer" class="fixed bottom-14 lg:bottom-4 right-4 z-[70] flex flex-col gap-2 pointer-events-none"></div>
-
-    <div id="promptImproverModal" class="hidden fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4" role="dialog" aria-modal="true" aria-label="Prompt Improver">
-    <div class="w-full max-w-3xl rounded-2xl bg-[#0e1523] border border-fuchsia-500/35 shadow-2xl overflow-hidden flex flex-col max-h-[94dvh]">
-      <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-2.5 border-b border-slate-800 bg-[#0b101b] shrink-0">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-8 h-8 rounded-xl bg-fuchsia-600/25 border border-fuchsia-400/40 flex items-center justify-center shrink-0">
-            <i data-lucide="wand-2" class="w-4 h-4 text-fuchsia-300"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2">
-              <h3 class="text-sm sm:text-base font-semibold text-slate-100">Prompt Improver</h3>
-              <span class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-fuchsia-500/15 text-fuchsia-200 border border-fuchsia-500/35">5 methods</span>
-            </div>
-            <p class="text-[11px] text-slate-400 truncate">Pull the idea out of your head — every tool writes straight into your prompt box.</p>
-          </div>
-        </div>
-        <button id="closeImproverBtn" type="button" class="text-slate-400 hover:text-slate-200 p-1.5 rounded-lg hover:bg-slate-800 transition" title="Close Prompt Improver">
-          <i data-lucide="x" class="w-4 h-4"></i>
-        </button>
-      </div>
-
-      <div id="improverBody" class="scroll-fade-bottom flex-1 min-h-0 overflow-y-auto p-4 sm:p-5"></div>
-
-      <div id="improverFooter" class="px-4 sm:px-5 py-3 bg-[#0b101b] border-t border-slate-800 flex items-center justify-between gap-2 shrink-0"></div>
-    </div>
-  </div>
-
-  <!-- v9 Interactive Checkpoint Popup (blocking, 5-minute auto-accept) -->
-  <div id="v9CheckpointModal" class="hidden fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4" role="dialog" aria-modal="true" aria-label="Pipeline Checkpoint">
-    <div class="w-full max-w-2xl rounded-2xl bg-[#0e1523] border border-amber-500/45 shadow-2xl overflow-hidden flex flex-col max-h-[92dvh]">
-      <div class="flex items-center justify-between gap-3 px-4 sm:px-5 py-3 border-b border-slate-800 bg-[#0b101b] shrink-0">
-        <div class="flex items-center gap-2.5 min-w-0">
-          <div class="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center shrink-0">
-            <i data-lucide="git-pull-request-arrow" class="w-4 h-4 text-amber-300"></i>
-          </div>
-          <div class="min-w-0">
-            <div class="flex items-center gap-2 flex-wrap">
-              <h3 class="text-sm sm:text-base font-semibold text-slate-100">Pipeline Checkpoint</h3>
-              <span id="v9CheckpointKind" class="px-2 py-0.5 rounded-full text-[10px] font-semibold bg-amber-500/15 text-amber-200 border border-amber-500/35 uppercase">review</span>
-            </div>
-            <p id="v9CheckpointTitle" class="text-[11px] text-slate-400 truncate">—</p>
-          </div>
-        </div>
-        <div class="text-right shrink-0">
-          <div id="v9CheckpointCountdown" class="font-mono-code text-lg font-bold text-amber-300 leading-none tabular-nums">5:00</div>
-          <div class="text-[9px] text-slate-500 uppercase tracking-wider mt-0.5">auto-accepts</div>
-        </div>
-      </div>
-      <div class="scroll-fade-bottom flex-1 min-h-0 overflow-y-auto p-4 sm:p-5 space-y-3 text-xs">
-        <p id="v9CheckpointDetail" class="text-slate-300 leading-relaxed whitespace-pre-wrap"></p>
-        <div id="v9CheckpointFilesWrap" class="hidden rounded-xl border border-slate-800 bg-[#090d14] p-3 space-y-1.5">
-          <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Files touched by the accepted plan</div>
-          <div id="v9CheckpointFiles" class="font-mono-code text-[11px] text-cyan-200 space-y-0.5 max-h-32 overflow-y-auto"></div>
-        </div>
-        <div id="v9CheckpointQueueWrap" class="hidden rounded-xl border border-slate-800 bg-[#090d14] p-3 space-y-1.5">
-          <div class="text-[10px] font-semibold text-slate-400 uppercase tracking-wider">Proposed queue change</div>
-          <div id="v9CheckpointQueue" class="text-[11px] text-slate-300 space-y-1 max-h-40 overflow-y-auto"></div>
-        </div>
-        <div class="rounded-lg border border-amber-500/25 bg-amber-950/15 px-3 py-2 text-[11px] text-amber-200/80 leading-snug">
-          No response before the timer hits 00:00? The plan is <strong>auto-accepted</strong> so unattended runs never stall. Informational popups never pause the pipeline — only checkpoints that edit the queue do.
-        </div>
-      </div>
-      <div class="px-4 sm:px-5 py-3 bg-[#0b101b] border-t border-slate-800 flex items-center justify-between gap-2 shrink-0">
-        <button type="button" id="v9CheckpointPauseBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-medium transition">Pause Pipeline</button>
-        <div class="flex items-center gap-2">
-          <button type="button" id="v9CheckpointAutoBtn" class="px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 text-xs font-medium transition" title="Switch this run to Automatic mode — future checkpoints will not pause">Switch to Auto</button>
-          <button type="button" id="v9CheckpointAcceptBtn" class="px-4 py-1.5 rounded-lg bg-amber-600 hover:bg-amber-500 text-white text-xs font-semibold transition shadow-sm shadow-amber-600/25">Accept &amp; Continue</button>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- v9 non-blocking info popup (never pauses the pipeline) -->
-  <div id="v9InfoPopup" class="hidden fixed bottom-16 lg:bottom-4 right-4 z-[68] w-[min(92vw,340px)] rounded-xl border border-indigo-500/40 bg-[#0e1523]/97 backdrop-blur shadow-2xl overflow-hidden pointer-events-auto">
-    <div class="flex items-start gap-2.5 p-3">
-      <div id="v9InfoPopupIcon" class="w-7 h-7 rounded-lg bg-indigo-600/20 border border-indigo-500/40 flex items-center justify-center shrink-0">
-        <i data-lucide="info" class="w-3.5 h-3.5 text-indigo-300"></i>
-      </div>
-      <div class="min-w-0 flex-1">
-        <div id="v9InfoPopupTitle" class="text-xs font-semibold text-slate-100">Notice</div>
-        <div id="v9InfoPopupBody" class="text-[11px] text-slate-300 leading-snug mt-0.5 whitespace-pre-wrap max-h-40 overflow-y-auto"></div>
-      </div>
-      <button type="button" id="v9InfoPopupClose" class="p-1 text-slate-500 hover:text-slate-200 transition shrink-0" aria-label="Dismiss">
-        <i data-lucide="x" class="w-3.5 h-3.5"></i>
-      </button>
-    </div>
-    <div class="h-0.5 bg-slate-900"><div id="v9InfoPopupTimer" class="h-full w-full bg-gradient-to-r from-indigo-500 to-cyan-400 transition-all duration-200"></div></div>
-  </div>
-
-  <script src="./script.js" defer></script>
-  <script src="./v9-core.js" defer></script>
-  <script src="./v9-notes.js" defer></script>
-  <script src="./v9-team.js" defer></script>
-  <script src="./v9-ui.js" defer></script>
+  <script src="./script.js"></script>
 </body>
 </html>
