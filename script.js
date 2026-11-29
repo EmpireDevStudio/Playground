@@ -1,7 +1,7 @@
 'use strict';
 
 const APP={
-  version:'12.2.0',stateSchemaVersion:2,model:'gemini-4-hydrogen',thinking:'medium',
+  version:'12.3.0',stateSchemaVersion:2,model:'gemini-4-hydrogen',thinking:'medium',
   tpmLimit:100000,rpmLimit:10,rpdLimit:1500,notesMax:10000,
   maxDepth:3,splitThreshold:6000,checkpointInterval:10,
   cycleMode:'Full 5-Stage',setterApproval:'Auto-Proceed',projectMeta:null,projectName:'My App',
@@ -451,8 +451,27 @@ function apiKeyLabel(key,index){
   return 'Key '+(number+1);
 }
 function quotaErrorDetails(payload){
-  const error=payload?.error||{},message=String(error.message||''),details=JSON.stringify(error.details||[]);
-  return {message,status:Number(error.code)||0,reason:String(error.status||''),daily:/per day|daily|requests per day|tokens per day/i.test(message+' '+details),quota:/quota|resource_exhausted|rate.?limit/i.test(message+' '+details+' '+error.status)};
+  const error=payload?.error||{},message=String(error.message||''),detailItems=Array.isArray(error.details)?error.details:[],details=JSON.stringify(detailItems);
+  const description=String(error.description||detailItems.map(item=>item?.description||item?.metadata?.description||'').filter(Boolean).join(' '));
+  const context=message+' '+description+' '+details+' '+error.status;
+  return {
+    message,status:Number(error.code)||0,reason:String(error.status||''),
+    description,
+    daily:/per day|daily|requests per day|tokens per day/i.test(context),
+    limitZero:/quota.?limit.{0,24}0\b|limit(?:\s*[:=]\s*|\s+of\s*)0\b|quotaValue.{0,12}["']?0["']?/i.test(context),
+    metric:(details.match(/"quotaMetric"\s*:\s*"([^"]+)"/i)||[])[1]||'',
+    quotaId:(details.match(/"quotaId"\s*:\s*"([^"]+)"/i)||[])[1]||'',
+    quotaValue:(details.match(/"quotaValue"\s*:\s*"([^"]+)"/i)||[])[1]||'',
+    quota:/quota|resource_exhausted|rate.?limit/i.test(context)
+  };
+}
+function quotaDiagnostic(payload,model=''){
+  const info=quotaErrorDetails(payload),name=model||'the selected model';
+  const details=[info.metric?'metric '+info.metric:'',info.quotaId?'quota '+info.quotaId:'',info.quotaValue?'quota value '+info.quotaValue:''].filter(Boolean).join(', ');
+  const evidence=(info.description?'Google’s quota description: '+info.description+'. ':'')+(details?'Quota details: '+details+'. ':'');
+  if(info.limitZero)return evidence+'Google reports a zero quota for this project/model. Check project verification, billing tier, model eligibility, and live quotas in AI Studio; rotating keys will not increase it.';
+  if(info.daily)return evidence+'The project/model daily quota appears exhausted. Google resets daily quotas at midnight Pacific; rotating keys will not increase it.';
+  return evidence+'The project/model quota was rejected. It may be a per-minute/token limit, a zero free-tier allocation, or a model-access limit. Check AI Studio’s live rate limits for '+name+'; rotating keys from the same project will not increase quota.';
 }
 function retryDelayFrom(response,payload){
   const header=response?.headers?.get?.('retry-after');
@@ -466,16 +485,28 @@ function retryDelayFrom(response,payload){
   if(match)return Math.max(0,Number(match[1])*1000);
   return 0;
 }
-function nextUtcDay(now=Date.now()){
-  const date=new Date(now);return Date.UTC(date.getUTCFullYear(),date.getUTCMonth(),date.getUTCDate()+1,0,0,5);
+function pacificDateParts(now=Date.now()){
+  return Object.fromEntries(new Intl.DateTimeFormat('en-US',{timeZone:'America/Los_Angeles',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date(now)).filter(part=>part.type!=='literal').map(part=>[part.type,Number(part.value)]));
+}
+function pacificDayStamp(now=Date.now()){
+  const {year,month,day}=pacificDateParts(now);
+  return year+'-'+String(month).padStart(2,'0')+'-'+String(day).padStart(2,'0');
+}
+function nextPacificDay(now=Date.now()){
+  const {year,month,day}=pacificDateParts(now),target=Date.UTC(year,month-1,day+1);
+  let guess=target+8*60*60*1000;
+  for(let i=0;i<4;i++){
+    const parts=pacificDateParts(guess),localAsUtc=Date.UTC(parts.year,parts.month-1,parts.day);
+    guess+=target-localAsUtc;
+  }
+  return guess+5000;
 }
 function recordKey(key,status,message='',{payload=null,response=null,keyIndex=null}={}){
   const old=APP.keyHealth[key]||{},label=apiKeyLabel(key,keyIndex),now=Date.now(),body=quotaErrorDetails(payload);
   const health={...old,label,status:Number(status)||0,message:String(message||''),updated:iso(),lastRequestAt:old.lastRequestAt||0};
   if(status===429||body.quota){
-    const retry=retryDelayFrom(response,payload);
-    health.cooldownUntil=now+(body.daily?(retry||Math.max(60000,nextUtcDay(now)-now)):Math.max(10000,retry||60000));
-    health.disabled=false;health.state=body.daily?'Daily quota cooldown':'Rate/quota cooldown';
+    health.cooldownUntil=null;
+    health.disabled=false;health.state=body.limitZero?'Project/model quota is zero; key may work':body.daily?'Daily project/model quota exceeded; key may work':'Project/model quota exceeded; key may work';
   }else if(status===401){
     health.cooldownUntil=null;health.disabled=true;health.state='Invalid API key';
   }else if(status===403){
@@ -484,7 +515,7 @@ function recordKey(key,status,message='',{payload=null,response=null,keyIndex=nu
     health.cooldownUntil=now+5000;health.disabled=false;health.state=status?'Service unavailable':'Network error';
   }else if(status>=200&&status<300){
     health.cooldownUntil=null;health.disabled=false;health.state='Ready';
-  }else if(status===404)health.state='Model unavailable for this key';
+  }else if(status===404)health.state='Model not found or restricted; key may still work';
   else if(status)health.state='Request rejected';
   APP.keyHealth[key]=health;
   renderModelHealth();renderQuota();
@@ -496,8 +527,8 @@ function keyAvailability(key,prompt,now=Date.now()){
   health.tokens=(health.tokens||[]).filter(entry=>now-entry.ts<60000);
   if(health.disabled)return {readyAt:Infinity,reason:health.state||'key disabled'};
   if(health.cooldownUntil>now)return {readyAt:health.cooldownUntil,reason:health.state||'cooldown'};
-  const day=new Date(now).toISOString().slice(0,10),daily=health.dayStamp===day?(health.dailyCalls||0):0;
-  if(daily>=APP.rpdLimit)return {readyAt:nextUtcDay(now),reason:'daily request limit'};
+  const day=pacificDayStamp(now),daily=health.dayStamp===day?(health.dailyCalls||0):0;
+  if(daily>=APP.rpdLimit)return {readyAt:nextPacificDay(now),reason:'local daily safety cap'};
   const estimate=estTokens(prompt);
   if(estimate>APP.tpmLimit)return {readyAt:Infinity,reason:'prompt exceeds TPM limit'};
   let readyAt=Math.max(now,(health.lastRequestAt||0)+API_KEY_MIN_INTERVAL_MS);
@@ -525,7 +556,7 @@ async function reserveQuota(key,prompt,keyIndex=null){
   if(!Number.isFinite(availability.readyAt))throw new ApiRequestError(apiKeyLabel(key,keyIndex)+': '+availability.reason,{recoverable:false});
   const wait=availability.readyAt-now;
   if(wait>API_SLOT_INLINE_WAIT_MS)throw new ApiRequestError(apiKeyLabel(key,keyIndex)+': '+availability.reason+'; retry in '+Math.ceil(wait/1000)+'s',{recoverable:false,retryAfterMs:wait,status:429});
-  const slotAt=Math.max(now,availability.readyAt),health=APP.keyHealth[key],day=new Date(slotAt).toISOString().slice(0,10);
+  const slotAt=Math.max(now,availability.readyAt),health=APP.keyHealth[key],day=pacificDayStamp(slotAt);
   const count=estTokens(prompt),tokenRecord={ts:slotAt,count},daily=health.dayStamp===day?(health.dailyCalls||0):0;
   health.calls.push(slotAt);health.tokens.push(tokenRecord);health.dayStamp=day;health.dailyCalls=daily+1;health.lastRequestAt=slotAt;health.label=apiKeyLabel(key,keyIndex);
   const projectId=APP.activeMpId||'unassigned',projectMetrics=projectTokenMetrics(projectId);
@@ -559,8 +590,8 @@ function reconcilePromptUsage(reservation,usageMetadata){
   renderTokenTelemetry();
   return true;
 }
-async function apiRequestWithKey(key,url,requestInit,prompt,label,keyIndex=null,reserved=null){
-  const reservation=reserved||await reserveQuota(key,prompt,keyIndex);
+async function apiRequestWithKey(key,url,requestInit,prompt,label,keyIndex=null,reserved=null,trackQuota=true){
+  const reservation=reserved||(trackQuota?await reserveQuota(key,prompt,keyIndex):null);
   let response,payload={},controller=new AbortController(),timer=setTimeout(()=>controller.abort(),label==='Model benchmark'?30000:60000);
   try{
     response=await fetch(url,{...requestInit,signal:controller.signal});
@@ -572,11 +603,31 @@ async function apiRequestWithKey(key,url,requestInit,prompt,label,keyIndex=null,
   }finally{
     clearTimeout(timer);
   }
-  reconcilePromptUsage(reservation,payload.usageMetadata);
-  const message=response.ok?'OK':(payload.error?.message||'HTTP '+response.status);
+  if(reservation)reconcilePromptUsage(reservation,payload.usageMetadata);
+  const modelName=(url.match(/\/models\/([^/:]+)/)||[])[1]||'';
+  const message=response.ok?'OK':(payload.error?.message||'HTTP '+response.status)+(response.status===429?' '+quotaDiagnostic(payload,modelName):'');
   recordKey(key,response.status,message,{payload,response,keyIndex});
   persistTokenUsage();
   return {response,payload,reservation};
+}
+function isTextGenerationModel(model){
+  return !/(?:embedding|image|tts|live|audio|transcri|veo|imagen|nano-banana)/i.test(String(model||''));
+}
+function modelQualityRank(id){
+  const name=String(id||'').toLowerCase(),version=name.match(/gemini-(\d+)(?:\.(\d+))?/);
+  const generation=version?Number(version[1])*100+(Number(version[2])||0)*10:0;
+  const capability=/pro/.test(name)?45:/carbon/.test(name)?40:/neon/.test(name)?35:/hydrogen/.test(name)?30:/flash-lite/.test(name)?10:/flash/.test(name)?20:0;
+  return generation+capability-(/preview|experimental|exp-/i.test(name)?5:0);
+}
+function documentedFreeTierModel(id){
+  return /^gemini-4-hydrogen$|^gemini-3\.(?:5|1)-flash-lite$/i.test(String(id||''));
+}
+function modelAccessGuidance(modelId,message){
+  const text=String(message||'');
+  if(!/no longer available to new users|restricted to existing users|deprecated|shut.?down/i.test(text))return '';
+  const ids=[...text.matchAll(/models\/([A-Za-z0-9][A-Za-z0-9._-]*)/g)].map(match=>match[1]);
+  const replacement=ids.reverse().find(id=>id!==modelId);
+  return 'Google reports this model is restricted or retired for new users.'+(replacement?' Try '+replacement+'.':' Check the current model list for its replacement.');
 }
 function parseModelJson(text,label){
   let source=String(text||'').trim().replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'').trim();
@@ -585,6 +636,17 @@ function parseModelJson(text,label){
   for(let i=start;i<source.length;i++){const c=source[i];if(quote){if(escape)escape=false;else if(c==='\\')escape=true;else if(c==='\"')quote=false;continue}if(c==='\"')quote=true;else if(c==='{' )depth++;else if(c==='}'&&--depth===0){end=i+1;break}}
   if(end<0)throw new Error('Incomplete JSON for '+label);
   try{return JSON.parse(source.slice(start,end))}catch(e){throw new Error('Invalid JSON for '+label+': '+e.message)}
+}
+function evaluateModelBenchmark(text){
+  try{
+    const result=parseModelJson(text,'Model benchmark');
+    const checks={
+      arithmetic:Number(result.arithmetic)===703,
+      sorting:JSON.stringify(result.sortedUnique)==='[1,2,3,4]',
+      codeFix:/return\s+a\s*\+\s*b\s*;?/.test(String(result.fixedFunction||''))
+    };
+    return {score:Object.values(checks).filter(Boolean).length,checks};
+  }catch(error){return {score:0,checks:{arithmetic:false,sorting:false,codeFix:false},error:error.message}}
 }
 async function discoverModels(){
   const keys=getKeys();if(!keys.length){toast('Add at least one Gemini API key','error');return false}
@@ -601,14 +663,15 @@ async function discoverModels(){
     do{
       const url='https://generativelanguage.googleapis.com/v1beta/models?pageSize=100'+(page?'&pageToken='+encodeURIComponent(page):'');
       try{
-        const {response,payload}=await apiRequestWithKey(key,url,{headers:{'x-goog-api-key':key}},prompt,'Model discovery',keyIndex);
+        const {response,payload}=await apiRequestWithKey(key,url,{headers:{'x-goog-api-key':key}},prompt,'Model discovery',keyIndex,null,false);
         if(!response.ok){
           const error=quotaErrorDetails(payload);result.status=response.status===429?'quota cooldown':response.status===401?'invalid key':'error';result.message=error.message||'HTTP '+response.status;failed=true;break;
         }
         for(const entry of payload.models||[]){
           if(!(entry.supportedGenerationMethods||[]).includes('generateContent'))continue;
           const id=String(entry.name||'').replace(/^models\//,'');if(!id)continue;
-          const previous=models.get(id)||{id,score:/gemini.*pro/i.test(id)?90:/gemini.*flash/i.test(id)?80:70,methods:entry.supportedGenerationMethods,displayName:entry.displayName||id,description:entry.description||'',inputTokenLimit:entry.inputTokenLimit||null,outputTokenLimit:entry.outputTokenLimit||null,byKey:{}};
+          if(!isTextGenerationModel(id))continue;
+          const previous=models.get(id)||{id,score:modelQualityRank(id),tier:documentedFreeTierModel(id)?'Documented free tier; verify project quota':'Not exposed by Models.list',methods:entry.supportedGenerationMethods,displayName:entry.displayName||id,description:entry.description||'',inputTokenLimit:entry.inputTokenLimit||null,outputTokenLimit:entry.outputTokenLimit||null,byKey:{}};
           previous.byKey[label]={status:'listed',checkedAt:iso()};
           models.set(id,previous);result.models++;
         }
@@ -625,7 +688,7 @@ async function discoverModels(){
   models.forEach(model=>keyResults.forEach(result=>{
     if(!model.byKey[result.key])model.byKey[result.key]={status:result.status==='complete'?'not listed':'discovery failed',message:result.status==='complete'?'Model was not returned for this API key':result.message,checkedAt:iso()};
   }));
-  APP.discoveredModels=[...models.values()].sort((a,b)=>b.score-a.score||a.id.localeCompare(b.id));
+  APP.discoveredModels=[...models.values()].sort((a,b)=>Number(documentedFreeTierModel(b.id))-Number(documentedFreeTierModel(a.id))||b.score-a.score||a.id.localeCompare(b.id));
   APP.modelDiscoveryResults=keyResults;
   renderRolePins();renderModelHealth();
   const ok=keyResults.filter(result=>result.status==='complete').length;
@@ -636,48 +699,76 @@ async function benchmarkModels(){
   const keys=getKeys();if(!keys.length){toast('Add at least one Gemini API key','error');return}
   if(!await discoverModels())return;
   if(!APP.discoveredModels.length){renderModelHealth();toast('No compatible models to benchmark','error');return}
+  const benchmarkModels=APP.discoveredModels.filter(model=>documentedFreeTierModel(model.id));
+  APP.discoveredModels.filter(model=>!documentedFreeTierModel(model.id)).forEach(model=>{
+    model.status='not benchmarked';model.message='Skipped: current Google model docs do not identify this model as a free-tier API model.';
+    model.byKey=model.byKey||{};keys.forEach((key,index)=>{model.byKey[apiKeyLabel(key,index)]={status:'not benchmarked (free tier not documented)',checkedAt:iso()}});
+  });
+  if(!benchmarkModels.length){renderModelHealth();toast('No currently documented free-tier text models were returned for these keys. Check Google AI Studio for current free-tier models and project quotas.','error');return}
   const button=$('benchmarkModelsBtn');if(button)button.disabled=true;
-  let verified=0,failed=0;const total=APP.discoveredModels.length*keys.length;let completed=0;
+  let verified=0,failed=0,quotaBlocked=0;const total=benchmarkModels.length*keys.length;let completed=0;
   try{
-    for(const model of APP.discoveredModels){
+    for(const model of benchmarkModels){
       model.status='benchmarking';model.message='Testing '+keys.length+' key(s)';model.byKey=model.byKey||{};delete model.latency;renderModelHealth();
-      const latencies=[];
+      const latencies=[],qualityScores=[];let quotaBlockedForModel=false,projectModelTested=false;
       for(let keyIndex=0;keyIndex<keys.length;keyIndex++){
-        const key=keys[keyIndex],label=apiKeyLabel(key,keyIndex),start=performance.now(),entry={status:'testing',message:'',checkedAt:iso()};
+        const key=keys[keyIndex],label=apiKeyLabel(key,keyIndex),start=performance.now(),wasListed=model.byKey?.[label]?.status==='listed',entry={status:'testing',message:'',checkedAt:iso()};
         model.byKey[label]=entry;renderModelHealth();
+        if(projectModelTested){
+          entry.status=quotaBlockedForModel?'skipped (shared project quota)':'skipped (shared project test)';
+          entry.message=quotaBlockedForModel?'A prior key received HTTP 429; other keys in the same project share quota and were not retried.':'Keys are assumed to share one project; one generation request is enough to test this project/model combination.';
+          entry.checkedAt=iso();completed++;model.message='Testing '+completed+'/'+total+' model/key combinations';renderModelHealth();continue;
+        }
+        if(!wasListed){
+          entry.status='not listed for this key';entry.message='Models.list did not advertise this model for this API key; no generation request sent.';entry.checkedAt=iso();completed++;model.message='Testing '+completed+'/'+total+' model/key combinations';renderModelHealth();continue;
+        }
         const keyHealth=APP.keyHealth[key]||{};
         if(keyHealth.disabled||keyHealth.cooldownUntil>Date.now()){
-          entry.status=keyHealth.disabled?'invalid key':'quota cooldown';
+          entry.status=keyHealth.disabled?'invalid key':quotaBlockedForModel?'project/model quota cooldown':'quota cooldown';
           entry.message=keyHealth.disabled?(keyHealth.message||'Key disabled after HTTP 401'):'Skipped during key cooldown ('+Math.ceil((keyHealth.cooldownUntil-Date.now())/1000)+'s remain)';
           entry.checkedAt=iso();completed++;model.message='Testing '+completed+'/'+total+' model/key combinations';renderModelHealth();continue;
         }
         try{
           const url='https://generativelanguage.googleapis.com/v1beta/models/'+encodeURIComponent(model.id)+':generateContent';
+          const benchmarkPrompt='Solve each item and return JSON only with exactly these fields: arithmetic, sortedUnique, fixedFunction. arithmetic is 37*19. sortedUnique is the ascending numeric unique list from [4,1,3,4,2]. Repair this JavaScript function so it adds a and b: function add(a,b){return a-b;}. Use the exact fixedFunction field for the repaired code.';
           const {response,payload}=await apiRequestWithKey(key,url,{
             method:'POST',headers:{'content-type':'application/json','x-goog-api-key':key},
-            body:JSON.stringify({contents:[{role:'user',parts:[{text:'Reply with the single word OK.'}]}]}),
-          },'Reply with the single word OK.','Model benchmark',keyIndex);
-          entry.latency=Math.round(performance.now()-start);entry.status=response.ok?'verified':response.status===404?'404 unavailable':response.status===429?'quota cooldown':response.status===401?'invalid key':response.status===403?'permission denied':'error';entry.message=response.ok?'OK':String(payload.error?.message||'HTTP '+response.status).slice(0,160);
-          if(response.ok)latencies.push(entry.latency);
-          if(response.status===404){const health=APP.keyHealth[key];if(health)health.message='Model '+model.id+' unavailable on '+label}
+            body:JSON.stringify({contents:[{role:'user',parts:[{text:benchmarkPrompt}]}]}),
+          },benchmarkPrompt,'Model benchmark',keyIndex);
+          if(response.ok||(response.status!==401&&response.status!==403))projectModelTested=true;
+          entry.latency=Math.round(performance.now()-start);
+          const text=payload.candidates?.[0]?.content?.parts?.map(part=>part.text||'').join('').trim()||'';
+          const evaluation=response.ok?evaluateModelBenchmark(text):null;
+          const originalMessage=String(payload.error?.message||'HTTP '+response.status),guidance=response.status===404?modelAccessGuidance(model.id,originalMessage):'';
+          if(evaluation){entry.qualityScore=evaluation.score;entry.qualityChecks=evaluation.checks;qualityScores.push(evaluation.score)}
+          entry.status=response.ok?(evaluation?.score===3?'verified':evaluation?.score?'partial quality':'quality check failed'):guidance?'restricted for new users':response.status===404?'not found for this key':response.status===429?'project/model quota':response.status===401?'invalid key':response.status===403?'permission denied':'error';
+          entry.message=response.ok?'Deterministic quality checks: '+evaluation.score+'/3'+(evaluation.error?' · '+evaluation.error:''):response.status===429?String(originalMessage+' '+quotaDiagnostic(payload,model.id)).slice(0,500):String(originalMessage+(guidance?' '+guidance:'')).slice(0,240);
+          if(entry.status==='verified')latencies.push(entry.latency);
+          if(response.status===429)quotaBlockedForModel=true;
         }catch(error){
-          entry.status=error.status===429?'quota cooldown':error.recoverable?'network error':'unavailable';entry.message=String(error.message||'Request failed').slice(0,160);
+          entry.status=error.status===429?'project/model quota':error.recoverable?'network error':'unavailable';entry.message=String(error.message||'Request failed').slice(0,500);
+          if(error.status===429){quotaBlockedForModel=true;projectModelTested=true}
+          else if(error.recoverable)projectModelTested=true;
         }
         entry.checkedAt=iso();completed++;model.message='Testing '+completed+'/'+total+' model/key combinations';renderModelHealth();
       }
       const results=Object.values(model.byKey),successes=results.filter(result=>result.status==='verified').length;
-      model.status=successes===keys.length?'verified':successes?'verified on '+successes+'/'+keys.length+' keys':'unavailable';
+      const partial=results.some(result=>result.status==='partial quality'||result.status==='quality check failed');
+      const quotaResult=results.find(result=>result.status==='project/model quota');
+      model.status=successes?'verified (shared project)':quotaResult?'quota blocked':partial?'quality check failed':'unavailable';
       model.latency=latencies.length?Math.round(latencies.reduce((sum,value)=>sum+value,0)/latencies.length):null;
-      model.message=results.map(result=>result.status).join(' · ');
-      if(successes)verified++;else failed++;renderModelHealth();
+      model.qualityScore=qualityScores.length?Math.round(qualityScores.reduce((sum,value)=>sum+value,0)/qualityScores.length*100)/100:null;
+      const restriction=results.find(result=>result.status==='restricted for new users');
+      model.message=quotaResult?quotaResult.message:restriction?restriction.message:results.map(result=>result.status).join(' · ');
+      if(successes)verified++;else if(quotaResult)quotaBlocked++;else failed++;renderModelHealth();
     }
-    toast('Model/key benchmark complete: '+verified+' models verified on at least one key; '+failed+' unavailable',failed?'error':'success');
+    toast('Text-model benchmark complete: '+verified+' verified; '+quotaBlocked+' quota blocked; '+failed+' unavailable',failed||quotaBlocked?'error':'success');
   }finally{if(button)button.disabled=false}
 }
 async function callGemini(prompt,role='Lead',preferred='',allowFallback=true){
   const keys=getKeys();if(!keys.length)throw new Error('No API key configured');
   if(!APP.discoveredModels.length)await discoverModels();
-  const pin=APP.rolePins[role]||'',candidates=allowFallback?[preferred,pin,APP.model,...APP.discoveredModels.map(m=>m.id)]:[preferred];
+  const pin=APP.rolePins[role]||'',freeFallbacks=APP.discoveredModels.filter(model=>documentedFreeTierModel(model.id)).map(model=>model.id),candidates=allowFallback?[preferred,pin,APP.model,...freeFallbacks]:[preferred];
   const models=candidates.filter(Boolean).map(value=>value.replace(/^models\//,'')).filter((value,index,all)=>all.indexOf(value)===index);
   if(!models.length)models.push(APP.model);
   const errors=[],maxAttempts=Math.min(24,keys.length*Math.min(models.length,6));let attempts=0,hasTransientFailure=false,hasQuotaFailure=false,hasTerminalFailure=false;
@@ -701,13 +792,18 @@ async function callGemini(prompt,role='Lead',preferred='',allowFallback=true){
           if(modelRecord){modelRecord.status='verified';modelRecord.byKey=modelRecord.byKey||{};modelRecord.byKey[apiKeyLabel(key,keyIndex)]={status:'verified',checkedAt:iso()}}
           renderModelHealth();return text;
         }
-        const errorInfo=quotaErrorDetails(payload),detail=errorInfo.message||'HTTP '+response.status;
+        const errorInfo=quotaErrorDetails(payload),originalDetail=errorInfo.message||'HTTP '+response.status,guidance=response.status===404?modelAccessGuidance(model,originalDetail):'',detail=originalDetail+(guidance?' '+guidance:response.status===429?' '+quotaDiagnostic(payload,model):'');
         errors.push(apiKeyLabel(key,keyIndex)+' / '+model+': '+detail);
-        if(modelRecord){modelRecord.byKey=modelRecord.byKey||{};modelRecord.byKey[apiKeyLabel(key,keyIndex)]={status:response.status===429?'quota cooldown':response.status===404?'404 unavailable':'error',message:detail,checkedAt:iso()};modelRecord.status=response.status===429?'quota cooldown':response.status===404?'per-key unavailable':'fallback';modelRecord.message=detail}
+        if(modelRecord){modelRecord.byKey=modelRecord.byKey||{};modelRecord.byKey[apiKeyLabel(key,keyIndex)]={status:response.status===429?'project/model quota':response.status===404?'model unavailable':'error',message:detail,checkedAt:iso()};modelRecord.status=response.status===429?'quota blocked':response.status===404?'model unavailable':'fallback';modelRecord.message=detail}
         if(response.status===400&&body.generationConfig&&!strippedKeys.has(key)){
           strippedKeys.add(key);triedKeys.delete(key);
         }
-        if(response.status===429||errorInfo.quota)hasQuotaFailure=true;
+        if(response.status===429||errorInfo.quota){
+          hasQuotaFailure=true;
+          if(response.status===429)keys.forEach(candidate=>triedKeys.add(candidate));
+        }else if(response.status===404){
+          keys.forEach(candidate=>triedKeys.add(candidate));hasTerminalFailure=true;
+        }
         else if(response.status>=500)hasTransientFailure=true;
         else hasTerminalFailure=true;
       }catch(error){
@@ -1351,10 +1447,10 @@ function renderModelHealth(){
   const keyRows=keys.map((key,index)=>{const h=APP.keyHealth[key]||{};h.label=apiKeyLabel(key,index);const wait=h.cooldownUntil&&h.cooldownUntil>Date.now()?Math.ceil((h.cooldownUntil-Date.now())/1000)+'s':h.disabled?'Disabled':'Ready';return`<tr><td>${esc(h.label)}</td><td>${h.status||'—'} · ${esc(h.state||'Not tested')}</td><td>${esc(String(h.message||'No request made').slice(0,100))}</td><td>${wait}</td></tr>`}).join('');
   const modelRows=APP.discoveredModels.map(model=>{
     const checks=keys.map((key,index)=>{const result=model.byKey?.[apiKeyLabel(key,index)];return `${apiKeyLabel(key,index)}: ${result?.status||'not tested'}${result?.message?': '+result.message:''}`}).join(' | ');
-    return`<tr><td>${esc(model.id)}</td><td>${esc(model.tier||'Not specified by API')}</td><td>${esc(model.status||'discovered')}</td><td>${model.latency||'—'}${model.latency?' ms':''}</td><td>${esc(model.message||checks||'—')}</td><td>${esc(checks||'Not tested per key')}</td></tr>`;
+    return`<tr><td>${esc(model.id)}</td><td>${esc(model.tier||'Not exposed by API')}</td><td>${esc(model.status||'discovered')}</td><td>${model.qualityScore==null?'—':model.qualityScore+'/3'}</td><td>${model.latency||'—'}${model.latency?' ms':''}</td><td>${esc(model.message||checks||'—')}</td><td>${esc(checks||'Not tested per key')}</td></tr>`;
   }).join('');
   const discoveryRows=(APP.modelDiscoveryResults||[]).map(result=>`<tr><td>${esc(result.key)}</td><td>${esc(result.status)}</td><td>${result.models}</td><td>${esc(result.message)}</td></tr>`).join('');
-  el.innerHTML=`<table><thead><tr><th>API key</th><th>Status</th><th>Last response</th><th>Cooldown</th></tr></thead><tbody>${keyRows||'<tr><td colspan="4">No API keys configured</td></tr>'}</tbody></table><table><thead><tr><th>Model</th><th>Tier</th><th>Overall status</th><th>Latency</th><th>Result</th><th>Per-key verification</th></tr></thead><tbody>${modelRows||'<tr><td colspan="6">Discover models to test the configured keys</td></tr>'}</tbody></table>${discoveryRows?`<table><thead><tr><th>Discovery per key</th><th>Status</th><th>Models</th><th>Result</th></tr></thead><tbody>${discoveryRows}</tbody></table>`:''}<p class="muted">Google quotas are often shared by Cloud project and model, even when you create multiple API keys in that project. Rotating keys cannot bypass a shared project quota; use keys belonging to separately quota-enabled projects if you need separate allocations.</p>`;
+  el.innerHTML=`<table><thead><tr><th>API key</th><th>Key / last request status</th><th>Last response</th><th>Cooldown</th></tr></thead><tbody>${keyRows||'<tr><td colspan="4">No API keys configured</td></tr>'}</tbody></table><table><thead><tr><th>Text model</th><th>Free-tier access</th><th>Overall status</th><th>Quality</th><th>Latency</th><th>Result</th><th>Per-key verification</th></tr></thead><tbody>${modelRows||'<tr><td colspan="7">Discover models to test the configured keys</td></tr>'}</tbody></table>${discoveryRows?`<table><thead><tr><th>Discovery per key</th><th>Status</th><th>Models</th><th>Result</th></tr></thead><tbody>${discoveryRows}</tbody></table>`:''}<p class="muted">Quality is a small, deterministic three-check smoke test (arithmetic, sorting, and a code repair), not a broad intelligence score. The free-tier benchmark tests only models currently documented as free for API use (Gemini 4 Hydrogen, Gemini 3.5 Flash-Lite, and Gemini 3.1 Flash-Lite); Models.list does not expose tier eligibility, so other models are left untested. A successful model-list response does not guarantee generateContent access. Keys entered together are assumed to share one project, so the benchmark sends one generateContent request per candidate model rather than consuming quota once per key; it only tries another key if the request indicates an individual key/auth restriction. Google quotas are per project/model, not per key. A 429 is a project/model quota or access issue, not proof the API key is invalid. Inspect any returned quota description/metric, then select the exact project, model, and time range in <a href="https://aistudio.google.com/usage" target="_blank" rel="noopener">AI Studio Usage</a>, <a href="https://aistudio.google.com/rate-limit?timeRange=last-28-days" target="_blank" rel="noopener">Rate Limits</a>, and <a href="https://aistudio.google.com/billing" target="_blank" rel="noopener">Billing</a>; see <a href="https://aistudio.google.com/docs/rate-limits" target="_blank" rel="noopener">quota documentation</a>.</p>`;
 }
 function hydrateProjectForm(){
   const meta=APP.projectMeta||{};
@@ -1380,7 +1476,7 @@ function renderRolePins(){
 }
 function renderQuota(){
   const el=$('quotaStatus');if(!el)return;const now=Date.now(),keys=getKeys();
-  el.innerHTML=keys.length?keys.map((key,index)=>{const h=APP.keyHealth[key]||{},calls=(h.calls||[]).filter(t=>now-t<60000).length,tokens=(h.tokens||[]).filter(e=>now-e.ts<60000).reduce((s,e)=>s+e.count,0),day=new Date(now).toISOString().slice(0,10),daily=h.dayStamp===day?h.dailyCalls||0:0,state=h.state||'Not tested';return`<div class="status-card"><strong>${esc(h.label||apiKeyLabel(key,index))} · ${esc(state)}</strong><span>${calls}/${APP.rpmLimit} RPM · ${tokens}/${APP.tpmLimit} TPM · ${daily}/${APP.rpdLimit} RPD</span><span>${esc(String(h.message||'No request made').slice(0,100))}</span></div>`}).join(''):'<div class="status-card">Add an API key to enable quota tracking.</div>';
+  el.innerHTML=keys.length?keys.map((key,index)=>{const h=APP.keyHealth[key]||{},calls=(h.calls||[]).filter(t=>now-t<60000).length,tokens=(h.tokens||[]).filter(e=>now-e.ts<60000).reduce((s,e)=>s+e.count,0),day=pacificDayStamp(now),daily=h.dayStamp===day?h.dailyCalls||0:0,state=h.state||'Not tested';return`<div class="status-card"><strong>${esc(h.label||apiKeyLabel(key,index))} · ${esc(state)}</strong><span>${calls}/${APP.rpmLimit} local RPM cap · ${tokens}/${APP.tpmLimit} local TPM cap · ${daily}/${APP.rpdLimit} local daily cap</span><span>${esc(String(h.message||'No request made').slice(0,120))}</span></div>`}).join(''):'<div class="status-card">Add an API key to enable local request estimates.</div>';
   const waits=keys.map(key=>{const health=APP.keyHealth[key]||{},availability=keyAvailability(key,'',now);return health.cooldownUntil>now?health.cooldownUntil-now:Number.isFinite(availability.readyAt)?Math.max(0,availability.readyAt-now):0});
   const pendingWaits=waits.filter(value=>Number.isFinite(value)&&value>0),wait=pendingWaits.length?Math.min(...pendingWaits):0;$('tpmCountdown').hidden=wait<=0;$('tpmCountdown').textContent=wait>0?'API Wait: '+Math.ceil(wait/1000)+'s':'';
 }
