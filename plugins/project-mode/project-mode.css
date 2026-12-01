@@ -1,0 +1,31 @@
+[data-plugin-id="project-mode"] .project-mode-settings {
+  display: grid;
+  gap: 12px;
+  padding: 18px;
+  color: var(--text, #20251e);
+  background: var(--surface, #fbfff8);
+}
+
+[data-plugin-id="project-mode"] .project-mode-settings h3 {
+  margin: 0;
+  font-size: 1rem;
+}
+
+[data-plugin-id="project-mode"] .project-mode-settings p {
+  max-width: 70ch;
+  margin: 0;
+  color: var(--muted, #575d54);
+  font-size: 0.875rem;
+  line-height: 1.55;
+}
+
+[data-plugin-id="project-mode"] .project-mode-settings code {
+  color: var(--text, #20251e);
+  font-size: 0.875rem;
+}
+
+[data-plugin-id="project-mode"] .project-mode-capability {
+  padding-top: 10px;
+  border-top: 1px solid var(--border, #c9d8bd);
+  font-weight: 650;
+}

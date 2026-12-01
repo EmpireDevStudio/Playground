@@ -1,0 +1,32 @@
+<section class="api-key-csv-organizer" aria-labelledby="api-key-csv-heading">
+  <header class="api-key-csv-header">
+    <h3 id="api-key-csv-heading">Review API keys from CSV</h3>
+    <p>Choose a CSV to identify likely providers and review each row before you use it.</p>
+  </header>
+
+  <p class="api-key-csv-privacy">
+    CSV review and import run locally in this tab. Keys are never added to chat or saved in browser storage. Import only copies ready keys into the matching provider settings for this tab; it does not contact providers or test keys. Use Model Benchmark when you are ready to send test requests. The review clears after five minutes without activity.
+  </p>
+
+  <div class="api-key-csv-file-control">
+    <label for="api-key-csv-file">CSV file</label>
+    <input id="api-key-csv-file" type="file" accept=".csv,text/csv">
+  </div>
+
+  <p class="api-key-csv-help">
+    Up to 200 keys per CSV. Recommended columns: <code>api_key</code>, <code>provider</code>, and optional <code>account_id</code>. Without headers, columns are read in that order. One key per row. Review provider suggestions before importing.
+  </p>
+
+  <div class="api-key-csv-status-row">
+    <p id="api-key-csv-status" role="status" aria-live="polite">No CSV loaded. Choose a file to begin.</p>
+    <button id="api-key-csv-import" class="quiet-button api-key-csv-import" type="button" disabled>Import ready keys</button>
+    <button id="api-key-csv-clear" class="quiet-button api-key-csv-clear" type="button" disabled>Clear loaded keys</button>
+  </div>
+
+  <p id="api-key-csv-summary" class="api-key-csv-summary" aria-live="polite">No rows to review.</p>
+  <div id="api-key-csv-results" class="api-key-csv-results" role="list"></div>
+
+  <p class="api-key-csv-footer">
+    A provider suggestion does not verify a key. Imported keys remain in tab memory and become available to Model Benchmark and the app's provider model lists.
+  </p>
+</section>
