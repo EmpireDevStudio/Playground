@@ -1,0 +1,27 @@
+{
+  "schemaVersion": 2,
+  "id": "gemini",
+  "name": "Google AI Studio (Gemini)",
+  "version": "2.0.0",
+  "description": "Scan Google AI Studio models and verify chat access with a rate-aware check.",
+  "iconSvg": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M12 2.5a7.5 7.5 0 0 0-7.5 7.5c0 3 1.8 5.2 4.1 6.7.8.5 1.4 1.5 1.4 2.3h4c0-.8.6-1.8 1.4-2.3 2.3-1.5 4.1-3.7 4.1-6.7A7.5 7.5 0 0 0 12 2.5Z\"/><circle cx=\"18.5\" cy=\"17.5\" r=\"3\" fill=\"#ff705d\"/></svg>",
+  "chat": {
+    "enabled": false,
+    "handler": "assistant",
+    "hint": "Chat with Gemini using a model confirmed in Plugins.",
+    "instructions": "Answer the user's request clearly and helpfully.",
+    "placeholder": "Message Gemini...",
+    "help": "Choose a Google AI Studio model that passed the live HTTP 200 reply check in Plugins. This confirms usable text at that moment, not future access or the full project quota; provider limits still apply. Text files, images, and PDFs are forwarded when the selected Gemini model supports them."
+  },
+  "extension": "gemini",
+  "theme": {},
+  "assistant": {
+    "instructions": "",
+    "suggestions": []
+  },
+  "actions": [],
+  "ui": {
+    "brandName": "",
+    "panels": []
+  }
+}

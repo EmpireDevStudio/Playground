@@ -1,0 +1,26 @@
+{
+  "schemaVersion": 2,
+  "id": "adaptive-layout",
+  "name": "Device-adaptive layout",
+  "version": "1.0.0",
+  "description": "Automatically shapes Patchwork for phone, tablet, and desktop, with device-aware accessibility controls.",
+  "iconSvg": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><rect x=\"3\" y=\"3\" width=\"18\" height=\"18\" rx=\"4\" fill=\"#8ed462\"/><rect x=\"6\" y=\"6\" width=\"12\" height=\"8\" rx=\"2\" fill=\"#fbfff8\"/><path d=\"M8 17h8M10 19h4\" fill=\"none\" stroke=\"#385f29\" stroke-width=\"1.5\" stroke-linecap=\"round\"/><circle cx=\"17.5\" cy=\"17.5\" r=\"2\" fill=\"#2b79a9\"/></svg>",
+  "chat": {
+    "enabled": false,
+    "handler": "assistant",
+    "hint": "",
+    "instructions": "",
+    "placeholder": "Write a message..."
+  },
+  "extension": "adaptive-layout",
+  "theme": {},
+  "assistant": {
+    "instructions": "",
+    "suggestions": []
+  },
+  "actions": [],
+  "ui": {
+    "brandName": "",
+    "panels": []
+  }
+}
