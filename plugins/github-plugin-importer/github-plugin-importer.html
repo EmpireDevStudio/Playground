@@ -1,0 +1,49 @@
+<section class="github-plugin-importer" aria-labelledby="github-plugin-importer-heading">
+  <header class="github-plugin-importer-header">
+    <h3 id="github-plugin-importer-heading">Import plugins from GitHub</h3>
+    <p>Scan a repository’s plugin folder and add compatible plugin IDs that are not already installed.</p>
+  </header>
+
+  <p class="github-plugin-importer-warning">
+    Only import code from a repository you trust. Patchwork checks plugin compatibility, but that cannot guarantee code is safe or bug-free.
+  </p>
+
+  <div class="github-plugin-importer-field">
+    <label for="github-plugin-repository">GitHub repository</label>
+    <input id="github-plugin-repository" type="text" autocomplete="off" spellcheck="false" placeholder="owner/repository or https://github.com/owner/repository">
+  </div>
+
+  <div class="github-plugin-importer-grid">
+    <div class="github-plugin-importer-field">
+      <label for="github-plugin-branch">Branch <span>(optional)</span></label>
+      <input id="github-plugin-branch" type="text" autocomplete="off" spellcheck="false" placeholder="Use the repository’s default branch">
+    </div>
+    <div class="github-plugin-importer-field">
+      <label for="github-plugin-folder">Plugin folder</label>
+      <input id="github-plugin-folder" type="text" autocomplete="off" spellcheck="false" value="plugins" placeholder="plugins">
+    </div>
+  </div>
+
+  <div class="github-plugin-importer-field">
+    <label for="github-plugin-token">Fine-grained GitHub token <span>(private repositories only)</span></label>
+    <input id="github-plugin-token" type="password" autocomplete="off" spellcheck="false">
+    <p class="github-plugin-importer-help">Grant access to this repository with Contents: read only. The token is cleared after the scan or two minutes without activity and is sent only to api.github.com.</p>
+  </div>
+
+  <label class="github-plugin-importer-consent" for="github-plugin-trust">
+    <input id="github-plugin-trust" type="checkbox">
+    <span>I trust this repository and want to import its new plugins.</span>
+  </label>
+
+  <div class="github-plugin-importer-actions">
+    <button id="github-plugin-importer-start" class="primary-button" type="button" disabled>Scan and import new plugins</button>
+    <button id="github-plugin-importer-cancel" class="quiet-button" type="button" disabled>Cancel scan</button>
+  </div>
+
+  <p id="github-plugin-importer-status" class="github-plugin-importer-status" role="status" aria-live="polite">Enter a repository and confirm that you trust its plugin code.</p>
+  <ul id="github-plugin-importer-results" class="github-plugin-importer-results" aria-live="polite"></ul>
+
+  <p class="github-plugin-importer-footer">
+    Installed plugin IDs are skipped, never replaced. Newly imported plugins are enabled by Patchwork and can be reviewed or removed in Plugins.
+  </p>
+</section>

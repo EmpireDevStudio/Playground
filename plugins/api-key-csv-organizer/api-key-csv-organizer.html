@@ -1,0 +1,31 @@
+<section class="api-key-csv-organizer" aria-labelledby="api-key-csv-heading">
+  <header class="api-key-csv-header">
+    <h3 id="api-key-csv-heading">Review API keys from CSV</h3>
+    <p>Choose a CSV to identify likely providers and review each row before you use it.</p>
+  </header>
+
+  <p class="api-key-csv-privacy">
+    This runs locally in this tab. Keys are never added to chat, sent to a service, saved in browser storage, or automatically tested. The review clears after five minutes without activity.
+  </p>
+
+  <div class="api-key-csv-file-control">
+    <label for="api-key-csv-file">CSV file</label>
+    <input id="api-key-csv-file" type="file" accept=".csv,text/csv">
+  </div>
+
+  <p class="api-key-csv-help">
+    Recommended columns: <code>api_key</code>, <code>provider</code>, and optional <code>account_id</code>. Without headers, columns are read in that order. One key per row.
+  </p>
+
+  <div class="api-key-csv-status-row">
+    <p id="api-key-csv-status" role="status" aria-live="polite">No CSV loaded. Choose a file to begin.</p>
+    <button id="api-key-csv-clear" class="quiet-button api-key-csv-clear" type="button" disabled>Clear loaded keys</button>
+  </div>
+
+  <p id="api-key-csv-summary" class="api-key-csv-summary" aria-live="polite">No rows to review.</p>
+  <div id="api-key-csv-results" class="api-key-csv-results" role="list"></div>
+
+  <p class="api-key-csv-footer">
+    A provider suggestion does not verify a key. This organizer does not transfer keys; add them manually in the matching provider settings.
+  </p>
+</section>

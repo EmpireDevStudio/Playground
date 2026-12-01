@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 2,
+  "id": "cohere",
+  "name": "Cohere",
+  "version": "1.0.0",
+  "description": "Scan Cohere models and verify chat access with a rate-aware check.",
+  "iconSvg": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><circle cx=\"12\" cy=\"12\" r=\"9\" fill=\"currentColor\"/><circle cx=\"12\" cy=\"12\" r=\"4.5\" fill=\"#e6f0dc\"/><circle cx=\"18.5\" cy=\"6\" r=\"2\" fill=\"#ff705d\"/></svg>",
+  "chat": {
+    "enabled": false,
+    "handler": "assistant",
+    "hint": "Choose a Cohere model that passed its reply test.",
+    "instructions": "Answer clearly and helpfully.",
+    "placeholder": "Message Cohere...",
+    "help": "Choose a Cohere chat model that passed the live HTTP 200 reply check in Plugins. The check confirms usable text at that moment, not future access or full quota; provider limits still apply. Text files are included with your prompt. Image and PDF attachments aren't supported by this chat adapter."
+  },
+  "extension": "cohere",
+  "theme": {},
+  "assistant": { "instructions": "", "suggestions": [] },
+  "actions": [],
+  "ui": { "brandName": "", "panels": [] }
+}

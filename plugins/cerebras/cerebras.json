@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 2,
+  "id": "cerebras",
+  "name": "Cerebras",
+  "version": "1.0.0",
+  "description": "Scan Cerebras models and verify chat access with a rate-aware check.",
+  "iconSvg": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M5 4h14v4H5zM5 10h14v4H5zM5 16h14v4H5z\"/><circle cx=\"8\" cy=\"6\" r=\"1\" fill=\"#ff705d\"/><circle cx=\"16\" cy=\"12\" r=\"1\" fill=\"#ff705d\"/><circle cx=\"8\" cy=\"18\" r=\"1\" fill=\"#ff705d\"/></svg>",
+  "chat": {
+    "enabled": false,
+    "handler": "assistant",
+    "hint": "Choose a Cerebras model that passed its reply test.",
+    "instructions": "Answer clearly and helpfully.",
+    "placeholder": "Message Cerebras...",
+    "help": "Choose a Cerebras model that passed the live HTTP 200 reply check in Plugins. Only chat-capable models with a usable reply are offered; this does not guarantee future access or show full quota. Text files and images can be attached when the selected model supports them. PDF and other binary files aren't supported by this chat adapter."
+  },
+  "extension": "cerebras",
+  "theme": {},
+  "assistant": { "instructions": "", "suggestions": [] },
+  "actions": [],
+  "ui": { "brandName": "", "panels": [] }
+}

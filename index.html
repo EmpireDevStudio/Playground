@@ -1,0 +1,229 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <meta name="theme-color" content="#e6f0dc">
+    <meta name="description" content="A chat app you can customize with plugins.">
+    <meta name="referrer" content="no-referrer">
+    <title>Patchwork</title>
+    <link rel="manifest" href="./manifest.json">
+    <link rel="icon" href="./icon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./style.css">
+    <script type="module" src="./script.js"></script>
+  </head>
+  <body>
+    <div class="app-shell">
+      <aside class="sidebar" aria-label="App navigation">
+        <a class="brand" href="#chat" aria-label="Patchwork home">
+          <span class="brand-mark" aria-hidden="true">P</span>
+          <span id="brandName">patchwork</span>
+        </a>
+        <nav class="side-nav" id="sideNav" aria-label="Main">
+          <button class="nav-button is-active" data-view="chat" type="button" aria-label="Chat" title="Chat">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11.5a7.5 7.5 0 0 1-7.5 7.5H6l-3 2 1.1-4A7.5 7.5 0 1 1 20 11.5Z"/><path d="M8 11h.01M12 11h.01M16 11h.01"/></svg>
+            <span class="nav-label">Chat</span>
+          </button>
+          <button class="nav-button" data-view="plugins" type="button" aria-label="Plugins" title="Plugins">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5a2.5 2.5 0 1 1 5 0V7h5a1 1 0 0 1 1 1v4.3a2.5 2.5 0 1 0 0 5V20a1 1 0 0 1-1 1h-5v-2.2a2.5 2.5 0 1 0-5 0V21H4a1 1 0 0 1-1-1v-5h2.2a2.5 2.5 0 1 0 0-5H3V8a1 1 0 0 1 1-1h5z"/></svg>
+            <span class="nav-label">Plugins</span>
+          </button>
+        </nav>
+        <section class="sidebar-chat-history-control" aria-label="Saved chats">
+          <label for="chatHistory">Saved chats</label>
+          <select id="chatHistory" aria-label="Saved chats"></select>
+        </section>
+        <button class="nav-button new-chat-nav-button" id="newChatButton" type="button" aria-label="New chat" title="New chat">
+          <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+          <span class="nav-label">New chat</span>
+        </button>
+        <button class="sidebar-toggle" id="sidebarToggle" type="button" aria-controls="sideNav" aria-expanded="false" aria-label="Expand navigation" title="Expand navigation">
+          <svg class="expand-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m9 18 6-6-6-6"/></svg>
+          <svg class="collapse-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="m15 18-6-6 6-6"/></svg>
+        </button>
+      </aside>
+
+      <main class="main-shell">
+        <header class="topbar">
+          <div class="topbar-title">
+            <h1 id="viewTitle">Chat</h1>
+          </div>
+        </header>
+
+        <section class="view chat-view is-visible" id="chatView" aria-labelledby="chatHeading">
+          <h2 class="sr-only" id="chatHeading">Chat conversation</h2>
+          <div class="chat-controls">
+            <div class="chat-control chat-history-control mobile-chat-history-control">
+              <div class="chat-control-heading">
+                <label for="mobileChatHistory">Saved chats</label>
+                <span>On this device</span>
+              </div>
+              <select id="mobileChatHistory" aria-label="Saved chats"></select>
+            </div>
+          </div>
+          <div class="chat-feed" id="chatFeed" aria-live="polite">
+            <span class="welcome-seed" aria-hidden="true"></span>
+            <div class="active-plugin-hint" id="activePluginHint" hidden aria-live="polite"></div>
+          </div>
+          <div class="composer-area">
+            <section class="project-mode-hud" id="projectModeHud" aria-live="polite" hidden>
+              <div class="project-mode-hud-copy">
+                <strong id="projectStatusTitle">Project Mode is ready</strong>
+                <span id="projectStatusDetail">Choose a project folder to begin.</span>
+                <span class="project-mode-progress" id="projectTaskProgress"></span>
+              </div>
+              <div class="project-mode-hud-actions">
+                <button class="quiet-button" id="projectFolderButton" type="button">Choose folder</button>
+                <button class="quiet-button" id="projectExplorerToggle" type="button" aria-expanded="false" aria-controls="projectExplorer">Project files</button>
+                <button class="quiet-button project-stop-button" id="projectStopButton" type="button" hidden>Stop</button>
+              </div>
+            </section>
+            <p class="chat-security-note">API keys belong in Plugins, not chat.</p>
+            <div class="composer-wrap">
+              <div class="chat-plugin-popover" id="chatPluginMenu" role="dialog" aria-label="Chat plugins" hidden>
+                <div class="chat-plugin-menu" id="chatPluginOptions" role="listbox" aria-label="Choose a chat plugin"></div>
+                <div class="chat-plugin-menu-footer">
+                  <p class="chat-plugin-command-label">Plugin Creator · type your idea in the main chat box</p>
+                  <p class="chat-plugin-command-hint" id="chatPluginIdeaHint">These shortcuts fill a command in the composer; they won't take you to Plugins. Don't include API keys or other secrets.</p>
+                  <button class="chat-plugin-create" id="chatPluginCreateWithModel" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m12 3 2.2 6.8L21 12l-6.8 2.2L12 21l-2.2-6.8L3 12l6.8-2.2L12 3Z"/></svg>
+                    <span><strong>Create with current model</strong><small>Insert /plugin create in the main composer</small></span>
+                  </button>
+                  <p class="chat-plugin-command-status" id="chatPluginAiStatus" role="status" aria-live="polite"></p>
+                  <button class="chat-plugin-create" id="chatPluginCreatePrompt" type="button">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 3h7l4 4v14H7zM14 3v5h5M10 12h5M10 16h5"/></svg>
+                    <span><strong>Prompt for another AI</strong><small>Insert /plugin prompt in the main composer</small></span>
+                  </button>
+                </div>
+              </div>
+              <dialog class="chat-help-dialog" id="chatHelpDialog" aria-labelledby="chatHelpTitle" aria-describedby="chatHelpIntro">
+                <div class="chat-help-panel">
+                  <header class="chat-help-header">
+                    <div>
+                      <h2 id="chatHelpTitle">Chat help</h2>
+                      <p id="chatHelpIntro">Guidance for the provider, plugin, or Project Mode selected in this chat.</p>
+                    </div>
+                    <button class="chat-help-close" id="chatHelpClose" type="button" aria-label="Close chat help" title="Close chat help">
+                      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+                    </button>
+                  </header>
+                  <div class="chat-help-content" id="chatHelpContent"></div>
+                </div>
+              </dialog>
+              <div class="attachment-preview" id="attachmentPreview" aria-label="Attached files" hidden></div>
+              <form class="composer" id="chatForm">
+                <label class="sr-only" for="chatInput">Your message</label>
+                <textarea id="chatInput" name="message" rows="1" maxlength="8000" placeholder="Set up chat" disabled></textarea>
+                <div class="chat-control composer-model-control">
+                  <label for="confirmedModel">Model</label>
+                  <select id="confirmedModel" aria-label="Confirmed model" disabled>
+                    <option>Test a model</option>
+                  </select>
+                </div>
+                <div class="composer-tools">
+                  <button class="composer-tool-button chat-plugin-trigger" id="chatPluginTrigger" type="button" aria-label="Choose a chat plugin" aria-haspopup="dialog" aria-controls="chatPluginMenu" aria-expanded="false" title="Choose a chat plugin">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 4.5a2.5 2.5 0 1 1 5 0V7h5a1 1 0 0 1 1 1v4.3a2.5 2.5 0 1 0 0 5V20a1 1 0 0 1-1 1h-5v-2.2a2.5 2.5 0 1 0-5 0V21H4a1 1 0 0 1-1-1v-5h2.2a2.5 2.5 0 1 0 0-5H3V8a1 1 0 0 1 1-1h5z"/></svg>
+                  </button>
+                  <button class="composer-tool-button chat-help-trigger" id="chatHelpTrigger" type="button" aria-label="Chat help" aria-haspopup="dialog" aria-controls="chatHelpDialog" title="Chat help">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M9.8 9a2.25 2.25 0 1 1 3.9 1.55c-.94.86-1.7 1.25-1.7 2.95M12 17.1h.01"/></svg>
+                  </button>
+                  <button class="composer-tool-button" id="attachFileButton" type="button" aria-label="Attach files" title="Attach files">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m8 12.5 6.9-6.9a3 3 0 0 1 4.2 4.2L9.2 19.7a5 5 0 0 1-7.1-7.1L12 2.8"/></svg>
+                  </button>
+                  <button class="composer-tool-button project-mode-trigger" id="projectModeToggle" type="button" aria-label="Toggle Project Mode for this conversation" aria-pressed="false" title="Toggle Project Mode">
+                    <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="4" width="7" height="6" rx="1.5"/><rect x="13.5" y="14" width="7" height="6" rx="1.5"/><path d="M7 10v3a2 2 0 0 0 2 2h4.5M17 14V9a2 2 0 0 0-2-2h-4"/></svg>
+                  </button>
+                  <input class="sr-only" id="chatFiles" type="file" multiple tabindex="-1" aria-hidden="true" accept=".txt,.md,.csv,.json,.html,.css,.js,.ts,.log,.pdf,.png,.jpg,.jpeg,.webp,text/plain,text/markdown,text/csv,application/json,application/pdf,image/png,image/jpeg,image/webp">
+                </div>
+                <button class="send-button" id="sendButton" type="submit" disabled>Send</button>
+              </form>
+            </div>
+          </div>
+          <aside class="project-explorer" id="projectExplorer" aria-labelledby="projectExplorerTitle" hidden>
+            <header class="project-explorer-header">
+              <div>
+                <h3 id="projectExplorerTitle">Project files</h3>
+                <p id="projectFolderName">No folder selected</p>
+              </div>
+              <button class="project-explorer-close" id="projectExplorerClose" type="button" aria-label="Close project files">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6 6 12 12M18 6 6 18"/></svg>
+              </button>
+            </header>
+            <p class="project-explorer-note">Only the folder you choose is writable. Replaced files are backed up under <code>_pm/backups</code>.</p>
+            <div class="project-explorer-actions">
+              <button class="quiet-button" id="projectConnectButton" type="button">Choose folder</button>
+              <button class="quiet-button" id="projectReconnectButton" type="button" hidden>Reconnect folder</button>
+              <button class="quiet-button" id="projectDisconnectButton" type="button" hidden>Disconnect</button>
+            </div>
+            <p class="project-explorer-message" id="projectExplorerMessage" role="status" aria-live="polite"></p>
+            <section class="project-explorer-section" aria-labelledby="projectTasksTitle">
+              <h4 id="projectTasksTitle">Task progress</h4>
+              <ol class="project-task-list" id="projectTaskList"></ol>
+            </section>
+            <section class="project-explorer-section" aria-labelledby="projectTreeTitle">
+              <h4 id="projectTreeTitle">Files</h4>
+              <ul class="project-file-tree" id="projectFileTree">
+                <li class="project-empty-state">Choose a folder to view its files.</li>
+              </ul>
+            </section>
+          </aside>
+        </section>
+
+        <section class="view page-view plugin-view" id="pluginsView" aria-labelledby="pluginsHeading" hidden>
+          <div class="plugin-workbench">
+            <div class="section-heading">
+              <h2 id="pluginsHeading">Add or manage plugins</h2>
+              <div class="plugin-upload-actions">
+                <label class="import-button" for="pluginFiles">Upload bundle or files</label>
+                <label class="quiet-button import-folder-button" for="pluginFolderFiles">Upload folder</label>
+              </div>
+              <input class="sr-only" id="pluginFiles" type="file" accept=".patchwork.json,.json,.html,.css,.js,application/json,text/html,text/css,application/javascript" multiple>
+              <input class="sr-only" id="pluginFolderFiles" type="file" webkitdirectory directory multiple>
+            </div>
+            <p class="field-help">A plugin folder contains matching .json, .html, .css, and .js files. Plugin code runs in a restricted sandbox and can use only the Patchwork plugin bridge.</p>
+            <p class="editor-message" id="pluginMessage" role="status" aria-live="polite"></p>
+          </div>
+
+          <section class="plugin-manager-section" aria-labelledby="installedHeading">
+            <div class="section-heading">
+              <h3 id="installedHeading">Installed plugins</h3>
+              <span class="plugin-count" id="pluginCount">0</span>
+            </div>
+            <p class="field-help">Choose a plugin to manage its settings, tags, and priority.</p>
+            <div class="plugin-manager">
+              <aside class="plugin-library" aria-label="Plugin library">
+                <div class="plugin-library-filters">
+                  <label class="sr-only" for="pluginSearch">Search plugins</label>
+                  <input class="plugin-search" id="pluginSearch" type="search" placeholder="Search plugins" autocomplete="off">
+                  <label class="sr-only" for="pluginTagFilter">Filter plugins by tag</label>
+                  <select class="plugin-tag-filter" id="pluginTagFilter">
+                    <option value="">All tags</option>
+                  </select>
+                </div>
+                <div class="installed-list" id="installedPlugins" role="list" aria-label="Installed plugins"></div>
+              </aside>
+              <div class="plugin-detail">
+                <section class="selected-plugin-details" id="selectedPluginDetails" aria-label="Selected plugin"></section>
+                <section class="plugin-extensions" id="pluginExtensions" aria-label="Selected plugin settings" hidden></section>
+                <section class="plugin-panels" id="pluginPanels" aria-label="Selected plugin features" hidden></section>
+                <section class="plugin-bundle-settings" id="pluginBundleSettings" aria-label="Plugin settings page" hidden></section>
+              </div>
+            </div>
+          </section>
+
+        </section>
+
+        <nav class="bottom-nav" aria-label="Main navigation">
+          <button class="nav-button is-active" data-view="chat" type="button" aria-current="page">Chat</button>
+          <button class="nav-button new-chat-nav-button" id="mobileNewChatButton" type="button" aria-label="New chat">
+            <svg class="nav-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg>
+            <span>New chat</span>
+          </button>
+          <button class="nav-button" data-view="plugins" type="button">Plugins</button>
+        </nav>
+      </main>
+      <div class="toast-region" id="toastRegion" role="status" aria-live="polite"></div>
+    </div>
+    <div class="runtime-frames" id="runtimeFrames" aria-hidden="true"></div>
+  </body>
+</html>
