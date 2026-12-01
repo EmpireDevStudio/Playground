@@ -1,0 +1,21 @@
+{
+  "schemaVersion": 2,
+  "id": "vercel-ai-gateway",
+  "name": "Vercel AI Gateway",
+  "version": "1.0.0",
+  "description": "Configure Vercel AI Gateway credentials and model catalogs.",
+  "iconSvg": "<svg viewBox=\"0 0 24 24\" aria-hidden=\"true\"><path fill=\"currentColor\" d=\"M12 3 22 21H2L12 3Zm0 6-4.8 9h9.6L12 9Z\"/><circle cx=\"12\" cy=\"15\" r=\"1.5\" fill=\"#ff705d\"/></svg>",
+  "chat": {
+    "enabled": false,
+    "handler": "assistant",
+    "hint": "Choose a Vercel AI Gateway model that passed its reply test.",
+    "instructions": "Answer clearly and helpfully.",
+    "placeholder": "Message Vercel AI Gateway...",
+    "help": "Choose a Vercel AI Gateway model that passed the live HTTP 200 reply check in Plugins. Gateway routes and provider limits may change; a short check does not guarantee future access or show full quota. Text files and images can be attached when the selected model supports them. PDF and other binary files aren't supported by this chat adapter."
+  },
+  "extension": "vercel-ai-gateway",
+  "theme": {},
+  "assistant": { "instructions": "", "suggestions": [] },
+  "actions": [],
+  "ui": { "brandName": "", "panels": [] }
+}
